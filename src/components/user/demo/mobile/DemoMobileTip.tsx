@@ -1,10 +1,11 @@
-import { RefObject, useEffect, useRef } from 'react';
+import { RefObject, useEffect, useRef, useState } from 'react';
 import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
 import { motion, useMotionValue } from 'framer-motion';
+import { match } from 'ts-pattern';
 import { DemoTip, DemoTipSide } from '@constants/data/demo/demoMobileScenes';
 import { LandingColor } from '@resources/colors';
-import { findDemoTarget, revealDemoTarget } from '@utils/demo/demoTarget';
+import { findDemoTarget, isDemoTargetCovered, revealDemoTarget } from '@utils/demo/demoTarget';
 import { DemoTextValues, fillDemoText } from '@utils/demo/demoText';
 
 const EDGE_GUTTER_PX = 12;
@@ -12,6 +13,7 @@ const BUBBLE_GAP_PX = 10;
 const BUBBLE_HEIGHT_PX = 32;
 const ARROW_HALF_PX = 6;
 const EDGE_DOT_INSET_PX = 24;
+const INSIDE_INSET_PX = 6;
 
 const pulse = keyframes`
   0% { transform: scale(0.7); opacity: 0.9; }
@@ -94,8 +96,29 @@ interface DemoMobileTipProps {
   revealsTarget?: boolean;
 }
 
+const getBubbleTop = (side: DemoTipSide, rect: DOMRect) =>
+  match(side)
+    .with('top', () => rect.top - BUBBLE_GAP_PX - BUBBLE_HEIGHT_PX)
+    .with('bottom', () => rect.bottom + BUBBLE_GAP_PX)
+    .with('inside', () => rect.top + INSIDE_INSET_PX)
+    .exhaustive();
+
+const getTipSide = (preferred: DemoTipSide, rect: DOMRect, area: DOMRect): DemoTipSide => {
+  const roomAbove = rect.top - area.top;
+  const roomBelow = area.bottom - rect.bottom;
+  const needed = BUBBLE_GAP_PX + BUBBLE_HEIGHT_PX;
+  if (preferred === 'top' && roomAbove < needed && roomBelow > roomAbove) return 'bottom';
+  if (preferred === 'bottom' && roomBelow < needed && roomAbove > roomBelow) return 'top';
+  return preferred;
+};
+
+/**
+ * 가리키는 요소는 스크롤·애니메이션·화면 줄이기로 계속 움직이므로 매 프레임 위치를 다시 잰다.
+ * 말풍선이 들어갈 자리가 없으면 위아래를 뒤집고, 손님 화면처럼 손으로 누르는 장면은 다른 요소에 덮인 대상을 먼저 보이게 내린다.
+ */
 function DemoMobileTip({ tip, values, rootRef, boundsRef, revealsTarget = false }: DemoMobileTipProps) {
   const bubbleRef = useRef<HTMLDivElement>(null);
+  const [side, setSide] = useState<DemoTipSide>(tip.side);
   const opacity = useMotionValue(0);
   const bubbleX = useMotionValue(0);
   const bubbleY = useMotionValue(0);
@@ -104,10 +127,11 @@ function DemoMobileTip({ tip, values, rootRef, boundsRef, revealsTarget = false 
   const dotX = useMotionValue(0);
   const dotY = useMotionValue(0);
 
-  // 가리키는 요소는 스크롤·애니메이션으로 계속 움직이므로 매 프레임 위치를 다시 잰다
   useEffect(() => {
     let frame = 0;
     let hasRevealed = !revealsTarget;
+    let currentSide = tip.side;
+    setSide(tip.side);
 
     const update = () => {
       frame = requestAnimationFrame(update);
@@ -129,18 +153,24 @@ function DemoMobileTip({ tip, values, rootRef, boundsRef, revealsTarget = false 
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
       const isInside = rect.width > 0 && centerX >= area.left && centerX <= area.right && centerY >= area.top && centerY <= area.bottom;
-      if (!isInside) {
+      if (!isInside || (revealsTarget && isDemoTargetCovered(target))) {
         opacity.set(0);
         return;
       }
 
+      const nextSide = getTipSide(tip.side, rect, area);
+      if (nextSide !== currentSide) {
+        currentSide = nextSide;
+        setSide(nextSide);
+      }
       const width = bubble.offsetWidth;
-      const left = Math.min(Math.max(centerX - width / 2, EDGE_GUTTER_PX), window.innerWidth - EDGE_GUTTER_PX - width);
-      const top = tip.side === 'top' ? rect.top - BUBBLE_GAP_PX - BUBBLE_HEIGHT_PX : rect.bottom + BUBBLE_GAP_PX;
+      const anchorLeft = nextSide === 'inside' ? rect.right - INSIDE_INSET_PX - width : centerX - width / 2;
+      const left = Math.min(Math.max(anchorLeft, EDGE_GUTTER_PX), window.innerWidth - EDGE_GUTTER_PX - width);
+      const top = getBubbleTop(nextSide, rect);
       bubbleX.set(left);
       bubbleY.set(top);
       arrowX.set(centerX - ARROW_HALF_PX);
-      arrowY.set(tip.side === 'top' ? top + BUBBLE_HEIGHT_PX : top - ARROW_HALF_PX);
+      arrowY.set(nextSide === 'top' ? top + BUBBLE_HEIGHT_PX : top - ARROW_HALF_PX);
       dotX.set(tip.dot === 'edge' ? rect.right - EDGE_DOT_INSET_PX : centerX);
       dotY.set(centerY);
       opacity.set(1);
@@ -158,7 +188,7 @@ function DemoMobileTip({ tip, values, rootRef, boundsRef, revealsTarget = false 
           <Dot />
         </DotArea>
       )}
-      <Arrow side={tip.side} style={{ x: arrowX, y: arrowY, opacity }} />
+      {side !== 'inside' && <Arrow side={side} style={{ x: arrowX, y: arrowY, opacity }} />}
       <Bubble ref={bubbleRef} style={{ x: bubbleX, y: bubbleY, opacity }} data-demo-tip>
         {fillDemoText(tip.label, values)}
       </Bubble>

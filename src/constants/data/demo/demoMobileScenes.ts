@@ -11,7 +11,8 @@ export interface DemoTarget {
 
 export type DemoTipDot = 'center' | 'edge' | 'none';
 
-export type DemoTipSide = 'top' | 'bottom';
+/** inside는 대상 오른쪽 위 안쪽에 붙는 배지(꼬리 없음). 대상 둘레에 말풍선을 둘 자리가 없을 때 쓴다 */
+export type DemoTipSide = 'top' | 'bottom' | 'inside';
 
 /** 말풍선. label의 {name}·{amount}·{remaining}은 체험 상태 값으로 바뀐다 */
 export interface DemoTip {
@@ -56,7 +57,7 @@ export const DEMO_MOBILE_INTRO = {
   eyebrow: '1분 체험',
   titleLines: ['축제 날 밤,', `${DEMO_TABLE_NUMBER}번 테이블에`, '손님이 앉았어요'],
   description: '손님 주문은 직접 해 보고, 운영진 화면은 저절로 보여 드립니다. 실제 주문이나 송금은 발생하지 않습니다.',
-  chips: ['직접 해 보기 2장면', '저절로 보기 3장면', '약 1분'],
+  chips: ['직접 해 보기 2장면', '저절로 보기 3장면'],
   button: '손님이 되어 주문하기',
 };
 
@@ -123,14 +124,14 @@ const CHECK_BUTTON: DemoTarget = { selector: `[data-demo-focus="order-check-${DE
 const PAID_CARD: DemoTarget = { selector: `[data-demo-focus="order-paid-${DEMO_USER_ORDER_ID}"]` };
 const PAID_CARD_BODY: DemoTarget = { selector: `[data-demo-focus="order-paid-${DEMO_USER_ORDER_ID}"] > :first-child` };
 const SERVE_BUTTON: DemoTarget = { selector: '[data-demo-modal] button', text: '서빙 완료' };
-const SERVE_CAPTION = '서빙을 마치면 서빙 완료로 넘깁니다. 카운터와 주방이 같은 주문 현황을 봅니다.';
+const SERVE_CAPTION = '서빙을 마치면 서빙 완료로 넘깁니다.';
 const TABLE_CARD: DemoTarget = { selector: `[data-demo-table="${DEMO_TABLE_NUMBER}"]` };
 const TABLE_CARD_BODY: DemoTarget = { selector: `[data-demo-table="${DEMO_TABLE_NUMBER}"] > :first-child` };
-const TABLE_TIME_CAPTION = '테이블 카드마다 남은 시간이 나옵니다. 시간이 얼마 남지 않은 테이블은 따로 모아 볼 수 있습니다.';
+const TABLE_TIME_CAPTION = '테이블마다 남은 시간이 나옵니다.';
 const EXTEND_BUTTON: DemoTarget = { selector: `[data-demo-focus="table-${DEMO_TABLE_NUMBER}-extend"] button`, text: '증가' };
 const END_BUTTON: DemoTarget = { selector: `[data-demo-focus="table-${DEMO_TABLE_NUMBER}-action"]` };
 const END_CONFIRM_BUTTON: DemoTarget = { selector: 'button', text: '종료' };
-const END_CAPTION = '손님이 나가면 사용 종료 한 번으로 테이블을 비웁니다.';
+const END_CAPTION = '손님이 나가면 사용 종료로 테이블을 비웁니다.';
 const SHEET_CLOSE_BUTTON: DemoTarget = { selector: '[aria-label="테이블 상세 닫기"]' };
 const CLOSING_STRIP = '축제가 끝나면';
 
@@ -141,49 +142,49 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
     adminPage: 'orders',
     startStep: DEMO_STEP.PAYMENT_CHECK,
     endStep: DEMO_STEP.EXTEND,
-    durationMs: 12000,
+    durationMs: 20000,
     nextLabel: '다음 장면',
     cuts: [
       {
         atMs: 0,
         device: 'admin',
         stripTitle: ORDERS_STRIP,
-        caption: '{name} 님이 넣은 {amount}원 주문이 새로고침 없이 바로 들어옵니다.',
+        caption: '{name} 님 주문이 새로고침 없이 바로 들어옵니다.',
         tip: { target: ORDER_CARD, label: '방금 넣은 주문', side: 'bottom', dot: 'none' },
       },
       {
-        atMs: 2200,
+        atMs: 4000,
         device: 'admin',
         stripTitle: ORDERS_STRIP,
-        caption: '입금이 들어오면 ✓ 한 번으로 확인합니다. 입금 내역과 주문서를 맞춰 볼 일이 없습니다.',
+        caption: '입금이 들어오면 ✓ 한 번으로 확인합니다.',
         tip: { target: CHECK_BUTTON, label: '✓ 한 번이면 입금 확인', side: 'bottom', dot: 'center' },
       },
       {
-        atMs: 4800,
+        atMs: 8500,
         device: 'guest',
         stripTitle: '그사이 손님 폰에서는',
-        caption: '입금을 확인하는 순간 손님 폰의 주문 화면도 함께 바뀝니다.',
-        tip: { target: { selector: '[data-guest-screen="complete"] *', text: '조리중' }, label: '입금 확인됨', side: 'bottom', dot: 'none' },
+        caption: '확인하면 손님 폰 화면도 바로 바뀝니다.',
+        tip: { target: { selector: '[data-guest-screen="complete"] *', text: '조리중' }, label: '입금 확인됨', side: 'top', dot: 'none' },
       },
       {
-        atMs: 7300,
+        atMs: 12500,
         device: 'admin',
         stripTitle: ORDERS_STRIP,
         caption: SERVE_CAPTION,
         tip: { target: PAID_CARD, label: '주문 열기', side: 'bottom', dot: 'center' },
       },
       {
-        atMs: 9300,
+        atMs: 15800,
         device: 'admin',
         stripTitle: ORDERS_STRIP,
         caption: SERVE_CAPTION,
-        tip: { target: SERVE_BUTTON, label: '서빙 완료', side: 'bottom', dot: 'edge' },
+        tip: { target: SERVE_BUTTON, label: '서빙 완료', side: 'top', dot: 'edge' },
       },
     ],
     events: [
-      { atMs: 3600, kind: 'press', target: CHECK_BUTTON },
-      { atMs: 8600, kind: 'press', target: PAID_CARD_BODY },
-      { atMs: 10700, kind: 'press', target: SERVE_BUTTON },
+      { atMs: 6500, kind: 'press', target: CHECK_BUTTON },
+      { atMs: 14800, kind: 'press', target: PAID_CARD_BODY },
+      { atMs: 17800, kind: 'press', target: SERVE_BUTTON },
     ],
   },
   {
@@ -192,7 +193,7 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
     adminPage: 'table',
     startStep: DEMO_STEP.EXTEND,
     endStep: DEMO_STEP.CLOSING,
-    durationMs: 11000,
+    durationMs: 19000,
     nextLabel: '다음 장면',
     cuts: [
       {
@@ -203,28 +204,28 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
         tip: { target: TABLE_CARD, label: `${DEMO_TABLE_NUMBER}번 테이블 · {remaining} 남음`, side: 'bottom', dot: 'none' },
       },
       {
-        atMs: 2000,
+        atMs: 3500,
         device: 'admin',
         stripTitle: '손님이 더 있고 싶다면',
         caption: TABLE_TIME_CAPTION,
         tip: { target: TABLE_CARD, label: `${DEMO_TABLE_NUMBER}번 테이블 열기`, side: 'bottom', dot: 'center' },
       },
       {
-        atMs: 3900,
+        atMs: 6500,
         device: 'admin',
         stripTitle: '손님이 더 있고 싶다면',
-        caption: '손님이 더 있고 싶다면 버튼 한 번으로 이용 시간을 늘립니다.',
+        caption: '더 있고 싶다는 손님은 버튼 한 번으로 늘립니다.',
         tip: { target: EXTEND_BUTTON, label: '시간 늘리기', side: 'top', dot: 'edge' },
       },
       {
-        atMs: 6500,
+        atMs: 11000,
         device: 'admin',
         stripTitle: '손님이 나가면',
         caption: END_CAPTION,
         tip: { target: END_BUTTON, label: '사용 종료', side: 'top', dot: 'edge' },
       },
       {
-        atMs: 8400,
+        atMs: 14300,
         device: 'admin',
         stripTitle: '손님이 나가면',
         caption: END_CAPTION,
@@ -232,11 +233,11 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
       },
     ],
     events: [
-      { atMs: 3200, kind: 'press', target: TABLE_CARD_BODY },
-      { atMs: 5300, kind: 'press', target: EXTEND_BUTTON },
-      { atMs: 7800, kind: 'press', target: END_BUTTON },
-      { atMs: 9700, kind: 'press', target: END_CONFIRM_BUTTON },
-      { atMs: 10300, kind: 'press', target: SHEET_CLOSE_BUTTON },
+      { atMs: 5500, kind: 'press', target: TABLE_CARD_BODY },
+      { atMs: 9000, kind: 'press', target: EXTEND_BUTTON },
+      { atMs: 13300, kind: 'press', target: END_BUTTON },
+      { atMs: 16300, kind: 'press', target: END_CONFIRM_BUTTON },
+      { atMs: 17300, kind: 'press', target: SHEET_CLOSE_BUTTON },
     ],
   },
   {
@@ -245,24 +246,24 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
     adminPage: 'stats',
     startStep: DEMO_STEP.CLOSING,
     endStep: DEMO_STEP.CLOSING,
-    durationMs: 7000,
+    durationMs: 11000,
     nextLabel: '끝까지 봤어요',
     cuts: [
       {
         atMs: 0,
         device: 'admin',
         stripTitle: CLOSING_STRIP,
-        caption: '오늘 매출과 주문 수가 바로 나옵니다. 방금 넣은 {amount}원도 더해져 있습니다.',
-        tip: { target: { selector: '[data-demo-stat-grid] > :nth-child(2)' }, label: '+{amount}원', side: 'top', dot: 'none' },
+        caption: '오늘 매출에 방금 넣은 {amount}원도 더해져 있습니다.',
+        tip: { target: { selector: '[data-demo-stat-grid] > :nth-child(2)' }, label: '+{amount}원', side: 'inside', dot: 'none' },
       },
       {
-        atMs: 3200,
+        atMs: 5500,
         device: 'admin',
         stripTitle: CLOSING_STRIP,
-        caption: '결제 수단별 비율과 시간대별 매출도 따로 계산할 필요가 없습니다.',
+        caption: '결제 수단별 비율과 시간대별 매출도 한눈에 봅니다.',
       },
     ],
-    events: [{ atMs: 3400, kind: 'scroll', target: { selector: '[data-demo-admin-scroll]' }, scrollTop: 280 }],
+    events: [{ atMs: 5800, kind: 'scroll', target: { selector: '[data-demo-admin-scroll]' }, scrollTop: 280 }],
   },
 ];
 

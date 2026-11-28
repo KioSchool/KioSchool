@@ -5,6 +5,7 @@ import { DEMO_ACTION } from '@constants/analytics';
 import { DEMO_MOBILE_SCENE_COUNT } from '@constants/data/demo/demoMobileScenes';
 import { USER_ROUTES } from '@constants/routes';
 import { LandingColor } from '@resources/colors';
+import { DEMO_MOBILE_NARROW_SCREEN_QUERY, DEMO_MOBILE_SHORT_SCREEN_QUERY } from '@styles/demoMobileStyles';
 import { rowFlex } from '@styles/flexStyles';
 import { trackDemoAction } from '@utils/demo/demoAnalytics';
 
@@ -25,6 +26,14 @@ const Bar = styled.div<{ isDark: boolean }>`
   border-bottom: 1px solid ${({ isDark }) => (isDark ? LandingColor.DARK : LandingColor.LINE)};
   background: ${({ isDark }) => (isDark ? LandingColor.DARK : '#ffffff')};
   ${rowFlex({ align: 'center' })}
+
+  ${DEMO_MOBILE_SHORT_SCREEN_QUERY} {
+    height: 48px;
+  }
+
+  ${DEMO_MOBILE_NARROW_SCREEN_QUERY} {
+    gap: 8px;
+  }
 `;
 
 const Dots = styled.div`
@@ -49,6 +58,10 @@ const Title = styled.span<{ isDark: boolean }>`
   color: ${({ isDark }) => (isDark ? '#ffffff' : LandingColor.TEXT)};
   white-space: nowrap;
   text-overflow: ellipsis;
+
+  ${DEMO_MOBILE_NARROW_SCREEN_QUERY} {
+    font-size: 13px;
+  }
 `;
 
 const Kind = styled.span<{ isDark: boolean }>`
@@ -61,6 +74,10 @@ const Kind = styled.span<{ isDark: boolean }>`
   font-weight: 700;
   color: ${({ isDark }) => (isDark ? '#ffffff' : LandingColor.ACCENT_TEXT)};
   ${rowFlex({ align: 'center' })}
+
+  ${DEMO_MOBILE_NARROW_SCREEN_QUERY} {
+    display: none;
+  }
 `;
 
 const CloseLink = styled(Link)<{ isDark: boolean }>`

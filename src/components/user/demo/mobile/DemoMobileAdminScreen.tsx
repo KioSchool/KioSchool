@@ -9,7 +9,7 @@ import useDemoLinkBlock from '@hooks/user/useDemoLinkBlock';
 import { Color } from '@resources/colors';
 import DemoMobileTablePage from './DemoMobileTablePage';
 
-// 토스트는 폰 폭(100vw)에 맞춰 뜨는데 재생 화면 틀은 그보다 좁아 양옆이 잘리므로 틀 안쪽 폭으로 줄인다
+// 재생 장면에서는 자막이 동작을 설명하므로, 되돌리기 토스트가 좁은 화면을 몇 초씩 가리지 않게 숨긴다
 const Screen = styled.div`
   position: absolute;
   inset: 0;
@@ -18,9 +18,7 @@ const Screen = styled.div`
   color: ${Color.TEXT_DEFAULT};
 
   .Toastify__toast-container {
-    left: 8px;
-    right: 8px;
-    width: auto;
+    display: none;
   }
 `;
 

@@ -74,14 +74,15 @@ const Stat = styled.div`
 const StatValue = styled.dd`
   order: -1;
   margin: 0;
-  font-size: 22px;
+  font-size: clamp(18px, 5.6vw, 22px);
+  white-space: nowrap;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: ${LandingColor.TEXT};
 `;
 
 const StatUnit = styled.span`
-  font-size: 15px;
+  font-size: clamp(13px, 3.8vw, 15px);
   color: ${LandingColor.ACCENT_TEXT};
 `;
 

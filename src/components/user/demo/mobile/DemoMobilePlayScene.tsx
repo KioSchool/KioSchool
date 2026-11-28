@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { RiMacbookLine, RiRestartLine, RiSmartphoneLine } from '@remixicon/react';
+import { motion, useMotionValue } from 'framer-motion';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { match } from 'ts-pattern';
 import { DEMO_ACTION } from '@constants/analytics';
@@ -11,7 +12,7 @@ import DemoGuestScreen from '@components/user/demo/guest/DemoGuestScreen';
 import useDemoAutoplay from '@hooks/user/useDemoAutoplay';
 import { demoStateAtom } from '@jotai/user/demoAtoms';
 import { LandingColor } from '@resources/colors';
-import { demoMobileGhostOnDarkButtonStyle, demoMobilePrimaryButtonStyle } from '@styles/demoMobileStyles';
+import { DEMO_MOBILE_SHORT_SCREEN_QUERY, demoMobileGhostOnDarkButtonStyle, demoMobilePrimaryButtonStyle } from '@styles/demoMobileStyles';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { trackDemoAction } from '@utils/demo/demoAnalytics';
 import { fillDemoText, getDemoTextValues } from '@utils/demo/demoText';
@@ -22,6 +23,9 @@ import DemoMobileStoryBar from './DemoMobileStoryBar';
 import DemoMobileTip from './DemoMobileTip';
 
 const CAPTION_LINES = 2;
+// 운영진·손님 화면은 390폭 폰(화면 350×460)에서 맞춰 둔 배치라, 화면이 그보다 작으면 이 크기로 그린 뒤 통째로 줄인다
+const DESIGN_SCREEN_WIDTH_PX = 350;
+const DESIGN_SCREEN_HEIGHT_PX = 460;
 
 const Container = styled.div`
   flex: 1;
@@ -36,6 +40,11 @@ const Body = styled.div`
   padding: 16px 20px 20px;
   gap: 14px;
   ${colFlex()}
+
+  ${DEMO_MOBILE_SHORT_SCREEN_QUERY} {
+    padding: 12px 16px 14px;
+    gap: 10px;
+  }
 `;
 
 const ScreenLabel = styled.div`
@@ -47,7 +56,7 @@ const ScreenLabel = styled.div`
   ${rowFlex({ align: 'center' })}
 `;
 
-// 운영진·손님 화면을 저절로 움직이는 동안 손가락으로 건드리지 못하게 막는다. transform은 주문 상세·확인 창(position: fixed)을 이 안에 가두기 위한 것
+// 저절로 움직이는 동안 손가락으로 건드리지 못하게 막는다. transform은 주문 상세·확인 창(position: fixed)을 이 안에 가두기 위한 것(줄이지 않을 때는 아래 캔버스 transform이 빠진다)
 const ScreenBox = styled.div`
   position: relative;
   flex: 1;
@@ -57,6 +66,12 @@ const ScreenBox = styled.div`
   background: #ffffff;
   transform: translateZ(0);
   pointer-events: none;
+`;
+
+const ScreenCanvas = styled(motion.div)`
+  position: absolute;
+  left: 0;
+  top: 0;
 `;
 
 const ScreenLayer = styled.div<{ isActive: boolean }>`
@@ -95,13 +110,33 @@ function DemoMobilePlayScene({ scene, onNext }: DemoMobilePlaySceneProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const adminRef = useRef<HTMLDivElement>(null);
   const guestRef = useRef<HTMLDivElement>(null);
-  const { cut, isDone } = useDemoAutoplay(scene, boxRef, runId);
+  const canvasScale = useMotionValue(1);
+  const canvasWidth = useMotionValue(DESIGN_SCREEN_WIDTH_PX);
+  const canvasHeight = useMotionValue(DESIGN_SCREEN_HEIGHT_PX);
+  const canvasOrigin = useMotionValue(0);
+  const { cut, isDone, isPaused, togglePause, progress, elapsedSeconds } = useDemoAutoplay(scene, boxRef, runId);
   const values = getDemoTextValues(state);
   const isGuestCut = cut.device === 'guest';
   const screen = match(cut.device)
     .with('guest', () => ({ icon: <RiSmartphoneLine size={14} />, label: `손님 폰 · ${DEMO_TABLE_NUMBER}번 테이블` }))
     .with('admin', () => ({ icon: <RiMacbookLine size={14} />, label: `운영진 노트북 · ${DEMO_ADMIN_PAGE_SHORT_LABEL[scene.adminPage]}` }))
     .exhaustive();
+
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return undefined;
+    const fit = () => {
+      const { width, height } = box.getBoundingClientRect();
+      const scale = Math.min(1, width / DESIGN_SCREEN_WIDTH_PX, height / DESIGN_SCREEN_HEIGHT_PX);
+      canvasScale.set(scale);
+      canvasWidth.set(width / scale);
+      canvasHeight.set(height / scale);
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    fit();
+    return () => observer.disconnect();
+  }, [canvasScale, canvasWidth, canvasHeight]);
 
   const handleReplay = () => {
     trackDemoAction(DEMO_ACTION.REPLAY, state.step);
@@ -125,14 +160,23 @@ function DemoMobilePlayScene({ scene, onNext }: DemoMobilePlaySceneProps) {
           {screen.label}
         </ScreenLabel>
         <ScreenBox ref={boxRef} data-demo-play-screen>
-          <ScreenLayer key={`admin-${runId}`} ref={adminRef} isActive={!isGuestCut} data-demo-device="admin">
-            <DemoMobileAdminScreen page={scene.adminPage} />
-          </ScreenLayer>
-          <ScreenLayer key={`guest-${runId}`} ref={guestRef} isActive={isGuestCut} data-demo-device="guest">
-            <DemoGuestScreen />
-          </ScreenLayer>
+          <ScreenCanvas style={{ scale: canvasScale, width: canvasWidth, height: canvasHeight, originX: canvasOrigin, originY: canvasOrigin }}>
+            <ScreenLayer key={`admin-${runId}`} ref={adminRef} isActive={!isGuestCut} data-demo-device="admin">
+              <DemoMobileAdminScreen page={scene.adminPage} />
+            </ScreenLayer>
+            <ScreenLayer key={`guest-${runId}`} ref={guestRef} isActive={isGuestCut} data-demo-device="guest">
+              <DemoGuestScreen />
+            </ScreenLayer>
+          </ScreenCanvas>
         </ScreenBox>
-        <DemoMobilePlayBar key={runId} durationMs={scene.durationMs} />
+        <DemoMobilePlayBar
+          progress={progress}
+          elapsedSeconds={elapsedSeconds}
+          durationMs={scene.durationMs}
+          isPaused={isPaused}
+          isDone={isDone}
+          onTogglePause={togglePause}
+        />
         <Buttons>
           <ReplayButton type="button" onClick={handleReplay}>
             <RiRestartLine size={16} />
