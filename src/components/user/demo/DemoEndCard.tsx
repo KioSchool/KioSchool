@@ -8,7 +8,6 @@ import { LandingColor } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import DemoChapterProgress from './DemoChapterProgress';
-import DemoPcOnlyNote from './mobile/DemoPcOnlyNote';
 
 const Container = styled.div`
   width: 100%;
@@ -104,15 +103,6 @@ const Buttons = styled.div`
   }
 `;
 
-const MobileNote = styled.div`
-  display: none;
-
-  ${mobileMediaQuery} {
-    display: block;
-    margin-top: 20px;
-  }
-`;
-
 function DemoEndCard() {
   const dispatch = useSetAtom(demoStateAtom);
 
@@ -139,9 +129,6 @@ function DemoEndCard() {
             </DoneItem>
           ))}
         </DoneList>
-        <MobileNote>
-          <DemoPcOnlyNote />
-        </MobileNote>
         <Buttons>
           <LandingStartButton location="demo_end" />
           <LandingButton label="처음부터 다시" variant="outline" onClick={handleRestart} />

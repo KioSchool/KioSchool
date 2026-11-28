@@ -36,6 +36,17 @@ export function doForMe(state: DemoState, now: number): DemoState {
   return runAll({ ...state, isPhoneAlertOpen: false }, actions);
 }
 
+// 폰 재생 장면을 중간에 넘길 때 그 장면이 하던 일(입금 확인·서빙·연장·종료)을 끝낸 상태로 맞춘다
+function fastForward(state: DemoState, toStep: number, now: number): DemoState {
+  let current = state;
+  while (!current.isFinished && current.step < toStep) {
+    const next = doForMe(current, now);
+    if (next.step === current.step) return next;
+    current = next;
+  }
+  return current;
+}
+
 export function prepareStateForStep(step: number, now: number): DemoState {
   const initial = createDemoState(now);
   const prepared = Array.from({ length: Math.max(0, step - 1) }).reduce<DemoState>((state) => doForMe(state, now), initial);
@@ -46,5 +57,7 @@ export function demoRootReducer(state: DemoState, action: DemoAction): DemoState
   return match(action)
     .with({ type: 'RESTART' }, ({ step, now }) => prepareStateForStep(step, now))
     .with({ type: 'DO_FOR_ME' }, ({ now }) => doForMe(state, now))
+    .with({ type: 'FAST_FORWARD' }, ({ toStep, now }) => fastForward(state, toStep, now))
+    .with({ type: 'RESTORE' }, ({ snapshot }) => snapshot)
     .otherwise((other) => demoReducer(state, other));
 }

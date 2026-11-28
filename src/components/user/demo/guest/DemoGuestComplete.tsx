@@ -6,7 +6,7 @@ import { OrderCard, OrderCardDivider, OrderCardTitle, OrderItemName, OrderItemQu
 import { demoStateAtom } from '@jotai/user/demoAtoms';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import { dateConverter } from '@utils/formatDate';
+import { formatDate } from '@utils/formatDate';
 import DemoGuestNavBar from './DemoGuestNavBar';
 import DemoOrderButton from './DemoOrderButton';
 
@@ -117,7 +117,7 @@ function DemoGuestComplete() {
               <OrderCardTitle>주문 정보</OrderCardTitle>
               <InfoRow>
                 <ContentText>주문일시</ContentText>
-                <ValueText>{dateConverter(new Date(order.createdAt))}</ValueText>
+                <ValueText>{formatDate(order.createdAt)}</ValueText>
               </InfoRow>
               <InfoRow>
                 <ContentText>주문번호</ContentText>

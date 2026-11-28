@@ -2,6 +2,7 @@ import { MouseEvent, useRef } from 'react';
 import styled from '@emotion/styled';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { match } from 'ts-pattern';
+import { PaymentMethod } from '@@types/index';
 import { demoStateAtom } from '@jotai/user/demoAtoms';
 import { Color } from '@resources/colors';
 import DemoGuestBasket from './DemoGuestBasket';
@@ -35,7 +36,12 @@ const ScrollArea = styled.div`
   }
 `;
 
-function DemoGuestScreen() {
+interface DemoGuestScreenProps {
+  defaultCustomerName?: string;
+  onPayMethodChange?: (method: PaymentMethod | null) => void;
+}
+
+function DemoGuestScreen({ defaultCustomerName, onPayMethodChange }: DemoGuestScreenProps) {
   const { guestScreen, isPhoneAlertOpen } = useAtomValue(demoStateAtom);
   const dispatch = useSetAtom(demoStateAtom);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -53,7 +59,7 @@ function DemoGuestScreen() {
         {match(guestScreen)
           .with('menu', () => <DemoGuestMenu scrollRef={scrollRef} />)
           .with('basket', () => <DemoGuestBasket />)
-          .with('pay', () => <DemoGuestPay />)
+          .with('pay', () => <DemoGuestPay defaultCustomerName={defaultCustomerName} onPayMethodChange={onPayMethodChange} />)
           .with('wait', () => <DemoGuestWait />)
           .with('complete', () => <DemoGuestComplete />)
           .with('left', () => <DemoGuestLeft />)

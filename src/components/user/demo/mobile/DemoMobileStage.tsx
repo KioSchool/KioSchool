@@ -1,21 +1,24 @@
-import { useEffect, useState } from 'react';
+import { MouseEvent, useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
-import { useAtomValue } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
+import { toast } from 'react-toastify';
 import { match } from 'ts-pattern';
 import { DEMO_ACTION } from '@constants/analytics';
-import { DemoDevice, getDemoStep } from '@constants/data/demo/demoSteps';
-import DemoGuide from '@components/user/demo/DemoGuide';
-import DemoGuestScreen from '@components/user/demo/guest/DemoGuestScreen';
+import { DEMO_PLAY_SCENES, DemoPlayScene, getDemoPlayScene, getDemoPlaySceneNumberForStep } from '@constants/data/demo/demoMobileScenes';
+import { getDemoNoticeToastId } from '@constants/data/demo/demoNotices';
+import { DEMO_STEP } from '@constants/data/demo/demoSteps';
 import { demoStateAtom } from '@jotai/user/demoAtoms';
 import { colFlex } from '@styles/flexStyles';
-import { recordDemoTap, trackDemoAction } from '@utils/demo/demoAnalytics';
-import DemoMobileAdminScreen from './DemoMobileAdminScreen';
-import DemoMobileBottomBar from './DemoMobileBottomBar';
-import DemoMobileDeviceBar from './DemoMobileDeviceBar';
-import DemoMobileGuestPeek from './DemoMobileGuestPeek';
-import DemoMobileHeader from './DemoMobileHeader';
-import DemoMobileIntroSheet from './DemoMobileIntroSheet';
-import DemoMobileOverview from './DemoMobileOverview';
+import { markDemoSkip, recordDemoTap, trackDemoAction } from '@utils/demo/demoAnalytics';
+import DemoMobileBridgeSheet from './DemoMobileBridgeSheet';
+import DemoMobileGuestScene from './DemoMobileGuestScene';
+import DemoMobileIntro from './DemoMobileIntro';
+import DemoMobilePlayScene from './DemoMobilePlayScene';
+
+type StageView = 'intro' | 'guest' | 'play';
+
+const FIRST_PLAY_SCENE_NUMBER = DEMO_PLAY_SCENES[0].sceneNumber;
+const LAST_PLAY_SCENE_NUMBER = DEMO_PLAY_SCENES[DEMO_PLAY_SCENES.length - 1].sceneNumber;
 
 const Container = styled.div`
   position: fixed;
@@ -26,78 +29,88 @@ const Container = styled.div`
   ${colFlex()}
 `;
 
-const GuideArea = styled.div`
-  flex: none;
-  padding: 0 16px 10px;
-`;
+const getGuestSceneNumber = (step: number) => {
+  if (step >= DEMO_STEP.PAY) return 2;
+  return 1;
+};
 
-const Screen = styled.div`
-  flex: 1;
-  min-height: 0;
-  ${colFlex()}
-`;
+const getStageView = (step: number, playScene: DemoPlayScene | undefined): StageView => {
+  if (playScene) return 'play';
+  if (step <= DEMO_STEP.START) return 'intro';
+  return 'guest';
+};
 
-// transform은 손님 화면·주문 상세처럼 position: fixed로 뜨는 창을 이 안에 가두기 위한 것
-const DeviceBody = styled.div`
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  transform: translateZ(0);
-`;
-
+/**
+ * 폰 체험은 손님 주문·송금(2·3단계)만 직접 누르고, 운영진 쪽(4~8단계)은 장면별로 실제 화면이 저절로 움직이는 것을 보여 준다.
+ * 사용 시작(1단계)은 처음 화면의 시작 버튼이 대신한다. 재생 장면은 끝나도 저절로 넘어가지 않고 '다음 장면'을 기다린다.
+ */
 function DemoMobileStage() {
   const state = useAtomValue(demoStateAtom);
-  const step = getDemoStep(state.step);
-  const [view, setView] = useState<DemoDevice>(step.device);
-  const [isOverviewOpen, setIsOverviewOpen] = useState(false);
+  const dispatch = useSetAtom(demoStateAtom);
+  const [playSceneNumber, setPlaySceneNumber] = useState(() => getDemoPlaySceneNumberForStep(state.step));
+  const [isBridgeOpen, setIsBridgeOpen] = useState(false);
+  const lastRef = useRef({ startedAt: state.startedAt, step: state.step });
+  const hasAlignedRef = useRef(false);
+  const playScene = playSceneNumber === null ? undefined : getDemoPlayScene(playSceneNumber);
+
+  // 재생 장면 중간 단계(5·7단계) 주소로 들어오면 처음 한 번만 그 장면 첫 단계부터 다시 돌린다
+  useEffect(() => {
+    if (hasAlignedRef.current) return;
+    hasAlignedRef.current = true;
+    if (!playScene || state.step === playScene.startStep) return;
+    dispatch({ type: 'RESTART', now: Date.now(), step: playScene.startStep });
+  }, [playScene, state.step, dispatch]);
 
   useEffect(() => {
-    setView(step.device);
-    setIsOverviewOpen(false);
-  }, [state.step, step.device]);
+    const last = lastRef.current;
+    lastRef.current = { startedAt: state.startedAt, step: state.step };
+    if (last.startedAt !== state.startedAt) {
+      setPlaySceneNumber(getDemoPlaySceneNumberForStep(state.step));
+      setIsBridgeOpen(false);
+      return;
+    }
+    if (playSceneNumber === null && last.step < DEMO_STEP.PAYMENT_CHECK && state.step >= DEMO_STEP.PAYMENT_CHECK) setIsBridgeOpen(true);
+  }, [state.startedAt, state.step, playSceneNumber]);
 
-  const handleChangeView = (device: DemoDevice) => {
-    if (device === view) return;
-    trackDemoAction(
-      match(device)
-        .with('guest', () => DEMO_ACTION.VIEW_GUEST)
-        .with('admin', () => DEMO_ACTION.VIEW_ADMIN)
-        .exhaustive(),
-      state.step,
-    );
-    setView(device);
+  // 재생 장면이 대신 누르는 클릭(isTrusted가 false)은 방문자 탭으로 세지 않는다
+  const handleTapCapture = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.nativeEvent.isTrusted) recordDemoTap();
   };
 
-  const handleOpenOverview = () => {
-    trackDemoAction(DEMO_ACTION.OVERVIEW, state.step);
-    setIsOverviewOpen(true);
+  const handleStart = () => {
+    trackDemoAction(DEMO_ACTION.INTRO_START, state.step);
+    dispatch({ type: 'DO_FOR_ME', now: Date.now() });
   };
 
-  const handleShowGuest = () => {
-    trackDemoAction(DEMO_ACTION.PEEK_VIEW, state.step);
-    setView('guest');
+  // 송금 뒤 뜬 알림('송금 앱은 열리지 않아요')이 재생 장면 위 띠를 가리지 않게 넘어갈 때 닫는다
+  const handleContinue = () => {
+    if (state.notice) toast.dismiss(getDemoNoticeToastId(state.notice.id));
+    trackDemoAction(DEMO_ACTION.CONTINUE, state.step);
+    setIsBridgeOpen(false);
+    setPlaySceneNumber(FIRST_PLAY_SCENE_NUMBER);
+  };
+
+  const handleNext = (scene: DemoPlayScene, isDone: boolean) => {
+    if (!isDone) {
+      markDemoSkip();
+      trackDemoAction(DEMO_ACTION.SKIP, state.step);
+    }
+    dispatch({ type: 'FAST_FORWARD', toStep: scene.endStep, now: Date.now() });
+    if (scene.sceneNumber === LAST_PLAY_SCENE_NUMBER) {
+      dispatch({ type: 'DO_FOR_ME', now: Date.now() });
+      return;
+    }
+    setPlaySceneNumber(scene.sceneNumber + 1);
   };
 
   return (
-    <Container>
-      <DemoMobileHeader chapter={step.chapter} stepNumber={state.step} />
-      <GuideArea>
-        <DemoGuide stepNumber={state.step} text={step.guide} />
-      </GuideArea>
-      <Screen>
-        <DemoMobileDeviceBar view={view} adminPage={state.adminPage} onOpenOverview={handleOpenOverview} />
-        <DeviceBody data-demo-device={view} onClickCapture={recordDemoTap}>
-          {match(view)
-            .with('guest', () => <DemoGuestScreen />)
-            .with('admin', () => <DemoMobileAdminScreen />)
-            .exhaustive()}
-          <DemoMobileGuestPeek isAdminView={view === 'admin'} onShowGuest={handleShowGuest} />
-        </DeviceBody>
-      </Screen>
-      <DemoMobileBottomBar view={view} onChangeView={handleChangeView} />
-      {isOverviewOpen && <DemoMobileOverview onClose={() => setIsOverviewOpen(false)} />}
-      <DemoMobileIntroSheet />
+    <Container onClickCapture={handleTapCapture}>
+      {match(getStageView(state.step, playScene))
+        .with('play', () => playScene && <DemoMobilePlayScene key={`${playScene.sceneNumber}-${state.startedAt}`} scene={playScene} onNext={handleNext} />)
+        .with('intro', () => <DemoMobileIntro onStart={handleStart} />)
+        .with('guest', () => <DemoMobileGuestScene sceneNumber={getGuestSceneNumber(state.step)} />)
+        .exhaustive()}
+      {isBridgeOpen && <DemoMobileBridgeSheet onContinue={handleContinue} />}
     </Container>
   );
 }

@@ -1,0 +1,102 @@
+import styled from '@emotion/styled';
+import { RiCloseLine } from '@remixicon/react';
+import { Link } from 'react-router-dom';
+import { DEMO_ACTION } from '@constants/analytics';
+import { DEMO_MOBILE_SCENE_COUNT } from '@constants/data/demo/demoMobileScenes';
+import { USER_ROUTES } from '@constants/routes';
+import { LandingColor } from '@resources/colors';
+import { rowFlex } from '@styles/flexStyles';
+import { trackDemoAction } from '@utils/demo/demoAnalytics';
+
+const CURRENT_DOT_WIDTH_PX = 18;
+const DOT_WIDTH_PX = 6;
+
+const getDotColor = (isReached: boolean, isDark: boolean) => {
+  if (isReached) return LandingColor.ACCENT;
+  if (isDark) return LandingColor.DARK_LINE;
+  return LandingColor.LINE;
+};
+
+const Bar = styled.div<{ isDark: boolean }>`
+  flex: none;
+  height: 56px;
+  padding: 0 6px 0 16px;
+  gap: 12px;
+  border-bottom: 1px solid ${({ isDark }) => (isDark ? LandingColor.DARK : LandingColor.LINE)};
+  background: ${({ isDark }) => (isDark ? LandingColor.DARK : '#ffffff')};
+  ${rowFlex({ align: 'center' })}
+`;
+
+const Dots = styled.div`
+  flex: none;
+  gap: 4px;
+  ${rowFlex({ align: 'center' })}
+`;
+
+const Dot = styled.span<{ isCurrent: boolean; isReached: boolean; isDark: boolean }>`
+  width: ${({ isCurrent }) => (isCurrent ? CURRENT_DOT_WIDTH_PX : DOT_WIDTH_PX)}px;
+  height: 6px;
+  border-radius: 3px;
+  background: ${({ isReached, isDark }) => getDotColor(isReached, isDark)};
+`;
+
+const Title = styled.span<{ isDark: boolean }>`
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  color: ${({ isDark }) => (isDark ? '#ffffff' : LandingColor.TEXT)};
+  white-space: nowrap;
+  text-overflow: ellipsis;
+`;
+
+const Kind = styled.span<{ isDark: boolean }>`
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: ${({ isDark }) => (isDark ? LandingColor.DARK_SURFACE : LandingColor.TINT)};
+  font-size: 13px;
+  font-weight: 700;
+  color: ${({ isDark }) => (isDark ? '#ffffff' : LandingColor.ACCENT_TEXT)};
+  ${rowFlex({ align: 'center' })}
+`;
+
+const CloseLink = styled(Link)<{ isDark: boolean }>`
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: ${({ isDark }) => (isDark ? LandingColor.DARK_SUB_TEXT : LandingColor.CAPTION)};
+  ${rowFlex({ justify: 'center', align: 'center' })}
+`;
+
+interface DemoMobileStoryBarProps {
+  sceneNumber: number;
+  title: string;
+  kind: string;
+  isDark?: boolean;
+}
+
+function DemoMobileStoryBar({ sceneNumber, title, kind, isDark = false }: DemoMobileStoryBarProps) {
+  const scenes = Array.from({ length: DEMO_MOBILE_SCENE_COUNT }, (_, index) => index + 1);
+
+  return (
+    <Bar isDark={isDark} data-demo-story-bar>
+      <Dots role="img" aria-label={`${DEMO_MOBILE_SCENE_COUNT}장면 중 ${sceneNumber}번째`}>
+        {scenes.map((scene) => (
+          <Dot key={scene} isCurrent={scene === sceneNumber} isReached={scene <= sceneNumber} isDark={isDark} />
+        ))}
+      </Dots>
+      <Title isDark={isDark}>{title}</Title>
+      <Kind isDark={isDark} data-demo-story-kind>
+        {kind}
+      </Kind>
+      <CloseLink to={USER_ROUTES.HOME} aria-label="체험 닫기" isDark={isDark} onClick={() => trackDemoAction(DEMO_ACTION.CLOSE, sceneNumber)}>
+        <RiCloseLine size={22} />
+      </CloseLink>
+    </Bar>
+  );
+}
+
+export default DemoMobileStoryBar;

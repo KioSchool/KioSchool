@@ -236,7 +236,7 @@ function applyAction(state: DemoState, action: DemoAction): DemoState {
     .with({ type: 'ORDER_CANCEL' }, (a) => cancelOrder(state, a))
     .with({ type: 'UNSUPPORTED' }, () => withNotice(state, DEMO_NOTICE.UNSUPPORTED))
     .with({ type: 'FINISH' }, (a) => finish(state, a))
-    .with({ type: 'RESTART' }, { type: 'DO_FOR_ME' }, () => state)
+    .with({ type: 'RESTART' }, { type: 'DO_FOR_ME' }, { type: 'FAST_FORWARD' }, { type: 'RESTORE' }, () => state)
     .exhaustive();
 }
 

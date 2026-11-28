@@ -4,7 +4,7 @@ import { trackEvent } from '@utils/analytics';
 
 const MS_PER_SECOND = 1000;
 
-export type DemoStepMethod = 'direct' | 'skip';
+export type DemoStepMethod = 'direct' | 'skip' | 'auto';
 
 interface DemoRunMetrics {
   startedAt: number;
@@ -45,6 +45,12 @@ export function recordDemoTap() {
 export function markDemoSkip() {
   metrics.method = 'skip';
   metrics.skips += 1;
+}
+
+// 폰 재생 장면이 저절로 누른 단계. 그 단계를 사람이 건너뛰었으면 건너뛰기로 남긴다
+export function markDemoAuto() {
+  if (metrics.method === 'skip') return;
+  metrics.method = 'auto';
 }
 
 export function finishDemoStep(now: number) {

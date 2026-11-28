@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { PaymentMethod } from '@@types/index';
@@ -31,7 +31,12 @@ const getOrderSummaryText = (firstName: string | undefined, otherCount: number) 
   return `${firstName} 외 ${otherCount}개`;
 };
 
-function DemoGuestPay() {
+interface DemoGuestPayProps {
+  defaultCustomerName?: string;
+  onPayMethodChange?: (method: PaymentMethod | null) => void;
+}
+
+function DemoGuestPay({ defaultCustomerName, onPayMethodChange }: DemoGuestPayProps) {
   const { basket } = useAtomValue(demoStateAtom);
   const dispatch = useSetAtom(demoStateAtom);
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod | null>(null);
@@ -40,6 +45,19 @@ function DemoGuestPay() {
   const basketItems = getBasketItemsWithProduct(basket, PRODUCTS_MAP);
   const totalAmount = calculateBasketTotalAmount(basket, PRODUCTS_MAP);
   const [firstItem] = basketItems;
+
+  // 입력칸은 실제 송금 화면 컴포넌트가 ref로만 다루므로 미리 채울 때도 ref로 넣는다
+  useEffect(() => {
+    const input = customerNameRef.current;
+    if (!defaultCustomerName || !input || input.value) return;
+    input.value = defaultCustomerName;
+  }, [defaultCustomerName]);
+
+  useEffect(() => {
+    onPayMethodChange?.(selectedMethod);
+  }, [selectedMethod, onPayMethodChange]);
+
+  useEffect(() => () => onPayMethodChange?.(null), [onPayMethodChange]);
 
   const handleMethodSelect = (method: PaymentMethod) => {
     setSelectedMethod(method);

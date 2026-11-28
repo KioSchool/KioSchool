@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import styled from '@emotion/styled';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { Table } from '@@types/index';
-import { DEMO_STEP } from '@constants/data/demo/demoSteps';
 import { TABLE_CLOCK_TICK_MS, TABLE_GRID_CELL_PX, TABLE_GRID_GAP_PX } from '@constants/layout';
 import TableFilterBar from '@components/admin/order/table-manage/TableFilterBar';
 import TableLayoutCard from '@components/admin/order/table-manage/layout/TableLayoutCard';
@@ -15,9 +14,8 @@ import { colFlex } from '@styles/flexStyles';
 import { getDemoTableFocus } from '@utils/demo/demoFocus';
 
 const TABLE_COLUMN_COUNT = 4;
-// 아래 창은 기기 화면 높이의 64%까지만 올려 위 테이블 줄을 계속 누를 수 있게 한다
-const SHEET_HEIGHT = 'min(380px, 64%)';
-const SHEET_OPEN_STEPS: number[] = [DEMO_STEP.EXTEND, DEMO_STEP.END];
+// 재생 장면 화면은 높이가 460px 안팎이라, 아래 창을 높게 올려야 시간 늘리기 버튼까지 보인다
+const SHEET_HEIGHT = 'min(405px, 88%)';
 
 const Page = styled.div`
   position: absolute;
@@ -114,19 +112,15 @@ const byPosition = (a: Table, b: Table) =>
   (a.position?.y ?? 0) - (b.position?.y ?? 0) || (a.position?.x ?? 0) - (b.position?.x ?? 0) || a.tableNumber - b.tableNumber;
 
 function DemoMobileTablePage() {
-  const { tables, selectedTableNumber, step } = useAtomValue(demoStateAtom);
+  const { tables, selectedTableNumber } = useAtomValue(demoStateAtom);
   const dispatch = useSetAtom(demoStateAtom);
   const { filterType, setFilterType, counts, filteredTables } = useTableFilter(tables);
-  const [isSheetOpen, setIsSheetOpen] = useState(() => SHEET_OPEN_STEPS.includes(step));
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const visibleTableNumbers = new Set(filteredTables.map((table) => table.tableNumber));
   const selectedTable = tables.find((table) => table.tableNumber === selectedTableNumber);
   const sortedTables = [...tables].sort(byPosition);
 
   useClockTick(TABLE_CLOCK_TICK_MS);
-
-  useEffect(() => {
-    setIsSheetOpen(SHEET_OPEN_STEPS.includes(step));
-  }, [step]);
 
   const isDimmed = (table: Table) => {
     if (filterType === TABLE_FILTER.ALL) return false;

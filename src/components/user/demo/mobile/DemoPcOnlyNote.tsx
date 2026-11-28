@@ -42,15 +42,20 @@ const Description = styled.span`
   color: ${LandingColor.SUB_TEXT};
 `;
 
-function DemoPcOnlyNote() {
+interface DemoPcOnlyNoteProps {
+  title: string;
+  description: string;
+}
+
+function DemoPcOnlyNote({ title, description }: DemoPcOnlyNoteProps) {
   return (
     <Container>
       <IconBox aria-hidden="true">
         <RiMacbookLine size={20} />
       </IconBox>
       <Texts>
-        <Title>운영진 화면은 PC·태블릿에서 써요</Title>
-        <Description>폰에서는 체험만 할 수 있습니다. 가입과 주점 관리는 PC나 태블릿에서 합니다.</Description>
+        <Title>{title}</Title>
+        <Description>{description}</Description>
       </Texts>
     </Container>
   );

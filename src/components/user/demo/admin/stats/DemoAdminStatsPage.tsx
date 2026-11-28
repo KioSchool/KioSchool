@@ -121,7 +121,7 @@ function DemoAdminStatsPage({ isMobile = false }: DemoAdminStatsPageProps) {
         )}
       </FilterContainer>
       <SectionRow isMobile={isMobile}>
-        <StatCardGrid isMobile={isMobile}>
+        <StatCardGrid isMobile={isMobile} data-demo-stat-grid>
           <StatCard
             title="총 주문 건수"
             height={ORDER_STATISTICS_SUMMARY_CARD_HEIGHT}

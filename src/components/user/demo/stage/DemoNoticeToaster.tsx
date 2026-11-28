@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useAtomValue } from 'jotai';
 import { toast } from 'react-toastify';
+import { getDemoNoticeToastId } from '@constants/data/demo/demoNotices';
 import { demoStateAtom } from '@jotai/user/demoAtoms';
 
 const NOTICE_AUTO_CLOSE_MS = 2500;
@@ -10,7 +11,7 @@ function DemoNoticeToaster() {
 
   useEffect(() => {
     if (!notice) return;
-    toast.info(notice.message, { toastId: `demo-notice-${notice.id}`, autoClose: NOTICE_AUTO_CLOSE_MS });
+    toast.info(notice.message, { toastId: getDemoNoticeToastId(notice.id), autoClose: NOTICE_AUTO_CLOSE_MS });
   }, [notice]);
 
   return null;

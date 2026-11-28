@@ -71,11 +71,10 @@ export const GA_CURRENCY = 'KRW';
 export const DEMO_ACTION = {
   SKIP: 'skip',
   RESTART: 'restart',
-  VIEW_GUEST: 'view_guest',
-  VIEW_ADMIN: 'view_admin',
-  OVERVIEW: 'overview',
   INTRO_START: 'intro_start',
-  PEEK_VIEW: 'peek_view',
+  CONTINUE: 'continue',
+  REPLAY: 'replay',
+  CLOSE: 'close',
 } as const;
 
 export type DemoAction = typeof DEMO_ACTION[keyof typeof DEMO_ACTION];

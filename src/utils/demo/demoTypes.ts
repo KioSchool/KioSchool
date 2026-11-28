@@ -54,4 +54,6 @@ export type DemoAction =
   | { type: 'ORDER_CANCEL'; orderId: number }
   | { type: 'UNSUPPORTED' }
   | { type: 'DO_FOR_ME'; now: number }
+  | { type: 'FAST_FORWARD'; toStep: number; now: number }
+  | { type: 'RESTORE'; snapshot: DemoState }
   | { type: 'FINISH' };

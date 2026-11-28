@@ -15,3 +15,5 @@ export const DEMO_NOTICE = {
   ONE_ORDER: '체험에서는 주문을 한 번만 넣어요',
   PAY_APP: '체험이라 송금 앱은 열리지 않아요',
 } as const;
+
+export const getDemoNoticeToastId = (noticeId: number) => `demo-notice-${noticeId}`;
