@@ -1,8 +1,7 @@
 import styled from '@emotion/styled';
 import { match } from 'ts-pattern';
+import { PreparationKind } from '@constants/data/infoContent';
 import { LandingColor } from '@resources/colors';
-
-export type PreparationKind = 'device' | 'account' | 'qr' | 'phone';
 
 const Svg = styled.svg`
   width: 40px;
