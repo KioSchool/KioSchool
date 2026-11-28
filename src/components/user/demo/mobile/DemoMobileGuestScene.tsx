@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
 import { PaymentMethod } from '@@types/index';
-import { DEMO_GUEST_HINTS, DEMO_GUEST_STRIP_TITLE, DEMO_MOBILE_DEFAULT_CUSTOMER_NAME, getDemoGuestHintKey } from '@constants/data/demo/demoMobileScenes';
+import { DEMO_GUEST_HINTS, DEMO_GUEST_STRIP_TITLE, getDemoGuestHintKey } from '@constants/data/demo/demoMobileScenes';
 import DemoGuestScreen from '@components/user/demo/guest/DemoGuestScreen';
 import { demoStateAtom } from '@jotai/user/demoAtoms';
 import { LandingColor } from '@resources/colors';
@@ -45,15 +45,19 @@ interface DemoMobileGuestSceneProps {
 function DemoMobileGuestScene({ sceneNumber }: DemoMobileGuestSceneProps) {
   const state = useAtomValue(demoStateAtom);
   const [payMethod, setPayMethod] = useState<PaymentMethod | null>(null);
+  const [hasCustomerName, setHasCustomerName] = useState(false);
   const screenRef = useRef<HTMLDivElement>(null);
-  const hint = DEMO_GUEST_HINTS[getDemoGuestHintKey(state.guestScreen, state.basket.length > 0, payMethod !== null)];
+  const hint =
+    DEMO_GUEST_HINTS[
+      getDemoGuestHintKey({ guestScreen: state.guestScreen, hasBasket: state.basket.length > 0, hasPayMethod: payMethod !== null, hasCustomerName })
+    ];
 
   return (
     <Container>
       <DemoMobileStoryBar sceneNumber={sceneNumber} title={DEMO_GUEST_STRIP_TITLE[sceneNumber]} kind="직접" />
       <BenefitLine>{hint.line}</BenefitLine>
       <Screen ref={screenRef} data-demo-device="guest">
-        <DemoGuestScreen defaultCustomerName={DEMO_MOBILE_DEFAULT_CUSTOMER_NAME} onPayMethodChange={setPayMethod} />
+        <DemoGuestScreen onPayMethodChange={setPayMethod} onCustomerNameChange={setHasCustomerName} />
       </Screen>
       {hint.tip && <DemoMobileTip tip={hint.tip} values={getDemoTextValues(state)} rootRef={screenRef} boundsRef={screenRef} revealsTarget />}
     </Container>

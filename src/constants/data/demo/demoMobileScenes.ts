@@ -48,7 +48,7 @@ export interface DemoPlayScene {
   events: DemoPlayEvent[];
 }
 
-export type DemoGuestHintKey = 'menu' | 'menuWithBasket' | 'basket' | 'payMethod' | 'paySend' | 'wait';
+export type DemoGuestHintKey = 'menu' | 'menuWithBasket' | 'basket' | 'payMethod' | 'payName' | 'paySend' | 'wait';
 
 export const DEMO_MOBILE_SCENE_COUNT = 5;
 
@@ -66,6 +66,7 @@ export const DEMO_GUEST_STRIP_TITLE: Record<number, string> = {
 };
 
 const ORDER_BUTTON: DemoTarget = { selector: 'button', textIncludes: '장바구니' };
+const PAY_APP_LINE = '받는 계좌와 금액이 채워진 채로 토스·카카오페이가 열립니다.';
 
 export const DEMO_GUEST_HINTS: Record<DemoGuestHintKey, { line: string; tip?: DemoTip }> = {
   menu: {
@@ -84,8 +85,12 @@ export const DEMO_GUEST_HINTS: Record<DemoGuestHintKey, { line: string; tip?: De
     line: '토스·카카오페이·계좌이체 중 손님이 편한 수단으로 보냅니다.',
     tip: { target: { selector: '[role="radio"]', textIncludes: '토스' }, label: '토스 고르기', side: 'top', dot: 'center' },
   },
+  payName: {
+    line: PAY_APP_LINE,
+    tip: { target: { selector: '[data-guest-screen="pay"] input' }, label: '보내는 분 이름 적기', side: 'top', dot: 'edge' },
+  },
   paySend: {
-    line: '받는 계좌와 금액이 채워진 채로 토스·카카오페이가 열립니다.',
+    line: PAY_APP_LINE,
     tip: { target: { selector: 'button', textIncludes: '보내기' }, label: '실제로 송금되지는 않아요', side: 'top', dot: 'edge' },
   },
   wait: {
@@ -93,10 +98,18 @@ export const DEMO_GUEST_HINTS: Record<DemoGuestHintKey, { line: string; tip?: De
   },
 };
 
-export const getDemoGuestHintKey = (guestScreen: DemoGuestScreen, hasBasket: boolean, hasPayMethod: boolean): DemoGuestHintKey => {
+interface DemoGuestHintState {
+  guestScreen: DemoGuestScreen;
+  hasBasket: boolean;
+  hasPayMethod: boolean;
+  hasCustomerName: boolean;
+}
+
+export const getDemoGuestHintKey = ({ guestScreen, hasBasket, hasPayMethod, hasCustomerName }: DemoGuestHintState): DemoGuestHintKey => {
   if (guestScreen === 'basket') return 'basket';
-  if (guestScreen === 'pay' && hasPayMethod) return 'paySend';
-  if (guestScreen === 'pay') return 'payMethod';
+  if (guestScreen === 'pay' && !hasPayMethod) return 'payMethod';
+  if (guestScreen === 'pay' && !hasCustomerName) return 'payName';
+  if (guestScreen === 'pay') return 'paySend';
   if (guestScreen === 'menu' && hasBasket) return 'menuWithBasket';
   if (guestScreen === 'menu') return 'menu';
   return 'wait';
@@ -128,7 +141,7 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
     adminPage: 'orders',
     startStep: DEMO_STEP.PAYMENT_CHECK,
     endStep: DEMO_STEP.EXTEND,
-    durationMs: 6000,
+    durationMs: 12000,
     nextLabel: '다음 장면',
     cuts: [
       {
@@ -139,28 +152,28 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
         tip: { target: ORDER_CARD, label: '방금 넣은 주문', side: 'bottom', dot: 'none' },
       },
       {
-        atMs: 1800,
+        atMs: 2200,
         device: 'admin',
         stripTitle: ORDERS_STRIP,
         caption: '입금이 들어오면 ✓ 한 번으로 확인합니다. 입금 내역과 주문서를 맞춰 볼 일이 없습니다.',
         tip: { target: CHECK_BUTTON, label: '✓ 한 번이면 입금 확인', side: 'bottom', dot: 'center' },
       },
       {
-        atMs: 3000,
+        atMs: 4800,
         device: 'guest',
         stripTitle: '그사이 손님 폰에서는',
         caption: '입금을 확인하는 순간 손님 폰의 주문 화면도 함께 바뀝니다.',
         tip: { target: { selector: '[data-guest-screen="complete"] *', text: '조리중' }, label: '입금 확인됨', side: 'bottom', dot: 'none' },
       },
       {
-        atMs: 4400,
+        atMs: 7300,
         device: 'admin',
         stripTitle: ORDERS_STRIP,
         caption: SERVE_CAPTION,
         tip: { target: PAID_CARD, label: '주문 열기', side: 'bottom', dot: 'center' },
       },
       {
-        atMs: 5000,
+        atMs: 9300,
         device: 'admin',
         stripTitle: ORDERS_STRIP,
         caption: SERVE_CAPTION,
@@ -168,9 +181,9 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
       },
     ],
     events: [
-      { atMs: 2600, kind: 'press', target: CHECK_BUTTON },
-      { atMs: 4800, kind: 'press', target: PAID_CARD_BODY },
-      { atMs: 5600, kind: 'press', target: SERVE_BUTTON },
+      { atMs: 3600, kind: 'press', target: CHECK_BUTTON },
+      { atMs: 8600, kind: 'press', target: PAID_CARD_BODY },
+      { atMs: 10700, kind: 'press', target: SERVE_BUTTON },
     ],
   },
   {
@@ -179,7 +192,7 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
     adminPage: 'table',
     startStep: DEMO_STEP.EXTEND,
     endStep: DEMO_STEP.CLOSING,
-    durationMs: 5000,
+    durationMs: 11000,
     nextLabel: '다음 장면',
     cuts: [
       {
@@ -190,28 +203,28 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
         tip: { target: TABLE_CARD, label: `${DEMO_TABLE_NUMBER}번 테이블 · {remaining} 남음`, side: 'bottom', dot: 'none' },
       },
       {
-        atMs: 1000,
+        atMs: 2000,
         device: 'admin',
         stripTitle: '손님이 더 있고 싶다면',
         caption: TABLE_TIME_CAPTION,
         tip: { target: TABLE_CARD, label: `${DEMO_TABLE_NUMBER}번 테이블 열기`, side: 'bottom', dot: 'center' },
       },
       {
-        atMs: 1800,
+        atMs: 3900,
         device: 'admin',
         stripTitle: '손님이 더 있고 싶다면',
         caption: '손님이 더 있고 싶다면 버튼 한 번으로 이용 시간을 늘립니다.',
         tip: { target: EXTEND_BUTTON, label: '시간 늘리기', side: 'top', dot: 'edge' },
       },
       {
-        atMs: 3000,
+        atMs: 6500,
         device: 'admin',
         stripTitle: '손님이 나가면',
         caption: END_CAPTION,
         tip: { target: END_BUTTON, label: '사용 종료', side: 'top', dot: 'edge' },
       },
       {
-        atMs: 3800,
+        atMs: 8400,
         device: 'admin',
         stripTitle: '손님이 나가면',
         caption: END_CAPTION,
@@ -219,11 +232,11 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
       },
     ],
     events: [
-      { atMs: 1500, kind: 'press', target: TABLE_CARD_BODY },
-      { atMs: 2500, kind: 'press', target: EXTEND_BUTTON },
-      { atMs: 3500, kind: 'press', target: END_BUTTON },
-      { atMs: 4300, kind: 'press', target: END_CONFIRM_BUTTON },
-      { atMs: 4700, kind: 'press', target: SHEET_CLOSE_BUTTON },
+      { atMs: 3200, kind: 'press', target: TABLE_CARD_BODY },
+      { atMs: 5300, kind: 'press', target: EXTEND_BUTTON },
+      { atMs: 7800, kind: 'press', target: END_BUTTON },
+      { atMs: 9700, kind: 'press', target: END_CONFIRM_BUTTON },
+      { atMs: 10300, kind: 'press', target: SHEET_CLOSE_BUTTON },
     ],
   },
   {
@@ -232,7 +245,7 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
     adminPage: 'stats',
     startStep: DEMO_STEP.CLOSING,
     endStep: DEMO_STEP.CLOSING,
-    durationMs: 4000,
+    durationMs: 7000,
     nextLabel: '끝까지 봤어요',
     cuts: [
       {
@@ -243,13 +256,13 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
         tip: { target: { selector: '[data-demo-stat-grid] > :nth-child(2)' }, label: '+{amount}원', side: 'top', dot: 'none' },
       },
       {
-        atMs: 2400,
+        atMs: 3200,
         device: 'admin',
         stripTitle: CLOSING_STRIP,
         caption: '결제 수단별 비율과 시간대별 매출도 따로 계산할 필요가 없습니다.',
       },
     ],
-    events: [{ atMs: 2400, kind: 'scroll', target: { selector: '[data-demo-admin-scroll]' }, scrollTop: 280 }],
+    events: [{ atMs: 3400, kind: 'scroll', target: { selector: '[data-demo-admin-scroll]' }, scrollTop: 280 }],
   },
 ];
 

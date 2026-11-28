@@ -37,11 +37,11 @@ const ScrollArea = styled.div`
 `;
 
 interface DemoGuestScreenProps {
-  defaultCustomerName?: string;
   onPayMethodChange?: (method: PaymentMethod | null) => void;
+  onCustomerNameChange?: (hasCustomerName: boolean) => void;
 }
 
-function DemoGuestScreen({ defaultCustomerName, onPayMethodChange }: DemoGuestScreenProps) {
+function DemoGuestScreen({ onPayMethodChange, onCustomerNameChange }: DemoGuestScreenProps) {
   const { guestScreen, isPhoneAlertOpen } = useAtomValue(demoStateAtom);
   const dispatch = useSetAtom(demoStateAtom);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -59,7 +59,7 @@ function DemoGuestScreen({ defaultCustomerName, onPayMethodChange }: DemoGuestSc
         {match(guestScreen)
           .with('menu', () => <DemoGuestMenu scrollRef={scrollRef} />)
           .with('basket', () => <DemoGuestBasket />)
-          .with('pay', () => <DemoGuestPay defaultCustomerName={defaultCustomerName} onPayMethodChange={onPayMethodChange} />)
+          .with('pay', () => <DemoGuestPay onPayMethodChange={onPayMethodChange} onCustomerNameChange={onCustomerNameChange} />)
           .with('wait', () => <DemoGuestWait />)
           .with('complete', () => <DemoGuestComplete />)
           .with('left', () => <DemoGuestLeft />)

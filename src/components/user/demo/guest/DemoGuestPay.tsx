@@ -32,11 +32,11 @@ const getOrderSummaryText = (firstName: string | undefined, otherCount: number) 
 };
 
 interface DemoGuestPayProps {
-  defaultCustomerName?: string;
   onPayMethodChange?: (method: PaymentMethod | null) => void;
+  onCustomerNameChange?: (hasCustomerName: boolean) => void;
 }
 
-function DemoGuestPay({ defaultCustomerName, onPayMethodChange }: DemoGuestPayProps) {
+function DemoGuestPay({ onPayMethodChange, onCustomerNameChange }: DemoGuestPayProps) {
   const { basket } = useAtomValue(demoStateAtom);
   const dispatch = useSetAtom(demoStateAtom);
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod | null>(null);
@@ -46,18 +46,18 @@ function DemoGuestPay({ defaultCustomerName, onPayMethodChange }: DemoGuestPayPr
   const totalAmount = calculateBasketTotalAmount(basket, PRODUCTS_MAP);
   const [firstItem] = basketItems;
 
-  // 입력칸은 실제 송금 화면 컴포넌트가 ref로만 다루므로 미리 채울 때도 ref로 넣는다
-  useEffect(() => {
-    const input = customerNameRef.current;
-    if (!defaultCustomerName || !input || input.value) return;
-    input.value = defaultCustomerName;
-  }, [defaultCustomerName]);
-
   useEffect(() => {
     onPayMethodChange?.(selectedMethod);
   }, [selectedMethod, onPayMethodChange]);
 
   useEffect(() => () => onPayMethodChange?.(null), [onPayMethodChange]);
+
+  useEffect(() => () => onCustomerNameChange?.(false), [onCustomerNameChange]);
+
+  // 이름 입력칸은 실제 송금 화면 컴포넌트가 ref로만 다루므로 입력 이벤트를 바깥 틀에서 받아 이름이 채워졌는지만 알린다
+  const handleInput = () => {
+    onCustomerNameChange?.((customerNameRef.current?.value ?? '').trim().length > 0);
+  };
 
   const handleMethodSelect = (method: PaymentMethod) => {
     setSelectedMethod(method);
@@ -76,7 +76,7 @@ function DemoGuestPay({ defaultCustomerName, onPayMethodChange }: DemoGuestPayPr
   };
 
   return (
-    <Container>
+    <Container onInput={handleInput}>
       <DemoGuestNavBar
         showNavBar={true}
         workspaceName={DEMO_WORKSPACE.name}
