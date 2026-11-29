@@ -1,20 +1,23 @@
 import styled from '@emotion/styled';
-import { RiRestartLine } from '@remixicon/react';
+import { RiRestartLine, RiSendPlaneLine, RiShareLine } from '@remixicon/react';
 import { useSetAtom } from 'jotai';
-import { DEMO_ACTION } from '@constants/analytics';
+import { toast } from 'react-toastify';
+import { match } from 'ts-pattern';
+import { DEMO_ACTION, DEMO_ENTRY, GA_EVENT } from '@constants/analytics';
 import { DEMO_MOBILE_END } from '@constants/data/demo/demoMobileScenes';
 import { DEMO_FINISHED_STEP, DEMO_STEP } from '@constants/data/demo/demoSteps';
 import { INFO_CASES, INFO_PREPARATIONS } from '@constants/data/infoContent';
 import { LANDING_STATS } from '@constants/data/landingContent';
-import LandingStartButton from '@components/user/landing/LandingStartButton';
 import { demoStateAtom } from '@jotai/user/demoAtoms';
 import { LandingColor } from '@resources/colors';
 import kioLogo from '@resources/image/kioLogo.png';
-import { DEMO_MOBILE_BUTTON_HEIGHT_PX } from '@styles/demoMobileStyles';
+import { demoMobileOutlineButtonStyle, demoMobilePrimaryButtonStyle } from '@styles/demoMobileStyles';
 import { colFlex, rowFlex } from '@styles/flexStyles';
+import { getDemoEntryPath, USER_ROUTES } from '@constants/routes';
+import { trackEvent } from '@utils/analytics';
 import { trackDemoAction } from '@utils/demo/demoAnalytics';
+import { shareOrCopyLink, ShareLinkResult } from '@utils/shareLink';
 import DemoMobileHeadline from './DemoMobileHeadline';
-import DemoPcOnlyNote from './DemoPcOnlyNote';
 
 const Container = styled.div`
   position: fixed;
@@ -53,7 +56,7 @@ const Body = styled.div`
   flex: 1;
   min-height: 0;
   padding: 8px 20px 20px;
-  gap: 22px;
+  gap: 20px;
   overflow-y: auto;
   ${colFlex()}
 `;
@@ -159,19 +162,57 @@ const QuoteSource = styled.figcaption`
 const Closing = styled.div`
   flex: none;
   margin-top: auto;
-  gap: 12px;
+  gap: 10px;
   ${colFlex()}
-
-  & > a {
-    width: 100%;
-    height: ${DEMO_MOBILE_BUTTON_HEIGHT_PX}px;
-  }
 `;
+
+const PcNote = styled.p`
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: ${LandingColor.SUB_TEXT};
+  word-break: keep-all;
+`;
+
+const PcNoteTitle = styled.strong`
+  font-weight: 700;
+  color: ${LandingColor.TEXT};
+`;
+
+const SendButton = styled.button`
+  ${demoMobilePrimaryButtonStyle}
+  width: 100%;
+`;
+
+const ShareButton = styled.button`
+  ${demoMobileOutlineButtonStyle}
+  width: 100%;
+`;
+
+const END_CTA_LOCATION = 'demo_end';
+
+interface ShareCopy {
+  shareText: string;
+  copied: string;
+}
+
+const notifyShareResult = (result: ShareLinkResult, copy: ShareCopy) =>
+  match(result)
+    .with('copied', () => toast.success(copy.copied))
+    .with('failed', () => toast.error(DEMO_MOBILE_END.shareFailed))
+    .with('shared', 'cancelled', () => undefined)
+    .exhaustive();
 
 function DemoMobileEnd() {
   const dispatch = useSetAtom(demoStateAtom);
   const caseStudy = INFO_CASES[DEMO_MOBILE_END.caseIndex];
   const stats = LANDING_STATS.slice(0, DEMO_MOBILE_END.statCount);
+
+  const sendLink = async (path: string, copy: ShareCopy, label: string) => {
+    const result = await shareOrCopyLink({ title: '키오스쿨', text: copy.shareText, url: `${window.location.origin}${path}` });
+    notifyShareResult(result, copy);
+    trackEvent(GA_EVENT.CTA_CLICK, { location: END_CTA_LOCATION, label, method: result });
+  };
 
   const handleRestart = () => {
     trackDemoAction(DEMO_ACTION.RESTART, DEMO_FINISHED_STEP);
@@ -218,8 +259,17 @@ function DemoMobileEnd() {
           </QuoteSource>
         </Quote>
         <Closing>
-          <DemoPcOnlyNote title={DEMO_MOBILE_END.pcTitle} description={DEMO_MOBILE_END.pcDescription} />
-          <LandingStartButton location="demo_end" />
+          <PcNote>
+            <PcNoteTitle>{DEMO_MOBILE_END.pcTitle}.</PcNoteTitle> {DEMO_MOBILE_END.pcDescription}
+          </PcNote>
+          <SendButton type="button" onClick={() => sendLink(USER_ROUTES.REGISTER, DEMO_MOBILE_END.sendToPc, 'send_pc_link')}>
+            <RiSendPlaneLine size={18} />
+            {DEMO_MOBILE_END.sendToPc.button}
+          </SendButton>
+          <ShareButton type="button" onClick={() => sendLink(getDemoEntryPath(DEMO_ENTRY.SHARE), DEMO_MOBILE_END.shareDemo, 'share_demo')}>
+            <RiShareLine size={18} />
+            {DEMO_MOBILE_END.shareDemo.button}
+          </ShareButton>
         </Closing>
       </Body>
     </Container>
