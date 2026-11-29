@@ -1,0 +1,51 @@
+name: Preview branch
+
+# `미리보기` 라벨이 붙은 열린 PR을 master 위에 모두 합쳐 preview 브랜치를 새로 만든다.
+# 바뀌면 deploy-dev.yml이 preview 브랜치를 preview.dev.kio-school.com에 올린다.
+# 매번 master에서 새로 만들므로 preview 브랜치에 직접 올린 커밋은 다음 실행 때 사라진다
+on:
+  pull_request_target:
+    types: [labeled, unlabeled, synchronize, reopened, closed]
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+# 한 번에 하나씩. 밀린 실행은 마지막 것 하나만 남는다
+concurrency:
+  group: preview-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write # preview 브랜치 푸시
+  pull-requests: write # PR 안내 댓글
+  issues: write
+  actions: write # deploy-dev.yml 실행
+
+jobs:
+  build-branch:
+    name: Build preview branch
+    # 미리보기 라벨과 상관없는 PR 이벤트는 건너뛴다
+    if: >-
+      github.event_name != 'pull_request_target' ||
+      ((github.event.action == 'labeled' || github.event.action == 'unlabeled') && github.event.label.name == '미리보기') ||
+      (github.event.action != 'labeled' && github.event.action != 'unlabeled' && contains(github.event.pull_request.labels.*.name, '미리보기'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # pull_request_target은 쓰기 권한·시크릿이 있는 대신 master의 이 파일로 돈다.
+      # PR 코드는 git으로 합치기만 하고 여기서 실행하지 않는다
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Build preview branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REMOVED_PR: ${{ (github.event.action == 'unlabeled' || github.event.action == 'closed') && github.event.pull_request.number || '' }}
+          REMOVED_REASON: ${{ github.event.action == 'unlabeled' && '라벨 제거' || (github.event.pull_request.merged && 'master에 머지됨' || 'PR 닫힘') }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          .github/scripts/build-preview-branch.sh
