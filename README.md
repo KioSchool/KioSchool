@@ -156,6 +156,7 @@ src/
 | 브랜치 | 역할 |
 |---|---|
 | `master` | 기본 브랜치. 기능 브랜치를 여기서 따서 여기로 PR을 보낸다 |
+| `develop` | 개발 서버(dev.kio-school.com) 배포용. `master`를 `develop`에 머지해 푸시하면 Actions(`deploy-dev.yml`)가 오라클 dev 프론트 서버에 올린다 |
 | `release` | 운영 서버(kio-school.com) 배포용. `master`에서 `release`로 PR(`DEPLOY - ...`)을 보내 올린다 |
 
 ## PR 규칙
