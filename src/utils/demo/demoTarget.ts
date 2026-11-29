@@ -48,6 +48,37 @@ export function revealDemoTarget(element: HTMLElement) {
   area.scrollTo({ top: area.scrollTop + rect.top - areaRect.top - (areaRect.height - rect.height) / 2, behavior: 'smooth' });
 }
 
+const SECTION_TOP_GAP_PX = 8;
+
+// 줄여 그린 화면(transform: scale) 안에서는 눈에 보이는 거리와 스크롤 거리가 달라 배율로 나눠 쓴다
+const getDrawScale = (element: HTMLElement) => (element.offsetWidth > 0 ? element.getBoundingClientRect().width / element.offsetWidth : 1);
+
+const findScrollArea = (element: HTMLElement, axis: 'x' | 'y') => {
+  let area = element.parentElement;
+  while (area) {
+    const overflow = getComputedStyle(area)[axis === 'x' ? 'overflowX' : 'overflowY'];
+    const hasRoom = axis === 'x' ? area.scrollWidth > area.clientWidth : area.scrollHeight > area.clientHeight;
+    if (hasRoom && /(auto|scroll)/.test(overflow)) return area;
+    area = area.parentElement;
+  }
+  return null;
+};
+
+/** 폰 주문판에서 카드가 화면 가장자리에 반쯤 잘려 보이지 않게, 그 카드를 줄 왼쪽 첫 칸에 두고 카드가 있는 줄 제목을 화면 위에 맞춘다 */
+export function alignDemoOrderCard(card: HTMLElement) {
+  const row = findScrollArea(card, 'x');
+  if (row) {
+    const left = row.scrollLeft + (card.getBoundingClientRect().left - row.getBoundingClientRect().left) / getDrawScale(row);
+    row.scrollTo({ left, behavior: 'smooth' });
+  }
+  const section = card.closest<HTMLElement>('[data-demo-status]');
+  const area = section && findScrollArea(section, 'y');
+  if (!section || !area) return;
+  const isFirstSection = section.parentElement?.querySelector('[data-demo-status]') === section;
+  const top = area.scrollTop + (section.getBoundingClientRect().top - area.getBoundingClientRect().top) / getDrawScale(area) - SECTION_TOP_GAP_PX;
+  area.scrollTo({ top: isFirstSection ? 0 : top, behavior: 'smooth' });
+}
+
 /** 폰 재생 장면이 정해진 시각에 실제 화면의 버튼을 누르거나 스크롤한다 */
 export function runDemoPlayEvent(root: HTMLElement | null, event: DemoPlayEvent) {
   if (!root) return;

@@ -194,7 +194,7 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
         device: 'admin',
         stripTitle: ORDERS_STRIP,
         caption: '서빙을 마친 주문은 서빙 완료 줄로 넘어갑니다.',
-        tip: { target: SERVED_CARD, label: '서빙 완료로 넘어왔어요', side: 'top', dot: 'none' },
+        tip: { target: SERVED_CARD, label: '서빙 완료로 넘어왔어요', side: 'bottom', dot: 'none' },
       },
     ],
     events: [

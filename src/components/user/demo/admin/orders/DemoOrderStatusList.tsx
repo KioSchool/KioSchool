@@ -1,3 +1,4 @@
+import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { RiInformationFill } from '@remixicon/react';
 import { match } from 'ts-pattern';
@@ -35,18 +36,35 @@ const TitleWrapper = styled.div`
   ${rowFlex({ justify: 'flex-start', align: 'center' })}
 `;
 
-const OrderCardListContainer = styled.div`
+// 폰 주문판은 오른쪽 끝에 걸친 카드가 잘린 채로 보이지 않게 흐리게 사라지게 한다
+const mobileListFadeStyle = css`
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+`;
+
+const OrderCardListContainer = styled.div<{ isMobile: boolean }>`
   gap: 8px;
   width: 100%;
   overflow-x: auto;
   ${colFlex({ align: 'start' })}
+  ${({ isMobile }) => isMobile && mobileListFadeStyle}
 `;
 
-const CardListContainer = styled.div<{ listHeight: number }>`
+// 폰에서는 줄 끝에 빈칸을 둬서 맨 마지막(방금 들어온) 카드도 줄 왼쪽 첫 칸까지 넘길 수 있게 한다
+const mobileTrailingSpaceStyle = css`
+  &::after {
+    content: '';
+    flex: none;
+    width: 100%;
+    height: 1px;
+  }
+`;
+
+const CardListContainer = styled.div<{ listHeight: number; isMobile: boolean }>`
   gap: 8px;
   height: ${({ listHeight }) => listHeight}px;
   width: 100%;
   ${rowFlex({ align: 'start' })}
+  ${({ isMobile }) => isMobile && mobileTrailingSpaceStyle}
 `;
 
 const EmptyListMessageContainer = styled.div`
@@ -70,9 +88,10 @@ interface DemoOrderStatusListProps {
   orderStatus: OrderStatus;
   title: string;
   description: string;
+  isMobile?: boolean;
 }
 
-function DemoOrderStatusList({ orders, orderStatus, title, description }: DemoOrderStatusListProps) {
+function DemoOrderStatusList({ orders, orderStatus, title, description, isMobile = false }: DemoOrderStatusListProps) {
   return (
     <TitledOrderStatusContainer data-demo-status={orderStatus}>
       <TitleWrapper>
@@ -81,8 +100,8 @@ function DemoOrderStatusList({ orders, orderStatus, title, description }: DemoOr
           <RiInformationFill />
         </AppTooltip>
       </TitleWrapper>
-      <OrderCardListContainer>
-        <CardListContainer listHeight={LIST_HEIGHT[orderStatus]}>
+      <OrderCardListContainer isMobile={isMobile}>
+        <CardListContainer listHeight={LIST_HEIGHT[orderStatus]} isMobile={isMobile}>
           {orders.map((order) =>
             match(order.status)
               .with(OrderStatus.NOT_PAID, () => <DemoNotPaidOrderCard key={order.id} order={order} />)
