@@ -7,7 +7,7 @@ import ProductShot from '@components/user/landing/ProductShot';
 import RevealOnScroll from '@components/user/landing/RevealOnScroll';
 import dashboard from '@resources/image/landing/dashboard.webp';
 import { LandingColor } from '@resources/colors';
-import { rowFlex } from '@styles/flexStyles';
+import { colFlex, rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import { LandingInner, landingEyebrowTypography, landingLeadTypography } from '@styles/landingStyles';
 import { DEMO_ENTRY } from '@constants/analytics';
@@ -69,9 +69,7 @@ const Buttons = styled.div`
   ${rowFlex({ justify: 'center', align: 'center' })}
 
   ${mobileMediaQuery} {
-    & > * {
-      flex: 1;
-    }
+    ${colFlex({ align: 'stretch' })}
   }
 `;
 

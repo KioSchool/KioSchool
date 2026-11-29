@@ -13,6 +13,8 @@ import { LandingInner, LandingSection, landingFrameStyle } from '@styles/landing
 import StepRow from './StepRow';
 
 const STEP_STAGGER_SECONDS = 0.12;
+// 폰에서는 메뉴 카드 네 장 중 앞 두 장만 크게 보여 준다
+const STEP_PRODUCTS_MOBILE_RATIO = (1528 * 0.5) / 480;
 
 const Steps = styled.div`
   margin-top: 64px;
@@ -35,6 +37,13 @@ const ProductsImage = styled.img`
   width: 600px;
   max-width: 100%;
   display: block;
+
+  ${mobileMediaQuery} {
+    width: 100%;
+    aspect-ratio: ${STEP_PRODUCTS_MOBILE_RATIO};
+    object-fit: cover;
+    object-position: left center;
+  }
 `;
 
 const OrderScene = styled.div`

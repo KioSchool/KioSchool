@@ -112,10 +112,7 @@ const Buttons = styled.div`
 
   ${mobileMediaQuery} {
     margin-top: 28px;
-
-    & > * {
-      flex: 1;
-    }
+    ${colFlex({ align: 'stretch' })}
   }
 `;
 
@@ -152,13 +149,11 @@ function HeroSection() {
           <Text initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, ease: 'easeOut' }}>
             <Eyebrow>대학 축제 주점 주문 서비스</Eyebrow>
             <Title>
-              축제는 <Accent>즐기라고</Accent>
-              <br />
+              축제는 <Accent>즐기라고</Accent> <br />
               있는 거니까
             </Title>
             <Lead>
-              QR 주문, 실시간 주문 관리, 자동 정산까지
-              <br />
+              QR 주문, 실시간 주문 관리, 자동 정산까지 <br />
               주점 운영의 모든 것을{' '}
               <KioHighlight ref={kioRef} animate={{ color: kioColor, textShadow: kioShadow }} transition={{ duration: 0.15 }}>
                 키오스쿨

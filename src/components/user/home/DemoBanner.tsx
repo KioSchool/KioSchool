@@ -5,6 +5,7 @@ import { colFlex, rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import { LandingInner, landingEyebrowTypography } from '@styles/landingStyles';
 import { DEMO_ENTRY } from '@constants/analytics';
+import { DEMO_MOBILE_INTRO } from '@constants/data/demo/demoMobileScenes';
 import LandingDemoButton from '@components/user/landing/LandingDemoButton';
 
 const Section = styled.section`
@@ -64,6 +65,21 @@ const Description = styled.p`
   }
 `;
 
+const PcDescription = styled.span`
+  ${mobileMediaQuery} {
+    display: none;
+  }
+`;
+
+// 폰 체험은 손님 주문만 직접 하고 운영진 화면은 저절로 넘어가서, 폰에서는 그 방식대로 설명한다
+const MobileDescription = styled.span`
+  display: none;
+
+  ${mobileMediaQuery} {
+    display: inline;
+  }
+`;
+
 const Action = styled.div`
   flex: none;
   gap: 12px;
@@ -90,7 +106,11 @@ function DemoBanner() {
               <Eyebrow>1분 체험</Eyebrow>
               <Title>체험해 보세요</Title>
               <Description>
-                7번 테이블 손님의 주문을 직접 처리해 보는 1분 체험입니다. 손님 화면과 운영진 화면을 번갈아 눌러 보세요. 실제 주문이나 송금은 발생하지 않습니다.
+                <PcDescription>
+                  7번 테이블 손님의 주문을 직접 처리해 보는 1분 체험입니다. 손님 화면과 운영진 화면을 번갈아 눌러 보세요. 실제 주문이나 송금은 발생하지
+                  않습니다.
+                </PcDescription>
+                <MobileDescription>{DEMO_MOBILE_INTRO.description}</MobileDescription>
               </Description>
             </Text>
             <Action>

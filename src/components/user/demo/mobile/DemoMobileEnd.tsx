@@ -1,22 +1,18 @@
 import styled from '@emotion/styled';
 import { RiRestartLine, RiSendPlaneLine } from '@remixicon/react';
 import { useSetAtom } from 'jotai';
-import { toast } from 'react-toastify';
-import { match } from 'ts-pattern';
-import { DEMO_ACTION, GA_EVENT } from '@constants/analytics';
+import { DEMO_ACTION } from '@constants/analytics';
 import { DEMO_MOBILE_END } from '@constants/data/demo/demoMobileScenes';
 import { DEMO_FINISHED_STEP, DEMO_STEP } from '@constants/data/demo/demoSteps';
 import { INFO_CASES, INFO_PREPARATIONS } from '@constants/data/infoContent';
-import { LANDING_STATS } from '@constants/data/landingContent';
+import { LANDING_STATS, SEND_TO_PC_COPY } from '@constants/data/landingContent';
 import { demoStateAtom } from '@jotai/user/demoAtoms';
 import { LandingColor } from '@resources/colors';
 import kioLogo from '@resources/image/kioLogo.png';
 import { demoMobilePrimaryButtonStyle } from '@styles/demoMobileStyles';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import { USER_ROUTES } from '@constants/routes';
-import { trackEvent } from '@utils/analytics';
 import { trackDemoAction } from '@utils/demo/demoAnalytics';
-import { shareOrCopyLink, ShareLinkResult } from '@utils/shareLink';
+import { sendLandingLinkToPc } from '@utils/sendLinkToPc';
 import DemoMobileHeadline from './DemoMobileHeadline';
 
 const Container = styled.div`
@@ -185,25 +181,13 @@ const SendButton = styled.button`
 `;
 
 const END_CTA_LOCATION = 'demo_end';
-const SEND_PC_LINK_LABEL = 'send_pc_link';
-
-const notifyShareResult = (result: ShareLinkResult) =>
-  match(result)
-    .with('copied', () => toast.success(DEMO_MOBILE_END.sendToPc.copied))
-    .with('failed', () => toast.error(DEMO_MOBILE_END.shareFailed))
-    .with('shared', 'cancelled', () => undefined)
-    .exhaustive();
 
 function DemoMobileEnd() {
   const dispatch = useSetAtom(demoStateAtom);
   const caseStudy = INFO_CASES[DEMO_MOBILE_END.caseIndex];
   const stats = LANDING_STATS.slice(0, DEMO_MOBILE_END.statCount);
 
-  const handleSendToPc = async () => {
-    const result = await shareOrCopyLink({ title: '키오스쿨', text: DEMO_MOBILE_END.sendToPc.shareText, url: `${window.location.origin}${USER_ROUTES.HOME}` });
-    notifyShareResult(result);
-    trackEvent(GA_EVENT.CTA_CLICK, { location: END_CTA_LOCATION, label: SEND_PC_LINK_LABEL, method: result });
-  };
+  const handleSendToPc = () => sendLandingLinkToPc(END_CTA_LOCATION);
 
   const handleRestart = () => {
     trackDemoAction(DEMO_ACTION.RESTART, DEMO_FINISHED_STEP);
@@ -255,7 +239,7 @@ function DemoMobileEnd() {
           </PcNote>
           <SendButton type="button" onClick={handleSendToPc}>
             <RiSendPlaneLine size={18} />
-            {DEMO_MOBILE_END.sendToPc.button}
+            {SEND_TO_PC_COPY.button}
           </SendButton>
         </Closing>
       </Body>

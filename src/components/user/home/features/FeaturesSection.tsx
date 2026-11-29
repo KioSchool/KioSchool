@@ -10,6 +10,8 @@ import TableVisual from './TableVisual';
 
 const LIVE_FLOW_RATIO = 1180 / 690;
 const STATISTICS_RATIO = 2320 / 1295;
+const LIVE_FLOW_MOBILE_CROP = { x: 0, y: 0.07, width: 0.7, height: 0.68 };
+const STATISTICS_MOBILE_CROP = { x: 0, y: 0, width: 0.535, height: 1 };
 
 const Container = styled.div`
   width: 100%;
@@ -32,11 +34,17 @@ function FeaturesSection() {
         eyebrow="실시간 주문 관리"
         demoStep={4}
         titleLines={['들어온 주문을', '한 화면에서 처리해요']}
-        description={'주문이 들어오면 운영자 화면에 바로 표시됩니다.\n주문 상태를 실시간으로 관리하고, 놓치는 주문 없이 서빙할 수 있습니다.'}
+        description={'주문이 들어오면 운영진 화면에 바로 표시됩니다.\n주문 상태를 실시간으로 관리하고, 놓치는 주문 없이 서빙할 수 있습니다.'}
         layout="column"
         tone="grey"
       >
-        <ProductVideo src={liveFlowVideo} poster={liveFlowPoster} label="손님 주문이 운영진 화면에 바로 들어오는 장면" ratio={LIVE_FLOW_RATIO} />
+        <ProductVideo
+          src={liveFlowVideo}
+          poster={liveFlowPoster}
+          label="손님 주문이 운영진 화면에 바로 들어오는 장면"
+          ratio={LIVE_FLOW_RATIO}
+          mobileCrop={LIVE_FLOW_MOBILE_CROP}
+        />
       </FeatureSection>
       <FeatureSection
         eyebrow="테이블 관리"
@@ -56,7 +64,7 @@ function FeaturesSection() {
         layout="column"
         tone="grey"
       >
-        <ProductShot src={statistics} alt="마감 정산 통계 화면" ratio={STATISTICS_RATIO} />
+        <ProductShot src={statistics} alt="마감 정산 통계 화면" ratio={STATISTICS_RATIO} mobileCrop={STATISTICS_MOBILE_CROP} />
       </FeatureSection>
     </Container>
   );

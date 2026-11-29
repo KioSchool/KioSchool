@@ -75,7 +75,7 @@ function DemoMobileHeadline({
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <Title id={titleId} isDark={isDark} titleSize={titleSize}>
         {titleLines.map((line) => (
-          <TitleLine key={line}>{line}</TitleLine>
+          <TitleLine key={line}>{`${line} `}</TitleLine>
         ))}
       </Title>
       {description && (

@@ -45,7 +45,7 @@ function SectionHeading({ eyebrow, titleLines, lead, centered = false, onDark = 
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <Title>
         {titleLines.map((line) => (
-          <TitleLine key={line}>{line}</TitleLine>
+          <TitleLine key={line}>{`${line} `}</TitleLine>
         ))}
       </Title>
       {lead && <Lead inverse={onDark}>{lead}</Lead>}

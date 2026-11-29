@@ -1,4 +1,6 @@
 import styled from '@emotion/styled';
+import { Link } from 'react-router-dom';
+import { USER_ROUTES } from '@constants/routes';
 import { LandingColor } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
@@ -33,6 +35,13 @@ const Lead = styled.p`
   ${landingLeadTypography}
 `;
 
+const ContactLink = styled(Link)`
+  font-weight: 700;
+  color: ${LandingColor.ACCENT_TEXT};
+  text-decoration: underline;
+  text-underline-offset: 3px;
+`;
+
 const List = styled.div`
   flex: 1;
   border-top: 1px solid ${LandingColor.LINE};
@@ -56,7 +65,9 @@ function LandingFaqSection({ items, collapsible = false }: LandingFaqSectionProp
           <Heading>
             <RevealOnScroll>
               <Title>자주 묻는 질문</Title>
-              <Lead>더 궁금한 점은 문의하기로 남겨 주세요</Lead>
+              <Lead>
+                더 궁금한 점은 <ContactLink to={USER_ROUTES.CONTACT}>문의하기</ContactLink>로 남겨 주세요
+              </Lead>
             </RevealOnScroll>
           </Heading>
           <List>

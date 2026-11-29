@@ -9,7 +9,7 @@ import { LandingInner, LandingSection } from '@styles/landingStyles';
 
 const PAIN_POINTS = [
   { value: 5, unit: '명+', label: '수기 운영 시 필요한 추가 인력' },
-  { value: 2, unit: 'h+', label: '수기 정산 소요 시간' },
+  { value: 2, unit: '시간+', label: '수기 정산 소요 시간' },
   { value: 10, unit: '건+', label: '하루 평균 주문 누락' },
 ];
 const ITEM_STAGGER_SECONDS = 0.15;

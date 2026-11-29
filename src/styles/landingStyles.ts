@@ -55,6 +55,7 @@ export const landingTitleTypography = css`
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 
   ${mobileMediaQuery} {
     font-size: 28px;
@@ -66,6 +67,7 @@ export const landingLeadTypography = css`
   font-size: 18px;
   line-height: 1.55;
   color: ${LandingColor.SUB_TEXT};
+  text-wrap: balance;
 
   ${mobileMediaQuery} {
     margin-top: 12px;
@@ -78,6 +80,7 @@ export const landingBodyTypography = css`
   font-size: 16px;
   line-height: 1.5;
   color: ${LandingColor.SUB_TEXT};
+  text-wrap: pretty;
 
   ${mobileMediaQuery} {
     font-size: 15px;
@@ -100,5 +103,32 @@ export const landingFrameStyle = css`
 
   ${mobileMediaQuery} {
     border-radius: 12px;
+  }
+`;
+
+export interface LandingCrop {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+const FULL_PERCENT = 100;
+
+// 운영진 화면을 폰 폭에 통째로 넣으면 글씨가 4px 남짓이라, 폰에서는 이 영역(원본 비율 0~1)만 잘라 크게 보여 준다
+export const landingMobileCropFrameStyle = (ratio: number, crop: LandingCrop) => css`
+  ${mobileMediaQuery} {
+    position: relative;
+    aspect-ratio: ${(ratio * crop.width) / crop.height};
+  }
+`;
+
+export const landingMobileCropMediaStyle = (crop: LandingCrop) => css`
+  ${mobileMediaQuery} {
+    position: absolute;
+    left: ${(-crop.x / crop.width) * FULL_PERCENT}%;
+    top: ${(-crop.y / crop.height) * FULL_PERCENT}%;
+    width: ${FULL_PERCENT / crop.width}%;
+    height: ${FULL_PERCENT / crop.height}%;
   }
 `;

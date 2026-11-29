@@ -56,7 +56,8 @@ const Description = styled.p`
 
 const DemoLink = styled(Link)`
   display: inline-block;
-  margin-top: 24px;
+  margin-top: 14px;
+  padding: 10px 0;
   font-size: 16px;
   font-weight: 700;
   color: ${LandingColor.ACCENT_TEXT};
@@ -92,7 +93,7 @@ function FeatureSection({ eyebrow, titleLines, description, layout, tone, demoSt
                 to={getDemoEntryPath(DEMO_ENTRY.FEATURE, demoStep)}
                 onClick={() => trackEvent(GA_EVENT.CTA_CLICK, { location: DEMO_ENTRY.FEATURE, label: `demo_step_${demoStep}` })}
               >
-                이 장면 체험해보기 ›
+                이 장면 체험해 보기 ›
               </DemoLink>
             </RevealOnScroll>
           </Text>

@@ -7,7 +7,7 @@ import { rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import { navBarLabelStyle } from '@styles/navBarStyles';
 import { expandButtonStyle } from '@styles/buttonStyles';
-import { USER_ROUTES, ADMIN_ROUTES } from '@constants/routes';
+import { USER_ROUTES } from '@constants/routes';
 import { sideNavIsOpenAtom } from '@jotai/atoms';
 import { adminNavData } from '@constants/data/adminNavData';
 import { superAdminNavData } from '@constants/data/superAdminNavData';
@@ -74,7 +74,8 @@ const MobileMenuButton = styled.button`
   background: none;
   border: none;
   cursor: pointer;
-  padding: 4px;
+  padding: 8px;
+  margin: -4px;
   color: #3c3530;
 
   ${mobileMediaQuery} {
@@ -130,13 +131,10 @@ function NavBar({ useBackground = false }: NavBarProps) {
             문의하기
           </NavLinkItem>
           <AuthenticationButton />
-          <NavLinkItem to={ADMIN_ROUTES.MY_INFO} className={'nav-link-item'}>
-            마이페이지
-          </NavLinkItem>
         </NavLinkContainer>
 
         {!isShowHamburger && (
-          <MobileMenuButton onClick={() => setIsMobileMenuOpen(true)}>
+          <MobileMenuButton type="button" aria-label="메뉴 열기" onClick={() => setIsMobileMenuOpen(true)}>
             <RiMenuFill size={24} />
           </MobileMenuButton>
         )}
