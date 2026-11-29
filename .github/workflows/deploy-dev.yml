@@ -1,11 +1,11 @@
 name: Deploy dev
 
-# develop에 푸시하면 dev.kio-school.com(오라클 dev 프론트 서버)에 올린다.
+# master에 머지·푸시하면 dev.kio-school.com(오라클 dev 프론트 서버)에 올린다.
 # 서버 쪽(nginx·deploy.sh)은 KioSchool-Infra 저장소 dev-frontend/에 있다
 on:
   push:
     branches:
-      - develop
+      - master
   workflow_dispatch:
 
 # 배포가 겹치면 나중 것이 앞 것을 기다린다 (중간에 끊으면 서버에 반쯤 올라간 묶음이 남는다)
