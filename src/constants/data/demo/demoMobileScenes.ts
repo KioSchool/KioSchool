@@ -122,6 +122,7 @@ const ORDERS_STRIP = '그사이 운영진 노트북에서는';
 const ORDER_CARD: DemoTarget = { selector: `[data-demo-status="NOT_PAID"] [data-demo-order="${DEMO_USER_ORDER_ID}"]` };
 const CHECK_BUTTON: DemoTarget = { selector: `[data-demo-focus="order-check-${DEMO_USER_ORDER_ID}"]` };
 const PAID_CARD: DemoTarget = { selector: `[data-demo-focus="order-paid-${DEMO_USER_ORDER_ID}"]` };
+const SERVED_CARD: DemoTarget = { selector: `[data-demo-status="SERVED"] [data-demo-order="${DEMO_USER_ORDER_ID}"]` };
 const PAID_CARD_BODY: DemoTarget = { selector: `[data-demo-focus="order-paid-${DEMO_USER_ORDER_ID}"] > :first-child` };
 const SERVE_BUTTON: DemoTarget = { selector: '[data-demo-modal] button', text: '서빙 완료' };
 const SERVE_CAPTION = '서빙을 마치면 서빙 완료로 넘깁니다.';
@@ -129,6 +130,7 @@ const TABLE_CARD: DemoTarget = { selector: `[data-demo-table="${DEMO_TABLE_NUMBE
 const TABLE_CARD_BODY: DemoTarget = { selector: `[data-demo-table="${DEMO_TABLE_NUMBER}"] > :first-child` };
 const TABLE_TIME_CAPTION = '테이블마다 남은 시간이 나옵니다.';
 const EXTEND_BUTTON: DemoTarget = { selector: `[data-demo-focus="table-${DEMO_TABLE_NUMBER}-extend"] button`, text: '증가' };
+const REMAINING_TIME: DemoTarget = { selector: '*', textIncludes: '분 남음' };
 const END_BUTTON: DemoTarget = { selector: `[data-demo-focus="table-${DEMO_TABLE_NUMBER}-action"]` };
 const END_CONFIRM_BUTTON: DemoTarget = { selector: 'button', text: '종료' };
 const END_CAPTION = '손님이 나가면 사용 종료로 테이블을 비웁니다.';
@@ -142,7 +144,7 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
     adminPage: 'orders',
     startStep: DEMO_STEP.PAYMENT_CHECK,
     endStep: DEMO_STEP.EXTEND,
-    durationMs: 20000,
+    durationMs: 21500,
     nextLabel: '다음 장면',
     cuts: [
       {
@@ -160,30 +162,44 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
         tip: { target: CHECK_BUTTON, label: '✓ 한 번이면 입금 확인', side: 'bottom', dot: 'center' },
       },
       {
-        atMs: 8500,
-        device: 'guest',
-        stripTitle: '그사이 손님 폰에서는',
-        caption: '확인하면 손님 폰 화면도 바로 바뀝니다.',
-        tip: { target: { selector: '[data-guest-screen="complete"] *', text: '조리중' }, label: '입금 확인됨', side: 'top', dot: 'none' },
+        atMs: 6500,
+        device: 'admin',
+        stripTitle: ORDERS_STRIP,
+        caption: '확인한 주문은 결제 완료 줄로 넘어갑니다.',
+        tip: { target: PAID_CARD, label: '결제 완료로 넘어왔어요', side: 'bottom', dot: 'none' },
       },
       {
-        atMs: 12500,
+        atMs: 9800,
+        device: 'guest',
+        stripTitle: '그사이 손님 폰에서는',
+        caption: '손님 폰의 주문 상태도 조리중으로 바뀝니다.',
+        tip: { target: { selector: '[data-guest-screen="complete"] *', text: '조리중' }, label: '조리중으로 바뀌었어요', side: 'top', dot: 'none' },
+      },
+      {
+        atMs: 13500,
         device: 'admin',
         stripTitle: ORDERS_STRIP,
         caption: SERVE_CAPTION,
         tip: { target: PAID_CARD, label: '주문 열기', side: 'bottom', dot: 'center' },
       },
       {
-        atMs: 15800,
+        atMs: 15500,
         device: 'admin',
         stripTitle: ORDERS_STRIP,
         caption: SERVE_CAPTION,
         tip: { target: SERVE_BUTTON, label: '서빙 완료', side: 'top', dot: 'edge' },
       },
+      {
+        atMs: 17800,
+        device: 'admin',
+        stripTitle: ORDERS_STRIP,
+        caption: '서빙을 마친 주문은 서빙 완료 줄로 넘어갑니다.',
+        tip: { target: SERVED_CARD, label: '서빙 완료로 넘어왔어요', side: 'top', dot: 'none' },
+      },
     ],
     events: [
       { atMs: 6500, kind: 'press', target: CHECK_BUTTON },
-      { atMs: 14800, kind: 'press', target: PAID_CARD_BODY },
+      { atMs: 15500, kind: 'press', target: PAID_CARD_BODY },
       { atMs: 17800, kind: 'press', target: SERVE_BUTTON },
     ],
   },
@@ -201,7 +217,7 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
         device: 'admin',
         stripTitle: '손님이 더 있고 싶다면',
         caption: TABLE_TIME_CAPTION,
-        tip: { target: TABLE_CARD, label: `${DEMO_TABLE_NUMBER}번 테이블 · {remaining} 남음`, side: 'bottom', dot: 'none' },
+        tip: { target: TABLE_CARD, label: `${DEMO_TABLE_NUMBER}번 테이블 · {remaining}`, side: 'bottom', dot: 'none' },
       },
       {
         atMs: 3500,
@@ -211,11 +227,18 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
         tip: { target: TABLE_CARD, label: `${DEMO_TABLE_NUMBER}번 테이블 열기`, side: 'bottom', dot: 'center' },
       },
       {
-        atMs: 6500,
+        atMs: 5500,
         device: 'admin',
         stripTitle: '손님이 더 있고 싶다면',
         caption: '더 있고 싶다는 손님은 버튼 한 번으로 늘립니다.',
         tip: { target: EXTEND_BUTTON, label: '시간 늘리기', side: 'top', dot: 'edge' },
+      },
+      {
+        atMs: 8000,
+        device: 'admin',
+        stripTitle: '손님이 더 있고 싶다면',
+        caption: '누르는 즉시 남은 시간이 늘어납니다.',
+        tip: { target: REMAINING_TIME, label: '{remaining}으로 늘었어요', side: 'bottom', dot: 'none' },
       },
       {
         atMs: 11000,
@@ -225,19 +248,26 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
         tip: { target: END_BUTTON, label: '사용 종료', side: 'top', dot: 'edge' },
       },
       {
-        atMs: 14300,
+        atMs: 13000,
         device: 'admin',
         stripTitle: '손님이 나가면',
         caption: END_CAPTION,
         tip: { target: END_CONFIRM_BUTTON, label: '사용 종료', side: 'bottom', dot: 'edge' },
       },
+      {
+        atMs: 15300,
+        device: 'admin',
+        stripTitle: '손님이 나가면',
+        caption: '비운 테이블은 바로 다음 손님을 받을 수 있습니다.',
+        tip: { target: TABLE_CARD, label: `${DEMO_TABLE_NUMBER}번 테이블이 비었어요`, side: 'bottom', dot: 'none' },
+      },
     ],
     events: [
       { atMs: 5500, kind: 'press', target: TABLE_CARD_BODY },
-      { atMs: 9000, kind: 'press', target: EXTEND_BUTTON },
-      { atMs: 13300, kind: 'press', target: END_BUTTON },
-      { atMs: 16300, kind: 'press', target: END_CONFIRM_BUTTON },
-      { atMs: 17300, kind: 'press', target: SHEET_CLOSE_BUTTON },
+      { atMs: 8000, kind: 'press', target: EXTEND_BUTTON },
+      { atMs: 13000, kind: 'press', target: END_BUTTON },
+      { atMs: 15300, kind: 'press', target: END_CONFIRM_BUTTON },
+      { atMs: 15400, kind: 'press', target: SHEET_CLOSE_BUTTON },
     ],
   },
   {
@@ -254,7 +284,6 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
         device: 'admin',
         stripTitle: CLOSING_STRIP,
         caption: '오늘 매출에 방금 넣은 {amount}원도 더해져 있습니다.',
-        tip: { target: { selector: '[data-demo-stat-grid] > :nth-child(2)' }, label: '+{amount}원', side: 'inside', dot: 'none' },
       },
       {
         atMs: 5500,
@@ -277,7 +306,10 @@ export const getDemoPlaySceneNumberForStep = (step: number) => {
 
 const MS_PER_SECOND = 1000;
 
-export const DEMO_PLAY_TOTAL_SECONDS = Math.round(DEMO_PLAY_SCENES.reduce((sum, scene) => sum + scene.durationMs, 0) / MS_PER_SECOND);
+const ROUND_TO_SECONDS = 10;
+
+export const DEMO_PLAY_TOTAL_SECONDS =
+  Math.round(DEMO_PLAY_SCENES.reduce((sum, scene) => sum + scene.durationMs, 0) / MS_PER_SECOND / ROUND_TO_SECONDS) * ROUND_TO_SECONDS;
 
 export const DEMO_BRIDGE = {
   badge: '주문 완료',

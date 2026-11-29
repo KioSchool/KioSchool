@@ -1,6 +1,6 @@
 import { DEMO_MOBILE_DEFAULT_CUSTOMER_NAME } from '@constants/data/demo/demoMobileScenes';
 import { DEMO_TABLE_NUMBER } from '@constants/data/demo/demoSeed';
-import { formatRemainingTime } from '@utils/formatDate';
+import { formatSessionTimeLabel } from '@utils/tableTime';
 import { DemoState } from './demoTypes';
 
 export type DemoTextValues = Record<string, string>;
@@ -16,6 +16,6 @@ export function getDemoTextValues(state: DemoState): DemoTextValues {
   return {
     name: userOrder?.customerName ?? DEMO_MOBILE_DEFAULT_CUSTOMER_NAME,
     amount: (userOrder?.totalPrice ?? 0).toLocaleString(),
-    remaining: formatRemainingTime(table?.orderSession?.expectedEndAt),
+    remaining: formatSessionTimeLabel(table?.orderSession ?? null),
   };
 }

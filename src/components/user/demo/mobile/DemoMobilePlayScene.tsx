@@ -162,7 +162,7 @@ function DemoMobilePlayScene({ scene, onNext }: DemoMobilePlaySceneProps) {
         <ScreenBox ref={boxRef} data-demo-play-screen>
           <ScreenCanvas style={{ scale: canvasScale, width: canvasWidth, height: canvasHeight, originX: canvasOrigin, originY: canvasOrigin }}>
             <ScreenLayer key={`admin-${runId}`} ref={adminRef} isActive={!isGuestCut} data-demo-device="admin">
-              <DemoMobileAdminScreen page={scene.adminPage} />
+              <DemoMobileAdminScreen page={scene.adminPage} heldTables={snapshot.tables} />
             </ScreenLayer>
             <ScreenLayer key={`guest-${runId}`} ref={guestRef} isActive={isGuestCut} data-demo-device="guest">
               <DemoGuestScreen />

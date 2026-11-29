@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import { match } from 'ts-pattern';
+import { Table } from '@@types/index';
 import { DemoAdminPage } from '@constants/data/demo/demoSteps';
 import DemoAdminToasts from '@components/user/demo/admin/DemoAdminToasts';
 import DemoAdminOrdersPage from '@components/user/demo/admin/orders/DemoAdminOrdersPage';
@@ -30,16 +31,17 @@ const Scroll = styled.div`
 
 interface DemoMobileAdminScreenProps {
   page: DemoAdminPage;
+  heldTables?: Table[];
 }
 
 // 폰 재생 장면은 장면마다 한 화면만 보여 주므로 단계가 넘어가도(서빙 완료 → 테이블 관리 등) 정해 준 화면에 머문다
-function DemoMobileAdminScreen({ page }: DemoMobileAdminScreenProps) {
+function DemoMobileAdminScreen({ page, heldTables }: DemoMobileAdminScreenProps) {
   const handleLinkClick = useDemoLinkBlock();
 
   return (
     <Screen data-admin-page={page} onClickCapture={handleLinkClick}>
       {match(page)
-        .with('table', () => <DemoMobileTablePage />)
+        .with('table', () => <DemoMobileTablePage heldTables={heldTables} />)
         .with('orders', () => (
           <Scroll data-demo-admin-scroll>
             <DemoAdminOrdersPage isMobile={true} />

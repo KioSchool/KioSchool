@@ -2,6 +2,7 @@ import { useState } from 'react';
 import styled from '@emotion/styled';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { Table } from '@@types/index';
+import { DEMO_TABLE_NUMBER } from '@constants/data/demo/demoSeed';
 import { TABLE_CLOCK_TICK_MS, TABLE_GRID_CELL_PX, TABLE_GRID_GAP_PX } from '@constants/layout';
 import TableFilterBar from '@components/admin/order/table-manage/TableFilterBar';
 import TableLayoutCard from '@components/admin/order/table-manage/layout/TableLayoutCard';
@@ -111,8 +112,23 @@ const SheetBody = styled.div`
 const byPosition = (a: Table, b: Table) =>
   (a.position?.y ?? 0) - (b.position?.y ?? 0) || (a.position?.x ?? 0) - (b.position?.x ?? 0) || a.tableNumber - b.tableNumber;
 
-function DemoMobileTablePage() {
-  const { tables, selectedTableNumber } = useAtomValue(demoStateAtom);
+interface DemoMobileTablePageProps {
+  heldTables?: Table[];
+}
+
+// 재생 장면은 7번 테이블만 끝내는데, 끝내는 순간 마감(8단계)이 모든 테이블을 비우므로 다른 테이블은 장면을 시작할 때 모습(heldTables)으로 보여 준다
+const getShownTables = (tables: Table[], heldTables: Table[] | undefined) => {
+  if (!heldTables) return tables;
+  return tables.map((table) => {
+    if (table.tableNumber === DEMO_TABLE_NUMBER) return table;
+    return heldTables.find((held) => held.tableNumber === table.tableNumber) ?? table;
+  });
+};
+
+function DemoMobileTablePage({ heldTables }: DemoMobileTablePageProps) {
+  const state = useAtomValue(demoStateAtom);
+  const { selectedTableNumber } = state;
+  const tables = getShownTables(state.tables, heldTables);
   const dispatch = useSetAtom(demoStateAtom);
   const { filterType, setFilterType, counts, filteredTables } = useTableFilter(tables);
   const [isSheetOpen, setIsSheetOpen] = useState(false);

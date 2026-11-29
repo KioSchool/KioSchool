@@ -9,9 +9,14 @@ const matchesText = (element: Element, target: DemoTarget) => {
   return true;
 };
 
+const textLength = (element: Element) => element.textContent?.trim().length ?? 0;
+
+/** 글자로 고를 때는 그 글자를 품은 바깥 상자들도 걸리므로 글자가 가장 짧은(가장 안쪽) 요소를 고른다 */
 export function findDemoTarget(root: ParentNode, target: DemoTarget): HTMLElement | null {
-  const candidates = Array.from(root.querySelectorAll<HTMLElement>(target.selector));
-  return candidates.find((element) => matchesText(element, target)) ?? null;
+  const candidates = Array.from(root.querySelectorAll<HTMLElement>(target.selector)).filter((element) => matchesText(element, target));
+  const hasTextFilter = target.text !== undefined || target.textIncludes !== undefined;
+  if (!hasTextFilter) return candidates[0] ?? null;
+  return candidates.reduce<HTMLElement | null>((best, element) => (best === null || textLength(element) < textLength(best) ? element : best), null);
 }
 
 const isPinned = (element: HTMLElement) => /^(fixed|sticky)$/.test(getComputedStyle(element).position);

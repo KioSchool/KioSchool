@@ -156,7 +156,7 @@ function DemoAdminStatsPage({ isMobile = false }: DemoAdminStatsPageProps) {
             unit="회전"
           />
         </StatCardGrid>
-        <PaymentMethodRatioSection statistics={paymentMethodStatistics} isLoading={false} hasError={false} onRetry={() => undefined} />
+        <PaymentMethodRatioSection statistics={paymentMethodStatistics} isLoading={false} hasError={false} onRetry={() => undefined} isMobile={isMobile} />
       </SectionRow>
       <SectionRow isMobile={isMobile}>
         <ContentCard title="시간대별 추이" showDivider={false}>

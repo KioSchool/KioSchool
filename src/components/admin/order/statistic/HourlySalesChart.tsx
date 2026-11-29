@@ -4,9 +4,12 @@ import { HourlySales } from '@@types/index';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 
-const ChartContainer = styled.div`
+const CHART_HEIGHT_PX = 400;
+const MOBILE_CHART_HEIGHT_PX = 260;
+
+const ChartContainer = styled.div<{ isMobile: boolean }>`
   width: 100%;
-  height: 400px;
+  height: ${({ isMobile }) => (isMobile ? MOBILE_CHART_HEIGHT_PX : CHART_HEIGHT_PX)}px;
   border: 1px solid #eaeaea;
   border-radius: 8px;
   padding: 12px;
@@ -80,7 +83,7 @@ function HourlySalesChart({ salesByHour, isMobile = false }: HourlySalesChartPro
 
   return (
     <Wrapper>
-      <ChartContainer>
+      <ChartContainer isMobile={isMobile}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={salesByHour} margin={layout.margin}>
             <CartesianGrid strokeDasharray="3 3" />
