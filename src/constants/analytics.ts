@@ -86,7 +86,6 @@ export const DEMO_ENTRY = {
   FEATURE: 'feature',
   CTA: 'cta',
   INFO: 'info',
-  SHARE: 'share',
   DIRECT: 'direct',
 } as const;
 

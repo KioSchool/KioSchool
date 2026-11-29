@@ -26,16 +26,6 @@ export const demoMobilePrimaryButtonStyle = css`
   ${shortButtonStyle}
 `;
 
-export const demoMobileOutlineButtonStyle = css`
-  ${landingButtonBaseStyle}
-  ${LANDING_BUTTON_VARIANT_STYLE.outline}
-  flex: none;
-  height: ${DEMO_MOBILE_BUTTON_HEIGHT_PX}px;
-  padding: 0 16px;
-  font-size: 16px;
-  ${shortButtonStyle}
-`;
-
 export const demoMobileGhostOnDarkButtonStyle = css`
   ${landingButtonBaseStyle}
   ${LANDING_BUTTON_VARIANT_STYLE.outlineOnDark}

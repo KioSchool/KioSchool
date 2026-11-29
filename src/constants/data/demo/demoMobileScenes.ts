@@ -332,13 +332,8 @@ export const DEMO_MOBILE_END = {
   pcDescription: '링크를 보내 두면 노트북이나 태블릿에서 바로 이어서 시작할 수 있습니다.',
   sendToPc: {
     button: 'PC로 링크 보내기',
-    shareText: '키오스쿨 시작 링크예요. PC에서 열어 주세요.',
+    shareText: '키오스쿨 링크예요. PC에서 열어 주세요.',
     copied: '링크를 복사했어요. 카톡 나에게 보내기 등으로 PC에서 열어 보세요.',
-  },
-  shareDemo: {
-    button: '팀원에게 체험 보내기',
-    shareText: '축제 주점 주문이 키오스쿨에서 어떻게 돌아가는지 직접 체험해 보세요.',
-    copied: '링크를 복사했어요. 팀원에게 붙여 넣어 보내 보세요.',
   },
   shareFailed: '링크를 복사하지 못했어요. 주소창의 링크를 직접 복사해 주세요.',
   restart: '다시 보기',
