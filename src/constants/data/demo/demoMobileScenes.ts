@@ -56,8 +56,8 @@ export const DEMO_MOBILE_SCENE_COUNT = 5;
 export const DEMO_MOBILE_INTRO = {
   eyebrow: '1분 체험',
   titleLines: ['축제 날 밤,', `${DEMO_TABLE_NUMBER}번 테이블에`, '손님이 앉았어요'],
-  description: '손님 주문은 직접 해 보고, 운영진 화면은 저절로 보여 드립니다. 실제 주문이나 송금은 발생하지 않습니다.',
-  chips: ['직접 해 보기 2장면', '저절로 보기 3장면'],
+  description: '손님 주문은 직접 해 보고, 운영진 화면은 자동으로 재생됩니다. 실제 주문이나 송금은 발생하지 않습니다.',
+  chips: ['직접 해 보기 2장면', '자동 재생 3장면'],
   button: '손님이 되어 주문하기',
 };
 
@@ -314,7 +314,7 @@ export const DEMO_PLAY_TOTAL_SECONDS =
 export const DEMO_BRIDGE = {
   badge: '주문 완료',
   title: '주문이 운영진에게 갔어요',
-  description: '운영진 노트북에서 어떻게 처리되는지 저절로 보여 드립니다.',
+  description: '운영진 노트북에서 주문이 어떻게 처리되는지 이어서 보여 드립니다.',
   rows: [
     { name: '주문 처리', description: '입금 확인과 서빙' },
     { name: '테이블 시간', description: '시간 연장과 사용 종료' },

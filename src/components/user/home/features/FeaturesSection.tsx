@@ -10,8 +10,8 @@ import TableVisual from './TableVisual';
 
 const LIVE_FLOW_RATIO = 1180 / 690;
 const STATISTICS_RATIO = 2320 / 1295;
-const LIVE_FLOW_MOBILE_CROP = { x: 0, y: 0.07, width: 0.7, height: 0.68 };
-const STATISTICS_MOBILE_CROP = { x: 0, y: 0, width: 0.535, height: 1 };
+// 폰에서는 요약 카드 4개와 시간대별 차트까지만 보여 준다. 오른쪽 끝은 차트 칸과 오른쪽 칸 사이 빈 줄(원본 1610px)
+const STATISTICS_MOBILE_CROP = { x: 0, y: 0, width: 0.694, height: 1 };
 
 const Container = styled.div`
   width: 100%;
@@ -38,13 +38,7 @@ function FeaturesSection() {
         layout="column"
         tone="grey"
       >
-        <ProductVideo
-          src={liveFlowVideo}
-          poster={liveFlowPoster}
-          label="손님 주문이 운영진 화면에 바로 들어오는 장면"
-          ratio={LIVE_FLOW_RATIO}
-          mobileCrop={LIVE_FLOW_MOBILE_CROP}
-        />
+        <ProductVideo src={liveFlowVideo} poster={liveFlowPoster} label="손님 주문이 운영진 화면에 바로 들어오는 장면" ratio={LIVE_FLOW_RATIO} />
       </FeatureSection>
       <FeatureSection
         eyebrow="테이블 관리"
