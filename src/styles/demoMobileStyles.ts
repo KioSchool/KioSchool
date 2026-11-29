@@ -10,6 +10,9 @@ export const DEMO_MOBILE_SHORT_SCREEN_QUERY = '@media (max-height: 760px)';
 
 export const DEMO_MOBILE_NARROW_SCREEN_QUERY = '@media (max-width: 360px)';
 
+export const DEMO_MOBILE_TIP_BUBBLE_HEIGHT_PX = 32;
+export const DEMO_MOBILE_TIP_BUBBLE_GAP_PX = 10;
+
 const shortButtonStyle = css`
   ${DEMO_MOBILE_SHORT_SCREEN_QUERY} {
     height: ${DEMO_MOBILE_SHORT_BUTTON_HEIGHT_PX}px;

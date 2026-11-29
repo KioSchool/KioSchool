@@ -20,9 +20,9 @@ import DemoMobileAdminScreen from './DemoMobileAdminScreen';
 import DemoMobileHeadline from './DemoMobileHeadline';
 import DemoMobilePlayBar from './DemoMobilePlayBar';
 import DemoMobileStoryBar from './DemoMobileStoryBar';
+import DemoMobileSubtitle from './DemoMobileSubtitle';
 import DemoMobileTip from './DemoMobileTip';
 
-const CAPTION_LINES = 2;
 // 운영진·손님 화면은 390폭 폰(화면 350×460)에서 맞춰 둔 배치라, 화면이 그보다 작으면 이 크기로 그린 뒤 통째로 줄인다
 const DESIGN_SCREEN_WIDTH_PX = 350;
 const DESIGN_SCREEN_HEIGHT_PX = 460;
@@ -68,10 +68,12 @@ const ScreenBox = styled.div`
   pointer-events: none;
 `;
 
+// z-index로 화면 속 창(주문 상세·확인 창의 어두운 막)을 이 층 안에 묶어, 그 위에 뜨는 자막이 가려지지 않게 한다
 const ScreenCanvas = styled(motion.div)`
   position: absolute;
   left: 0;
   top: 0;
+  z-index: 0;
 `;
 
 const ScreenLayer = styled.div<{ isActive: boolean }>`
@@ -148,13 +150,7 @@ function DemoMobilePlayScene({ scene, onNext }: DemoMobilePlaySceneProps) {
     <Container>
       <DemoMobileStoryBar sceneNumber={scene.sceneNumber} title={cut.stripTitle} kind="보기" isDark />
       <Body>
-        <DemoMobileHeadline
-          titleLines={scene.titleLines}
-          description={fillDemoText(cut.caption, values)}
-          titleSize={26}
-          isDark
-          reservedDescriptionLines={CAPTION_LINES}
-        />
+        <DemoMobileHeadline titleLines={scene.titleLines} titleSize={26} isDark />
         <ScreenLabel>
           {screen.icon}
           {screen.label}
@@ -168,6 +164,7 @@ function DemoMobilePlayScene({ scene, onNext }: DemoMobilePlaySceneProps) {
               <DemoGuestScreen />
             </ScreenLayer>
           </ScreenCanvas>
+          <DemoMobileSubtitle text={fillDemoText(cut.caption, values)} tip={cut.tip} rootRef={isGuestCut ? guestRef : adminRef} boundsRef={boxRef} />
         </ScreenBox>
         <DemoMobilePlayBar
           progress={progress}

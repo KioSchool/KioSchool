@@ -5,12 +5,11 @@ import { motion, useMotionValue } from 'framer-motion';
 import { match } from 'ts-pattern';
 import { DemoTip, DemoTipSide } from '@constants/data/demo/demoMobileScenes';
 import { LandingColor } from '@resources/colors';
+import { DEMO_MOBILE_TIP_BUBBLE_GAP_PX as BUBBLE_GAP_PX, DEMO_MOBILE_TIP_BUBBLE_HEIGHT_PX as BUBBLE_HEIGHT_PX } from '@styles/demoMobileStyles';
 import { findDemoTarget, isDemoTargetCovered, revealDemoTarget } from '@utils/demo/demoTarget';
 import { DemoTextValues, fillDemoText } from '@utils/demo/demoText';
 
 const EDGE_GUTTER_PX = 12;
-const BUBBLE_GAP_PX = 10;
-const BUBBLE_HEIGHT_PX = 32;
 const ARROW_HALF_PX = 6;
 const EDGE_DOT_INSET_PX = 24;
 const INSIDE_INSET_PX = 6;
