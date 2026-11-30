@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
+import { PaymentMethod } from '@@types/index';
 import { getDemoStep } from '@constants/data/demo/demoSteps';
 import DemoAdminScreen from '@components/user/demo/admin/DemoAdminScreen';
 import DemoAdminToasts from '@components/user/demo/admin/DemoAdminToasts';
@@ -11,6 +13,7 @@ import { LandingColor } from '@resources/colors';
 import { DEMO_ADMIN_DESIGN, DEMO_GUEST_DESIGN, DEMO_STAGE_WIDTH } from '@styles/demoStyles';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { recordDemoTap } from '@utils/demo/demoAnalytics';
+import { getDemoPulseTarget } from '@utils/demo/demoPulseTarget';
 import DemoActions from './DemoActions';
 import DemoDeviceFrame from './DemoDeviceFrame';
 
@@ -73,9 +76,12 @@ const TurnBadge = styled.span`
 
 function DemoDesktopStage() {
   const state = useAtomValue(demoStateAtom);
+  const [payMethod, setPayMethod] = useState<PaymentMethod | null>(null);
+  const [hasCustomerName, setHasCustomerName] = useState(false);
   const step = getDemoStep(state.step);
   const isGuestTurn = step.device === 'guest';
   const isAdminTurn = step.device === 'admin';
+  const guestInput = { hasPayMethod: payMethod !== null, hasCustomerName };
 
   return (
     <Container>
@@ -84,8 +90,15 @@ function DemoDesktopStage() {
       </GuideArea>
       <Devices onClickCapture={recordDemoTap}>
         <PhoneColumn>
-          <DemoDeviceFrame device="guest" shape="phone" designWidth={DEMO_GUEST_DESIGN.width} designHeight={DEMO_GUEST_DESIGN.height}>
-            <DemoGuestScreen />
+          <DemoDeviceFrame
+            device="guest"
+            shape="phone"
+            designWidth={DEMO_GUEST_DESIGN.width}
+            designHeight={DEMO_GUEST_DESIGN.height}
+            pulseTarget={getDemoPulseTarget(state, 'guest', guestInput)}
+            revealsPulseTarget
+          >
+            <DemoGuestScreen onPayMethodChange={setPayMethod} onCustomerNameChange={setHasCustomerName} />
           </DemoDeviceFrame>
           <DeviceLabel isActive={isGuestTurn}>손님 폰{isGuestTurn && <TurnBadge>이 화면에서 해 보세요</TurnBadge>}</DeviceLabel>
         </PhoneColumn>
@@ -96,6 +109,7 @@ function DemoDesktopStage() {
             designWidth={DEMO_ADMIN_DESIGN.width}
             designHeight={DEMO_ADMIN_DESIGN.height}
             overlay={<DemoAdminToasts />}
+            pulseTarget={getDemoPulseTarget(state, 'admin', guestInput)}
           >
             <DemoAdminScreen />
           </DemoDeviceFrame>

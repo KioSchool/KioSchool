@@ -8,6 +8,8 @@ export type LandingButtonSize = 'small' | 'medium' | 'large';
 
 export const LANDING_BUTTON_FORWARD_BLOCKED_PROPS = ['variant', 'size'];
 
+export const LANDING_BUTTON_RADIUS_PX = 10;
+
 export const LANDING_BUTTON_VARIANT_STYLE: Record<LandingButtonVariant, ReturnType<typeof css>> = {
   primary: css`
     border: 1px solid ${LandingColor.ACCENT};
@@ -91,7 +93,7 @@ export const LANDING_BUTTON_SIZE_STYLE: Record<LandingButtonSize, ReturnType<typ
 
 export const landingButtonBaseStyle = css`
   gap: 8px;
-  border-radius: 10px;
+  border-radius: ${LANDING_BUTTON_RADIUS_PX}px;
   font-family: inherit;
   font-weight: 700;
   text-decoration: none;

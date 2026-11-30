@@ -1,7 +1,9 @@
 import { ReactNode, useRef } from 'react';
 import styled from '@emotion/styled';
+import { DemoTarget } from '@constants/data/demo/demoMobileScenes';
 import useElementWidth from '@hooks/common/useElementWidth';
 import { LandingColor } from '@resources/colors';
+import DemoActionPulse from './DemoActionPulse';
 
 export type DemoFrameShape = 'phone' | 'laptop';
 
@@ -42,10 +44,21 @@ interface DemoDeviceFrameProps {
   designWidth: number;
   designHeight: number;
   overlay?: ReactNode;
+  pulseTarget: DemoTarget | null;
+  revealsPulseTarget?: boolean;
   children: ReactNode;
 }
 
-function DemoDeviceFrame({ device, shape, designWidth, designHeight, overlay = null, children }: DemoDeviceFrameProps) {
+function DemoDeviceFrame({
+  device,
+  shape,
+  designWidth,
+  designHeight,
+  overlay = null,
+  pulseTarget,
+  revealsPulseTarget = false,
+  children,
+}: DemoDeviceFrameProps) {
   const outerRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(outerRef);
   const scale = width / designWidth;
@@ -57,6 +70,7 @@ function DemoDeviceFrame({ device, shape, designWidth, designHeight, overlay = n
           {children}
         </Canvas>
       )}
+      <DemoActionPulse target={pulseTarget} revealsTarget={revealsPulseTarget} />
       {overlay}
     </Outer>
   );

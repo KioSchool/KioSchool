@@ -137,6 +137,16 @@ const END_CAPTION = '손님이 나가면 사용 종료로 테이블을 비웁니
 const SHEET_CLOSE_BUTTON: DemoTarget = { selector: '[aria-label="테이블 상세 닫기"]' };
 const CLOSING_STRIP = '축제가 끝나면';
 
+/** PC 체험에서 지금 누를 곳을 표시할 때도 같은 대상을 쓴다. TABLE_ACTION은 7번 테이블의 사용 시작·사용 종료 버튼 */
+export const DEMO_ADMIN_TARGET: Record<'TABLE' | 'TABLE_ACTION' | 'EXTEND_BUTTON' | 'CHECK_BUTTON' | 'PAID_CARD' | 'SERVE_BUTTON', DemoTarget> = {
+  TABLE: { selector: `[data-demo-focus="table-${DEMO_TABLE_NUMBER}"]` },
+  TABLE_ACTION: END_BUTTON,
+  EXTEND_BUTTON,
+  CHECK_BUTTON,
+  PAID_CARD,
+  SERVE_BUTTON,
+};
+
 export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
   {
     sceneNumber: 3,

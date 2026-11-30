@@ -71,6 +71,7 @@ export const GA_CURRENCY = 'KRW';
 export const DEMO_ACTION = {
   SKIP: 'skip',
   RESTART: 'restart',
+  BACK: 'back',
   INTRO_START: 'intro_start',
   CONTINUE: 'continue',
   REPLAY: 'replay',

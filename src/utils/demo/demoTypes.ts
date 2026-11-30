@@ -55,5 +55,6 @@ export type DemoAction =
   | { type: 'UNSUPPORTED' }
   | { type: 'DO_FOR_ME'; now: number }
   | { type: 'FAST_FORWARD'; toStep: number; now: number }
+  | { type: 'STEP_BACK'; now: number }
   | { type: 'RESTORE'; snapshot: DemoState }
   | { type: 'FINISH' };
