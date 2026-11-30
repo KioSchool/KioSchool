@@ -11,6 +11,7 @@ import { SENTRY_CONFIG } from '@constants/sentry';
 import { isReportableError } from '@utils/sentryErrorFilter';
 import { initAnalytics } from '@utils/analytics';
 import { captureAcquisitionContext } from '@utils/acquisitionContext';
+import EnvironmentIndicator from '@components/common/EnvironmentIndicator';
 import SentryErrorFallback from './components/common/fallback/SentryErrorFallback';
 import App from './App';
 
@@ -55,6 +56,7 @@ const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
   <Sentry.ErrorBoundary fallback={() => <SentryErrorFallback />}>
     <HelmetProvider>
+      <EnvironmentIndicator />
       <BrowserRouter>
         <CookiesProvider>
           <App />
