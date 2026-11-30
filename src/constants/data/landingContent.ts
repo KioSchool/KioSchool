@@ -28,10 +28,10 @@ export const INFO_SECTION_ID = {
 } as const;
 
 export const LANDING_STATS = [
-  { value: 36000, unit: '명+', label: '누적 이용자' },
+  { value: 38000, unit: '명+', label: '누적 이용자' },
   { value: 31000, unit: '건+', label: '누적 주문' },
-  { value: 187, unit: '개+', label: '사용 주점' },
-  { value: 62000, unit: '원+', label: '주점 누적 매출', format: formatKoreanRevenueCountUp },
+  { value: 189, unit: '개+', label: '사용 주점' },
+  { value: 63000, unit: '원+', label: '주점 누적 매출', format: formatKoreanRevenueCountUp },
 ];
 
 const FAQ_COST = {

@@ -4,12 +4,11 @@ import { LandingColor } from '@resources/colors';
 import { rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 
+// 실제 운영 통계(하루 15건 이상 운영일)가 잡힌 주점의 학교만 둔다
 const UNIVERSITIES = [
   '한양대',
   '제주대',
-  '국민대',
   '가천대',
-  '한국기술교육대',
   '세종대',
   '경희대',
   '강남대',
@@ -20,10 +19,30 @@ const UNIVERSITIES = [
   '동국대',
   '서강대',
   '경북대',
-  '숙명여대',
   '충남대',
+  '서울시립대',
+  '경기대',
+  '가톨릭대',
+  '대진대',
+  '공주교대',
+  '대구가톨릭대',
+  '안산대',
+  '숭실대',
+  '연세대',
+  '협성대',
+  '창원대',
+  '목포대',
+  '영남대',
+  '명지전문대',
+  '동아대',
+  '한라대',
+  '중앙대',
+  '전남대',
 ];
 const MARQUEE_ITEMS = [...UNIVERSITIES, ...UNIVERSITIES];
+// 학교 수가 바뀌어도 흐르는 속도가 같도록 한 학교가 지나가는 시간으로 정한다
+const SECONDS_PER_UNIVERSITY = 1.4;
+const MOBILE_SECONDS_PER_UNIVERSITY = 1.2;
 
 const scroll = keyframes`
   from {
@@ -72,12 +91,12 @@ const Viewport = styled.div`
 const Track = styled.div`
   width: max-content;
   gap: 10px;
-  animation: ${scroll} 24s linear infinite;
+  animation: ${scroll} ${UNIVERSITIES.length * SECONDS_PER_UNIVERSITY}s linear infinite;
   will-change: transform;
   ${rowFlex({ align: 'center' })}
 
   ${mobileMediaQuery} {
-    animation-duration: 20s;
+    animation-duration: ${UNIVERSITIES.length * MOBILE_SECONDS_PER_UNIVERSITY}s;
   }
 
   @media (prefers-reduced-motion: reduce) {
