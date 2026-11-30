@@ -27,10 +27,7 @@ jobs:
     env:
       DOMAIN: ${{ github.ref_name == 'preview' && 'preview.dev.kio-school.com' || 'dev.kio-school.com' }}
     steps:
-      # preview는 들어간 PR 번호를 커밋 제목에서 읽으므로 합친 커밋들까지 받는다
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: ${{ github.ref_name == 'preview' && 50 || 1 }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -41,17 +38,11 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
-      # 화면 위 환경 표시(DEV / PREVIEW #번호)에 쓴다. build-preview-branch.sh가 PR마다 "미리보기: #번호 제목" 커밋을 master 위에 쌓는다
+      # dev와 preview는 같은 build:dev라, 화면 위 환경 표시(DEV / PREVIEW)는 배포 브랜치로 가른다
       - name: Build
         env:
           VITE_DEPLOY_BRANCH: ${{ github.ref_name }}
-        run: |
-          if [ "$VITE_DEPLOY_BRANCH" = preview ]; then
-            VITE_PREVIEW_PRS=$(git log --first-parent --format=%s -n 50 | sed -nE '/^미리보기: #[0-9]+/!q; s/^미리보기: #([0-9]+).*/\1/p' | tac | paste -sd' ' -)
-            export VITE_PREVIEW_PRS
-            echo "미리보기 PR: ${VITE_PREVIEW_PRS:-없음}"
-          fi
-          yarn build:dev
+        run: yarn build:dev
 
       # 소스맵은 서버에 올리지 않는다. 서버 nginx엔 brotli가 없어 gzip을 미리 만들어 둔다(gzip_static)
       - name: Package

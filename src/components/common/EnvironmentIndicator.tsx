@@ -37,14 +37,14 @@ function EnvironmentIndicator() {
 
   if (!ENVIRONMENT_INDICATOR) return null;
 
-  const { name, label, backgroundColor, textColor } = ENVIRONMENT_INDICATOR;
+  const { name, backgroundColor, textColor } = ENVIRONMENT_INDICATOR;
   const titlePrefix = `[${name}]`;
 
   return (
     <Container lineColor={backgroundColor}>
       <Helmet titleTemplate={`${titlePrefix} %s`} defaultTitle={`${titlePrefix} ${DEFAULT_TITLE}`} />
       <Label backgroundColor={backgroundColor} textColor={textColor}>
-        {label}
+        {name}
       </Label>
     </Container>
   );
