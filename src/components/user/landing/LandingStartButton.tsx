@@ -2,8 +2,9 @@ import styled from '@emotion/styled';
 import { match } from 'ts-pattern';
 import { ADMIN_ROUTES } from '@constants/routes';
 import { GA_EVENT } from '@constants/analytics';
-import { LANDING_BUTTON_LABEL } from '@constants/data/landingContent';
+import { LANDING_BUTTON_LABEL, SEND_TO_PC_COPY } from '@constants/data/landingContent';
 import useMarketingLoginStatus from '@hooks/useMarketingLoginStatus';
+import { LandingColor } from '@resources/colors';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import { LandingButtonSize } from '@styles/landingButtonStyles';
 import { trackEvent } from '@utils/analytics';
@@ -11,6 +12,16 @@ import LandingLinkButton from './LandingLinkButton';
 import LandingSendToPcButton from './LandingSendToPcButton';
 
 const ADMIN_HOME_LABEL = '어드민 홈으로';
+
+const HINT_COLOR = {
+  onLight: LandingColor.SUB_TEXT,
+  onDark: LandingColor.DARK_SUB_TEXT,
+} as const;
+
+export type LandingSendToPcHintTone = keyof typeof HINT_COLOR;
+
+// 320px대 폰에서는 14px이면 둘째 문장이 한 줄에 다 안 들어가 문장 중간에서 끊긴다
+const NARROW_PHONE_QUERY = '@media (max-width: 359px)';
 
 const Container = styled.div`
   display: contents;
@@ -33,12 +44,27 @@ const MobileSendToPc = styled.div`
   }
 `;
 
+const Hint = styled.p<{ tone: LandingSendToPcHintTone }>`
+  margin: -2px 0 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: pre-line;
+  word-break: keep-all;
+  color: ${({ tone }) => HINT_COLOR[tone]};
+
+  ${NARROW_PHONE_QUERY} {
+    font-size: 13px;
+  }
+`;
+
 interface LandingStartButtonProps {
   location: string;
   size?: LandingButtonSize;
+  mobileHintTone?: LandingSendToPcHintTone;
 }
 
-function LandingStartButton({ location, size = 'medium' }: LandingStartButtonProps) {
+function LandingStartButton({ location, size = 'medium', mobileHintTone }: LandingStartButtonProps) {
   const isLoggedIn = useMarketingLoginStatus();
   const { label, eventLabel } = match(isLoggedIn)
     .with(true, () => ({ label: ADMIN_HOME_LABEL, eventLabel: 'admin_home' }))
@@ -55,6 +81,7 @@ function LandingStartButton({ location, size = 'medium' }: LandingStartButtonPro
       </PcStart>
       <MobileSendToPc>
         <LandingSendToPcButton location={location} size={size} />
+        {mobileHintTone && <Hint tone={mobileHintTone}>{SEND_TO_PC_COPY.hint}</Hint>}
       </MobileSendToPc>
     </Container>
   );

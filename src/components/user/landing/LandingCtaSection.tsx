@@ -137,7 +137,7 @@ function LandingCtaSection({ location }: LandingCtaSectionProps) {
             transition={{ duration: 0.4, ease: 'easeOut', delay: 0.2 }}
           >
             <Buttons>
-              <LandingStartButton location={location} size="large" />
+              <LandingStartButton location={location} size="large" mobileHintTone="onDark" />
               <LandingDemoButton entry={DEMO_ENTRY.CTA} variant="outlineOnDark" size="large" />
             </Buttons>
             <Note>별도 비용 없이 시작할 수 있어요</Note>

@@ -161,7 +161,7 @@ function HeroSection() {
               이 대신할게요
             </Lead>
             <Buttons>
-              <LandingStartButton location="hero" />
+              <LandingStartButton location="hero" mobileHintTone="onLight" />
               <LandingDemoButton entry={DEMO_ENTRY.HERO} variant="outline" />
             </Buttons>
             <InfoLink to={USER_ROUTES.INFO}>{LANDING_BUTTON_LABEL.INFO} ›</InfoLink>
