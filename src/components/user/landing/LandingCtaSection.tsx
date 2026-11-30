@@ -7,6 +7,7 @@ import { colFlex, rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import { LandingInner, landingLeadTypography, landingTitleTypography } from '@styles/landingStyles';
 import { DEMO_ENTRY } from '@constants/analytics';
+import { SEND_TO_PC_COPY } from '@constants/data/landingContent';
 import LandingStartButton from './LandingStartButton';
 import useMouseGlow, { MouseGlow } from './useMouseGlow';
 import LandingDemoButton from './LandingDemoButton';
@@ -66,6 +67,21 @@ const Note = styled.div`
   margin-top: 16px;
   font-size: 14px;
   color: ${LandingColor.DARK_CAPTION};
+`;
+
+const PcNote = styled.span`
+  ${mobileMediaQuery} {
+    display: none;
+  }
+`;
+
+// 폰에서는 시작 버튼 대신 'PC로 링크 보내기'가 보여서, 비용 안내에 PC에서 한다는 말을 합친다
+const MobileNote = styled.span`
+  display: none;
+
+  ${mobileMediaQuery} {
+    display: inline;
+  }
 `;
 
 interface LandingCtaSectionProps {
@@ -137,10 +153,13 @@ function LandingCtaSection({ location }: LandingCtaSectionProps) {
             transition={{ duration: 0.4, ease: 'easeOut', delay: 0.2 }}
           >
             <Buttons>
-              <LandingStartButton location={location} size="large" mobileHintTone="onDark" />
+              <LandingStartButton location={location} size="large" />
               <LandingDemoButton entry={DEMO_ENTRY.CTA} variant="outlineOnDark" size="large" />
             </Buttons>
-            <Note>별도 비용 없이 시작할 수 있어요</Note>
+            <Note>
+              <PcNote>별도 비용 없이 시작할 수 있어요</PcNote>
+              <MobileNote>{SEND_TO_PC_COPY.ctaNote}</MobileNote>
+            </Note>
           </motion.div>
         </LandingInner>
       </Content>

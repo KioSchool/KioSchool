@@ -7,7 +7,6 @@ import { colFlex } from '@styles/flexStyles';
 import { MARKETING_SEO } from '@constants/marketingSeo';
 import { LANDING_HOME_FAQ } from '@constants/data/landingContent';
 import HeroSection from '@components/user/home/hero/HeroSection';
-import DemoBanner from '@components/user/home/DemoBanner';
 import PainPointSection from '@components/user/home/PainPointSection';
 import FeaturesSection from '@components/user/home/features/FeaturesSection';
 import SocialProofSection from '@components/user/home/social-proof/SocialProofSection';
@@ -37,7 +36,6 @@ function Home() {
         <AppContainer useFlex={colFlex()} customWidth={'100%'} useTitle={false} useFullHeight={true}>
           <Sections>
             <HeroSection />
-            <DemoBanner />
             <PainPointSection />
             <FeaturesSection />
             <SocialProofSection />

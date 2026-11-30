@@ -14,6 +14,7 @@ import { mobileMediaQuery } from '@styles/globalStyles';
 import { LandingInner, landingEyebrowTypography, landingLeadTypography } from '@styles/landingStyles';
 import { DEMO_ENTRY } from '@constants/analytics';
 import LandingDemoButton from '@components/user/landing/LandingDemoButton';
+import LandingSendToPcCaption from '@components/user/landing/LandingSendToPcCaption';
 import HeroVisual from './HeroVisual';
 import ScrollIndicator from './ScrollIndicator';
 
@@ -161,8 +162,9 @@ function HeroSection() {
               이 대신할게요
             </Lead>
             <Buttons>
-              <LandingStartButton location="hero" mobileHintTone="onLight" />
+              <LandingStartButton location="hero" />
               <LandingDemoButton entry={DEMO_ENTRY.HERO} variant="outline" />
+              <LandingSendToPcCaption />
             </Buttons>
             <InfoLink to={USER_ROUTES.INFO}>{LANDING_BUTTON_LABEL.INFO} ›</InfoLink>
           </Text>

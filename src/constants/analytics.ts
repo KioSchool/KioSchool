@@ -82,7 +82,6 @@ export type DemoAction = typeof DEMO_ACTION[keyof typeof DEMO_ACTION];
 /** 체험에 들어온 곳. 랜딩 링크가 `?from=`으로 넘기고 체험 이벤트의 `entry`에 싣는다. 값이 없으면 direct */
 export const DEMO_ENTRY = {
   HERO: 'hero',
-  BANNER: 'banner',
   FEATURE: 'feature',
   CTA: 'cta',
   INFO: 'info',

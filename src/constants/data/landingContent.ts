@@ -8,7 +8,8 @@ export const LANDING_BUTTON_LABEL = {
 
 export const SEND_TO_PC_COPY = {
   button: 'PC로 링크 보내기',
-  hint: '가입과 주점 관리는 PC에서 해요.\n링크를 보내 두고 PC에서 이어서 시작하세요.',
+  caption: '가입과 운영은 PC에서 할 수 있어요',
+  ctaNote: '무료예요 · 가입과 운영은 PC에서 해요',
   shareText: '키오스쿨 링크예요. PC에서 열어 주세요.',
   copied: '링크를 복사했어요. 카톡 나에게 보내기 등으로 PC에서 열어 보세요.',
   failed: '링크를 복사하지 못했어요. 주소창의 링크를 직접 복사해 주세요.',

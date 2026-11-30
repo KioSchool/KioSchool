@@ -12,6 +12,7 @@ import { mobileMediaQuery } from '@styles/globalStyles';
 import { LandingInner, landingEyebrowTypography, landingLeadTypography } from '@styles/landingStyles';
 import { DEMO_ENTRY } from '@constants/analytics';
 import LandingDemoButton from '@components/user/landing/LandingDemoButton';
+import LandingSendToPcCaption from '@components/user/landing/LandingSendToPcCaption';
 
 const DASHBOARD_RATIO = 2360 / 1380;
 
@@ -160,8 +161,9 @@ function InfoHeroSection() {
           <Title>{'대학 축제 주점을 위한\nQR 주문 서비스'}</Title>
           <Lead>{'손님 주문부터 입금 확인, 테이블 시간, 마감 정산까지\n키오스쿨로 할 수 있는 일을 하나씩 소개합니다.'}</Lead>
           <Buttons>
-            <LandingStartButton location="info_hero" mobileHintTone="onLight" />
+            <LandingStartButton location="info_hero" />
             <LandingDemoButton entry={DEMO_ENTRY.INFO} variant="outline" />
+            <LandingSendToPcCaption />
           </Buttons>
           <TableOfContents aria-label="소개 목차">
             {TABLE_OF_CONTENTS.map((item) => (
