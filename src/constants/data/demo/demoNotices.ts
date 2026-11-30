@@ -8,6 +8,7 @@ export const DEMO_NOTICE = {
   EXTEND_FIRST: '먼저 이용 시간을 늘려 보세요',
   TABLE_7_DONE: '오늘 7번 테이블 손님은 모두 받았어요',
   PAGE_LOCKED: '체험에서는 주문·테이블·통계 화면만 볼 수 있어요',
+  TABLE_LINK_LOCKED: '체험에서는 왼쪽 위 메뉴(☰)로 화면을 옮겨요',
   STATS_LOCKED: '마감 정산은 영업이 끝나면 볼 수 있어요',
   UNSUPPORTED: '체험에서는 쓸 수 없는 기능이에요',
   ONLY_OWN_ORDER: '체험에서는 7번 테이블 주문만 처리할 수 있어요',

@@ -40,9 +40,10 @@ const Screen = styled.div`
 
 interface DemoMobileGuestSceneProps {
   sceneNumber: number;
+  onBack: () => void;
 }
 
-function DemoMobileGuestScene({ sceneNumber }: DemoMobileGuestSceneProps) {
+function DemoMobileGuestScene({ sceneNumber, onBack }: DemoMobileGuestSceneProps) {
   const state = useAtomValue(demoStateAtom);
   const [payMethod, setPayMethod] = useState<PaymentMethod | null>(null);
   const [hasCustomerName, setHasCustomerName] = useState(false);
@@ -54,7 +55,7 @@ function DemoMobileGuestScene({ sceneNumber }: DemoMobileGuestSceneProps) {
 
   return (
     <Container>
-      <DemoMobileStoryBar sceneNumber={sceneNumber} title={DEMO_GUEST_STRIP_TITLE[sceneNumber]} kind="직접" />
+      <DemoMobileStoryBar sceneNumber={sceneNumber} title={DEMO_GUEST_STRIP_TITLE[sceneNumber]} kind="직접" onBack={onBack} />
       <BenefitLine>{hint.line}</BenefitLine>
       <Screen ref={screenRef} data-demo-device="guest">
         <DemoGuestScreen onPayMethodChange={setPayMethod} onCustomerNameChange={setHasCustomerName} />

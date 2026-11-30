@@ -1,7 +1,7 @@
 import { match } from 'ts-pattern';
 import { DEMO_ADMIN_TARGET, DEMO_GUEST_HINTS, DemoTarget, getDemoGuestHintKey } from '@constants/data/demo/demoMobileScenes';
 import { DEMO_TABLE_NUMBER, DEMO_USER_ORDER_ID } from '@constants/data/demo/demoSeed';
-import { DEMO_STEP, DemoDevice, getDemoStep } from '@constants/data/demo/demoSteps';
+import { DEMO_STEP, DemoAdminPage, DemoDevice, getDemoStep } from '@constants/data/demo/demoSteps';
 import { DemoState } from './demoTypes';
 
 interface DemoGuestInput {
@@ -19,8 +19,23 @@ const getServeTarget = (state: DemoState) => {
   return DEMO_ADMIN_TARGET.PAID_CARD;
 };
 
+const MENU_BUTTON: DemoTarget = { selector: '[aria-label="메뉴 열기"]' };
+
+const MENU_ITEM: Record<DemoAdminPage, DemoTarget> = {
+  table: { selector: '[data-demo-page="table"]' },
+  orders: { selector: '[data-demo-page="orders"]' },
+  stats: { selector: '[data-demo-page="stats"]' },
+};
+
+// 지금 단계와 다른 화면에 있으면 왼쪽 위 메뉴를 열고 단계 화면으로 돌아가는 길을 짚어 준다
+const getWayBackTarget = (state: DemoState, stepPage: DemoAdminPage) => {
+  if (!state.isSideNavOpen) return MENU_BUTTON;
+  return MENU_ITEM[stepPage];
+};
+
 function getAdminTarget(state: DemoState): DemoTarget | null {
-  if (state.adminPage !== getDemoStep(state.step).adminPage) return null;
+  const stepPage = getDemoStep(state.step).adminPage;
+  if (state.adminPage !== stepPage) return getWayBackTarget(state, stepPage);
   return match(state.step)
     .with(DEMO_STEP.START, DEMO_STEP.END, () => getTableTarget(state, DEMO_ADMIN_TARGET.TABLE_ACTION))
     .with(DEMO_STEP.EXTEND, () => getTableTarget(state, DEMO_ADMIN_TARGET.EXTEND_BUTTON))

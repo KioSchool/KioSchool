@@ -102,9 +102,10 @@ const NextButton = styled.button`
 interface DemoMobilePlaySceneProps {
   scene: DemoPlayScene;
   onNext: (scene: DemoPlayScene, isDone: boolean) => void;
+  onBack: () => void;
 }
 
-function DemoMobilePlayScene({ scene, onNext }: DemoMobilePlaySceneProps) {
+function DemoMobilePlayScene({ scene, onNext, onBack }: DemoMobilePlaySceneProps) {
   const state = useAtomValue(demoStateAtom);
   const dispatch = useSetAtom(demoStateAtom);
   const [snapshot] = useState(state);
@@ -148,7 +149,7 @@ function DemoMobilePlayScene({ scene, onNext }: DemoMobilePlaySceneProps) {
 
   return (
     <Container>
-      <DemoMobileStoryBar sceneNumber={scene.sceneNumber} title={cut.stripTitle} kind="보기" isDark />
+      <DemoMobileStoryBar sceneNumber={scene.sceneNumber} title={cut.stripTitle} kind="보기" isDark onBack={onBack} />
       <Body>
         <DemoMobileHeadline titleLines={scene.titleLines} titleSize={26} isDark />
         <ScreenLabel>

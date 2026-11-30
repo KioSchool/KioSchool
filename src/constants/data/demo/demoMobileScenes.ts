@@ -308,6 +308,14 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
 
 export const getDemoPlayScene = (sceneNumber: number) => DEMO_PLAY_SCENES.find((scene) => scene.sceneNumber === sceneNumber);
 
+/** 바로 앞 장면이 시작하는 단계와 그 재생 장면 번호. 손님 장면 n은 n+1단계에서 시작하고, 1장면 앞은 처음 화면(1단계) */
+export const getDemoMobilePreviousScene = (sceneNumber: number) => {
+  const previous = sceneNumber - 1;
+  const playScene = getDemoPlayScene(previous);
+  if (playScene) return { step: playScene.startStep, playSceneNumber: previous };
+  return { step: previous + 1, playSceneNumber: null };
+};
+
 /** 단계 번호가 속한 재생 장면(4·5단계 → 3, 6·7단계 → 4, 8단계 → 5). 손님 단계면 null */
 export const getDemoPlaySceneNumberForStep = (step: number) => {
   const scene = [...DEMO_PLAY_SCENES].reverse().find((candidate) => step >= candidate.startStep);

@@ -4,7 +4,13 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import { toast } from 'react-toastify';
 import { match } from 'ts-pattern';
 import { DEMO_ACTION } from '@constants/analytics';
-import { DEMO_PLAY_SCENES, DemoPlayScene, getDemoPlayScene, getDemoPlaySceneNumberForStep } from '@constants/data/demo/demoMobileScenes';
+import {
+  DEMO_PLAY_SCENES,
+  DemoPlayScene,
+  getDemoMobilePreviousScene,
+  getDemoPlayScene,
+  getDemoPlaySceneNumberForStep,
+} from '@constants/data/demo/demoMobileScenes';
 import { getDemoNoticeToastId } from '@constants/data/demo/demoNotices';
 import { DEMO_STEP } from '@constants/data/demo/demoSteps';
 import { demoStateAtom } from '@jotai/user/demoAtoms';
@@ -103,12 +109,33 @@ function DemoMobileStage() {
     setPlaySceneNumber(scene.sceneNumber + 1);
   };
 
+  // 앞 장면의 처음 상태로 돌린다. 재생 장면 번호는 이 화면이 들고 있어서 단계와 함께 맞춘다
+  const handleBack = (sceneNumber: number) => {
+    const previous = getDemoMobilePreviousScene(sceneNumber);
+    if (state.notice) toast.dismiss(getDemoNoticeToastId(state.notice.id));
+    trackDemoAction(DEMO_ACTION.BACK, state.step);
+    dispatch({ type: 'STEP_BACK', toStep: previous.step, now: Date.now() });
+    setPlaySceneNumber(previous.playSceneNumber);
+    setIsBridgeOpen(false);
+  };
+
   return (
     <Container onClickCapture={handleTapCapture}>
       {match(getStageView(state.step, playScene))
-        .with('play', () => playScene && <DemoMobilePlayScene key={`${playScene.sceneNumber}-${state.startedAt}`} scene={playScene} onNext={handleNext} />)
+        .with(
+          'play',
+          () =>
+            playScene && (
+              <DemoMobilePlayScene
+                key={`${playScene.sceneNumber}-${state.startedAt}`}
+                scene={playScene}
+                onNext={handleNext}
+                onBack={() => handleBack(playScene.sceneNumber)}
+              />
+            ),
+        )
         .with('intro', () => <DemoMobileIntro onStart={handleStart} />)
-        .with('guest', () => <DemoMobileGuestScene sceneNumber={getGuestSceneNumber(state.step)} />)
+        .with('guest', () => <DemoMobileGuestScene sceneNumber={getGuestSceneNumber(state.step)} onBack={() => handleBack(getGuestSceneNumber(state.step))} />)
         .exhaustive()}
       {isBridgeOpen && <DemoMobileBridgeSheet onContinue={handleContinue} />}
     </Container>

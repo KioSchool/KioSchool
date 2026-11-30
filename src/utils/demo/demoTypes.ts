@@ -40,6 +40,7 @@ export type DemoAction =
   | { type: 'ADMIN_PAGE'; page: DemoAdminPage }
   | { type: 'SIDE_NAV_TOGGLE' }
   | { type: 'SIDE_NAV_BLOCKED' }
+  | { type: 'TABLE_LINK_BLOCKED' }
   | { type: 'TABLE_SELECT'; tableNumber: number }
   | { type: 'TABLE_VIEW_MODE'; mode: TableView }
   | { type: 'TABLE_START'; tableNumber: number; now: number }
@@ -55,6 +56,6 @@ export type DemoAction =
   | { type: 'UNSUPPORTED' }
   | { type: 'DO_FOR_ME'; now: number }
   | { type: 'FAST_FORWARD'; toStep: number; now: number }
-  | { type: 'STEP_BACK'; now: number }
+  | { type: 'STEP_BACK'; toStep: number; now: number }
   | { type: 'RESTORE'; snapshot: DemoState }
   | { type: 'FINISH' };

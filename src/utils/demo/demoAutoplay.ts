@@ -53,10 +53,10 @@ export function prepareStateForStep(step: number, now: number): DemoState {
   return { ...prepared, notice: null };
 }
 
-// 시작 시각이 바뀌면 새 체험으로 세므로, 이전 단계로 돌아갈 때는 같은 체험의 시작 시각을 그대로 둔다
-function stepBack(state: DemoState, now: number): DemoState {
-  if (state.isFinished || state.step <= DEMO_STEP.START) return state;
-  return { ...prepareStateForStep(state.step - 1, now), startedAt: state.startedAt };
+// 시작 시각이 바뀌면 새 체험으로 세므로, 앞 단계로 돌아갈 때는 같은 체험의 시작 시각을 그대로 둔다
+function stepBack(state: DemoState, toStep: number, now: number): DemoState {
+  if (state.isFinished || toStep < DEMO_STEP.START || toStep >= state.step) return state;
+  return { ...prepareStateForStep(toStep, now), startedAt: state.startedAt };
 }
 
 export function demoRootReducer(state: DemoState, action: DemoAction): DemoState {
@@ -64,7 +64,7 @@ export function demoRootReducer(state: DemoState, action: DemoAction): DemoState
     .with({ type: 'RESTART' }, ({ step, now }) => prepareStateForStep(step, now))
     .with({ type: 'DO_FOR_ME' }, ({ now }) => doForMe(state, now))
     .with({ type: 'FAST_FORWARD' }, ({ toStep, now }) => fastForward(state, toStep, now))
-    .with({ type: 'STEP_BACK' }, ({ now }) => stepBack(state, now))
+    .with({ type: 'STEP_BACK' }, ({ toStep, now }) => stepBack(state, toStep, now))
     .with({ type: 'RESTORE' }, ({ snapshot }) => snapshot)
     .otherwise((other) => demoReducer(state, other));
 }

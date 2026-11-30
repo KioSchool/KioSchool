@@ -222,6 +222,7 @@ function applyAction(state: DemoState, action: DemoAction): DemoState {
     .with({ type: 'ADMIN_PAGE' }, (a) => changeAdminPage(state, a))
     .with({ type: 'SIDE_NAV_TOGGLE' }, () => ({ ...state, isSideNavOpen: !state.isSideNavOpen }))
     .with({ type: 'SIDE_NAV_BLOCKED' }, () => withNotice(state, DEMO_NOTICE.PAGE_LOCKED))
+    .with({ type: 'TABLE_LINK_BLOCKED' }, () => withNotice(state, DEMO_NOTICE.TABLE_LINK_LOCKED))
     .with({ type: 'TABLE_SELECT' }, ({ tableNumber }) => ({ ...state, selectedTableNumber: tableNumber }))
     .with({ type: 'TABLE_VIEW_MODE' }, ({ mode }) => ({ ...state, tableViewMode: mode }))
     .with({ type: 'TABLE_START' }, (a) => startTable(state, a))

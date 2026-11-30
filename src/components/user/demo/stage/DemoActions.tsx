@@ -43,7 +43,7 @@ function DemoActions() {
 
   const handleBackClick = () => {
     trackDemoAction(DEMO_ACTION.BACK, step);
-    dispatch({ type: 'STEP_BACK', now: Date.now() });
+    dispatch({ type: 'STEP_BACK', toStep: step - 1, now: Date.now() });
   };
 
   return (

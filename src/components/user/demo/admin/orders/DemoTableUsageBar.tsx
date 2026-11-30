@@ -97,7 +97,7 @@ function DemoTableUsageBar({ hasTableLink = true }: DemoTableUsageBarProps) {
         </Message>
       )}
       {hasTableLink && (
-        <TableLink type="button" onClick={() => dispatch({ type: 'ADMIN_PAGE', page: 'table' })}>
+        <TableLink type="button" onClick={() => dispatch({ type: 'TABLE_LINK_BLOCKED' })}>
           테이블 관리
           <LinkArrow />
         </TableLink>

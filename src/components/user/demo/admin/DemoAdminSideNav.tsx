@@ -124,7 +124,7 @@ function DemoAdminSideNav() {
           <NavList>
             {categoryData.items.map((item) => (
               <NavItem key={item.path} isActive={PAGE_BY_PATH[item.path] === adminPage}>
-                <NavButton type="button" tabIndex={Number(isSideNavOpen) - 1} onClick={() => handleClick(item.path)}>
+                <NavButton type="button" tabIndex={Number(isSideNavOpen) - 1} data-demo-page={PAGE_BY_PATH[item.path]} onClick={() => handleClick(item.path)}>
                   {item.name}
                 </NavButton>
               </NavItem>

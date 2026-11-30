@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { RiCloseLine } from '@remixicon/react';
+import { RiArrowLeftSLine, RiCloseLine } from '@remixicon/react';
 import { Link } from 'react-router-dom';
 import { DEMO_ACTION } from '@constants/analytics';
 import { DEMO_MOBILE_SCENE_COUNT } from '@constants/data/demo/demoMobileScenes';
@@ -21,7 +21,7 @@ const getDotColor = (isReached: boolean, isDark: boolean) => {
 const Bar = styled.div<{ isDark: boolean }>`
   flex: none;
   height: 56px;
-  padding: 0 6px 0 16px;
+  padding: 0 6px 0 2px;
   gap: 12px;
   border-bottom: 1px solid ${({ isDark }) => (isDark ? LandingColor.DARK : LandingColor.LINE)};
   background: ${({ isDark }) => (isDark ? LandingColor.DARK : '#ffffff')};
@@ -34,6 +34,19 @@ const Bar = styled.div<{ isDark: boolean }>`
   ${DEMO_MOBILE_NARROW_SCREEN_QUERY} {
     gap: 8px;
   }
+`;
+
+const BackButton = styled.button<{ isDark: boolean }>`
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: ${({ isDark }) => (isDark ? '#ffffff' : LandingColor.TEXT)};
+  cursor: pointer;
+  ${rowFlex({ justify: 'center', align: 'center' })}
 `;
 
 const Dots = styled.div`
@@ -93,13 +106,17 @@ interface DemoMobileStoryBarProps {
   title: string;
   kind: string;
   isDark?: boolean;
+  onBack: () => void;
 }
 
-function DemoMobileStoryBar({ sceneNumber, title, kind, isDark = false }: DemoMobileStoryBarProps) {
+function DemoMobileStoryBar({ sceneNumber, title, kind, isDark = false, onBack }: DemoMobileStoryBarProps) {
   const scenes = Array.from({ length: DEMO_MOBILE_SCENE_COUNT }, (_, index) => index + 1);
 
   return (
     <Bar isDark={isDark} data-demo-story-bar>
+      <BackButton type="button" aria-label="이전 장면" isDark={isDark} onClick={onBack}>
+        <RiArrowLeftSLine size={24} />
+      </BackButton>
       <Dots role="img" aria-label={`${DEMO_MOBILE_SCENE_COUNT}장면 중 ${sceneNumber}번째`}>
         {scenes.map((scene) => (
           <Dot key={scene} isCurrent={scene === sceneNumber} isReached={scene <= sceneNumber} isDark={isDark} />
