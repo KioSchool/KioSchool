@@ -1,4 +1,4 @@
-import { formatKoreanRevenue } from '@utils/formatKoreanRevenue';
+import { formatKoreanRevenueCountUp } from '@utils/formatKoreanRevenue';
 
 export const LANDING_BUTTON_LABEL = {
   START: '무료로 시작하기',
@@ -29,7 +29,7 @@ export const LANDING_STATS = [
   { value: 36000, unit: '명+', label: '누적 이용자' },
   { value: 31000, unit: '건+', label: '누적 주문' },
   { value: 187, unit: '개+', label: '사용 주점' },
-  { value: 62000, unit: '원+', label: '주점 누적 매출', format: formatKoreanRevenue },
+  { value: 62000, unit: '원+', label: '주점 누적 매출', format: formatKoreanRevenueCountUp },
 ];
 
 const FAQ_COST = {
