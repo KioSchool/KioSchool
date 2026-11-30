@@ -5,7 +5,7 @@ import LandingButton from '@components/user/landing/LandingButton';
 import LandingStartButton from '@components/user/landing/LandingStartButton';
 import { demoStateAtom } from '@jotai/user/demoAtoms';
 import { LandingColor } from '@resources/colors';
-import { colFlex, rowFlex } from '@styles/flexStyles';
+import { rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import DemoChapterProgress from './DemoChapterProgress';
 
@@ -92,6 +92,7 @@ const Check = styled.span`
   color: ${LandingColor.ACCENT_TEXT};
 `;
 
+// 시작 버튼은 PC에선 오른쪽, 폰에서 세로로 쌓을 땐 맨 위에 와야 해서 폰은 쌓는 순서를 뒤집는다
 const Buttons = styled.div`
   margin-top: 36px;
   gap: 10px;
@@ -99,7 +100,8 @@ const Buttons = styled.div`
 
   ${mobileMediaQuery} {
     margin-top: 24px;
-    ${colFlex({ align: 'stretch' })}
+    flex-direction: column-reverse;
+    align-items: stretch;
   }
 `;
 
@@ -130,8 +132,8 @@ function DemoEndCard() {
           ))}
         </DoneList>
         <Buttons>
-          <LandingStartButton location="demo_end" />
           <LandingButton label="처음부터 다시" variant="outline" onClick={handleRestart} />
+          <LandingStartButton location="demo_end" />
         </Buttons>
       </Card>
     </Container>

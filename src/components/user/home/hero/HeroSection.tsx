@@ -13,6 +13,7 @@ import { colFlex, rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import { LandingInner, landingEyebrowTypography, landingLeadTypography } from '@styles/landingStyles';
 import { DEMO_ENTRY } from '@constants/analytics';
+import ChevronRightIcon from '@components/user/landing/ChevronRightIcon';
 import LandingDemoButton from '@components/user/landing/LandingDemoButton';
 import LandingSendToPcCaption from '@components/user/landing/LandingSendToPcCaption';
 import HeroVisual from './HeroVisual';
@@ -106,6 +107,7 @@ const Lead = styled.p`
 
 const KioHighlight = styled(motion.span)``;
 
+// 시작 버튼은 PC에선 오른쪽, 폰에서 세로로 쌓을 땐 맨 위에 와야 해서 폰은 쌓는 순서를 뒤집는다
 const Buttons = styled.div`
   margin-top: 36px;
   gap: 10px;
@@ -113,17 +115,29 @@ const Buttons = styled.div`
 
   ${mobileMediaQuery} {
     margin-top: 28px;
-    ${colFlex({ align: 'stretch' })}
+    flex-direction: column-reverse;
+    align-items: stretch;
   }
 `;
 
 const InfoLink = styled(Link)`
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   margin-top: 20px;
   font-size: 16px;
   font-weight: 600;
   color: ${LandingColor.SUB_TEXT};
   text-decoration: none;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: ${LandingColor.TEXT};
+  }
+
+  &:hover svg {
+    transform: translateX(2px);
+  }
 `;
 
 function HeroSection() {
@@ -162,11 +176,14 @@ function HeroSection() {
               이 대신할게요
             </Lead>
             <Buttons>
-              <LandingStartButton location="hero" />
               <LandingDemoButton entry={DEMO_ENTRY.HERO} variant="outline" />
-              <LandingSendToPcCaption />
+              <LandingStartButton location="hero" />
             </Buttons>
-            <InfoLink to={USER_ROUTES.INFO}>{LANDING_BUTTON_LABEL.INFO} ›</InfoLink>
+            <LandingSendToPcCaption />
+            <InfoLink to={USER_ROUTES.INFO}>
+              {LANDING_BUTTON_LABEL.INFO}
+              <ChevronRightIcon />
+            </InfoLink>
           </Text>
           <HeroVisual />
         </Layout>

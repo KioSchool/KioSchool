@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { Link } from 'react-router-dom';
 import { DEMO_ENTRY, GA_EVENT } from '@constants/analytics';
 import { getDemoEntryPath } from '@constants/routes';
+import ChevronRightIcon from '@components/user/landing/ChevronRightIcon';
 import RevealOnScroll from '@components/user/landing/RevealOnScroll';
 import SectionHeading from '@components/user/landing/SectionHeading';
 import { LandingColor } from '@resources/colors';
@@ -55,13 +56,19 @@ const Description = styled.p`
 `;
 
 const DemoLink = styled(Link)`
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   margin-top: 14px;
   padding: 10px 0;
   font-size: 16px;
   font-weight: 700;
   color: ${LandingColor.ACCENT_TEXT};
   text-decoration: none;
+
+  &:hover svg {
+    transform: translateX(2px);
+  }
 `;
 
 const Visual = styled.div`
@@ -93,7 +100,8 @@ function FeatureSection({ eyebrow, titleLines, description, layout, tone, demoSt
                 to={getDemoEntryPath(DEMO_ENTRY.FEATURE, demoStep)}
                 onClick={() => trackEvent(GA_EVENT.CTA_CLICK, { location: DEMO_ENTRY.FEATURE, label: `demo_step_${demoStep}` })}
               >
-                이 장면 체험해 보기 ›
+                이 장면 체험해 보기
+                <ChevronRightIcon />
               </DemoLink>
             </RevealOnScroll>
           </Text>

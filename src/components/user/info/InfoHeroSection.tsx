@@ -7,7 +7,7 @@ import ProductShot from '@components/user/landing/ProductShot';
 import RevealOnScroll from '@components/user/landing/RevealOnScroll';
 import dashboard from '@resources/image/landing/dashboard.webp';
 import { LandingColor } from '@resources/colors';
-import { colFlex, rowFlex } from '@styles/flexStyles';
+import { rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import { LandingInner, landingEyebrowTypography, landingLeadTypography } from '@styles/landingStyles';
 import { DEMO_ENTRY } from '@constants/analytics';
@@ -64,13 +64,15 @@ const Lead = styled.p`
   white-space: pre-line;
 `;
 
+// 시작 버튼은 PC에선 오른쪽, 폰에서 세로로 쌓을 땐 맨 위에 와야 해서 폰은 쌓는 순서를 뒤집는다
 const Buttons = styled.div`
   margin-top: 36px;
   gap: 10px;
   ${rowFlex({ justify: 'center', align: 'center' })}
 
   ${mobileMediaQuery} {
-    ${colFlex({ align: 'stretch' })}
+    flex-direction: column-reverse;
+    align-items: stretch;
   }
 `;
 
@@ -161,10 +163,10 @@ function InfoHeroSection() {
           <Title>{'대학 축제 주점을 위한\nQR 주문 서비스'}</Title>
           <Lead>{'손님 주문부터 입금 확인, 테이블 시간, 마감 정산까지\n키오스쿨로 할 수 있는 일을 하나씩 소개합니다.'}</Lead>
           <Buttons>
-            <LandingStartButton location="info_hero" />
             <LandingDemoButton entry={DEMO_ENTRY.INFO} variant="outline" />
-            <LandingSendToPcCaption />
+            <LandingStartButton location="info_hero" />
           </Buttons>
+          <LandingSendToPcCaption />
           <TableOfContents aria-label="소개 목차">
             {TABLE_OF_CONTENTS.map((item) => (
               <TableOfContentsLink key={item.id} href={`#${item.id}`}>

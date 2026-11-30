@@ -3,7 +3,7 @@ import styled from '@emotion/styled';
 import { motion, useInView } from 'framer-motion';
 import Typewriter from 'typewriter-effect';
 import { LandingColor } from '@resources/colors';
-import { colFlex, rowFlex } from '@styles/flexStyles';
+import { rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import { LandingInner, landingLeadTypography, landingTitleTypography } from '@styles/landingStyles';
 import { DEMO_ENTRY } from '@constants/analytics';
@@ -53,13 +53,15 @@ const Lead = styled.p`
   color: ${LandingColor.DARK_SUB_TEXT};
 `;
 
+// 시작 버튼은 PC에선 오른쪽, 폰에서 세로로 쌓을 땐 맨 위에 와야 해서 폰은 쌓는 순서를 뒤집는다
 const Buttons = styled.div`
   margin-top: 40px;
   gap: 12px;
   ${rowFlex({ justify: 'center', align: 'center' })}
 
   ${mobileMediaQuery} {
-    ${colFlex({ align: 'stretch' })}
+    flex-direction: column-reverse;
+    align-items: stretch;
   }
 `;
 
@@ -153,8 +155,8 @@ function LandingCtaSection({ location }: LandingCtaSectionProps) {
             transition={{ duration: 0.4, ease: 'easeOut', delay: 0.2 }}
           >
             <Buttons>
-              <LandingStartButton location={location} size="large" />
               <LandingDemoButton entry={DEMO_ENTRY.CTA} variant="outlineOnDark" size="large" />
+              <LandingStartButton location={location} size="large" />
             </Buttons>
             <Note>
               <PcNote>별도 비용 없이 시작할 수 있어요</PcNote>

@@ -6,7 +6,7 @@ import { mobileMediaQuery } from '@styles/globalStyles';
 // 폰에서는 시작 버튼 대신 'PC로 링크 보내기'가 보여서, 왜 PC로 넘어가야 하는지 버튼 묶음 아래에 알린다
 const Caption = styled.p`
   display: none;
-  margin: 2px 0 0;
+  margin: 12px 0 0;
   font-size: 14px;
   line-height: 1.5;
   text-align: center;
