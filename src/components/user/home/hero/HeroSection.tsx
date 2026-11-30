@@ -121,9 +121,7 @@ const Buttons = styled.div`
 `;
 
 const InfoLink = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
+  display: inline-block;
   margin-top: 20px;
   font-size: 16px;
   font-weight: 600;

@@ -1,9 +1,11 @@
 import styled from '@emotion/styled';
 
+// 상자 가운데(flex)로 맞추면 한글 글자의 실제 높이와 어긋나서, 글자 기준선에서 내려 둔 높이로 맞춘다
 const Svg = styled.svg`
+  display: inline-block;
   width: 18px;
   height: 18px;
-  flex: none;
+  vertical-align: -0.2em;
   transition: transform 0.2s ease;
 `;
 

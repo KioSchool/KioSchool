@@ -56,9 +56,7 @@ const Description = styled.p`
 `;
 
 const DemoLink = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
+  display: inline-block;
   margin-top: 14px;
   padding: 10px 0;
   font-size: 16px;
