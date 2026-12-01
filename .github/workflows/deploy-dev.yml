@@ -38,7 +38,10 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
+      # dev와 preview는 같은 build:dev라, 화면 위 환경 표시(DEV / PREVIEW)는 배포 브랜치로 가른다
       - name: Build
+        env:
+          VITE_DEPLOY_BRANCH: ${{ github.ref_name }}
         run: yarn build:dev
 
       # 소스맵은 서버에 올리지 않는다. 서버 nginx엔 brotli가 없어 gzip을 미리 만들어 둔다(gzip_static)
