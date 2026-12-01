@@ -127,7 +127,7 @@ function InfoMoneyFlowSection() {
   return (
     <LandingSection id={INFO_SECTION_ID.MONEY} tone="dark">
       <LandingInner>
-        <SectionHeading eyebrow="돈 흐름" titleLines={['손님이 보낸 돈은', '주점 계좌로 바로 가요']} centered onDark />
+        <SectionHeading eyebrow="결제 방식" titleLines={['손님이 보낸 돈은', '주점 계좌로 바로 가요']} centered onDark />
         <RevealOnScroll offsetY={20} delay={0.1}>
           <Flow>
             <Node>

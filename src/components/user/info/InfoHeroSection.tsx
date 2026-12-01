@@ -23,7 +23,7 @@ const TABLE_OF_CONTENTS = [
   { id: INFO_SECTION_ID.LAYOUT, label: '테이블 배치' },
   { id: INFO_SECTION_ID.MENU, label: '메뉴와 주점' },
   { id: INFO_SECTION_ID.SETTLEMENT, label: '정산과 기록' },
-  { id: INFO_SECTION_ID.MONEY, label: '돈 흐름' },
+  { id: INFO_SECTION_ID.MONEY, label: '결제 방식' },
   { id: INFO_SECTION_ID.PREPARATION, label: '준비물' },
   { id: INFO_SECTION_ID.TEAM, label: '만든 사람들' },
 ];
