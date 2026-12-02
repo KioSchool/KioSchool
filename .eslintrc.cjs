@@ -63,7 +63,7 @@ const legacyOverrides = Object.entries(LEGACY_VIOLATIONS).map(([file, exempt]) =
 module.exports = {
   parser: '@typescript-eslint/parser',
   parserOptions: {
-    project: ['./tsconfig.json', './tsconfig.app.json'],
+    project: ['./tsconfig.json', './tsconfig.app.json', './e2e/tsconfig.json'],
     ecmaVersion: 2020,
     sourceType: 'module',
     ecmaFeatures: {
@@ -88,7 +88,7 @@ module.exports = {
     'import/no-extraneous-dependencies': [
       'error',
       {
-        devDependencies: ['**/*.stories.tsx', '**/*.test.{ts,tsx}', '**/setupTests.ts', '.storybook/**'],
+        devDependencies: ['**/*.stories.tsx', '**/*.test.{ts,tsx}', '**/setupTests.ts', '.storybook/**', 'e2e/**'],
       },
     ],
     'react-hooks/rules-of-hooks': 'error',

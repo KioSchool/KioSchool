@@ -1,0 +1,52 @@
+name: kio-school-e2e
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: kio_e2e
+      POSTGRES_USER: kio
+      POSTGRES_PASSWORD: kio
+    # 실행할 때마다 빈 DB에서 시작한다
+    tmpfs: /var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U kio -d kio_e2e
+      interval: 1s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --requirepass kio --save ''
+
+  api:
+    image: ${E2E_API_IMAGE:-jin225675/kioschool-server:development}
+    pull_policy: ${E2E_API_PULL_POLICY:-missing}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - 127.0.0.1:18080:8080
+    environment:
+      TZ: Asia/Seoul
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_JPA_SHOW_SQL: 'false'
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/kio_e2e
+      SPRING_DATASOURCE_USERNAME: kio
+      SPRING_DATASOURCE_PASSWORD: kio
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PASSWORD: kio
+      WEBSOCKET_ALLOWED_ORIGINS: http://localhost:3180
+      KIOSCHOOL_BASE_URL: http://localhost:3180
+      # 외부 연동은 주소를 막아 밖으로 나가지 않게 한다
+      DISCORD_WEBHOOK_URL: http://127.0.0.1:9/
+      RESEND_BASE_URL: http://127.0.0.1:9/
+      SPRING_MAIL_HOST: 127.0.0.1
+      MAIL_FROM: e2e@example.com
+      MAIL_PASSWORD: unused
+      AWS_S3_ACCESS_KEY: unused
+      AWS_S3_SECRET_KEY: unused
+      AWS_S3_BUCKET: unused
+      PORTONE_API_KEY: unused
+      PORTONE_API_SECRET: unused
