@@ -56,6 +56,7 @@ const HolderHint = styled.div`
   width: 220px;
   color: ${Color.MUTED_GREY};
   font-size: 13px;
+  word-break: keep-all;
 `;
 
 const PayAppHint = styled.div`
