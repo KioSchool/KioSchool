@@ -17,7 +17,8 @@ export const ACCOUNT_REGISTER_PAY_APP_HINT = '등록하면 토스·카카오페�
 export const ACCOUNT_HOLDER_MANUAL = {
   LABEL: '예금주명',
   PLACEHOLDER: '통장에 적힌 예금주명',
-  HINT: '지금은 예금주를 자동으로 확인할 수 없어요. 통장이나 은행 앱에 나온 예금주명을 그대로 적어 주세요.',
+  NOTICE_TITLE: '지금은 예금주를 자동으로 확인할 수 없어요.',
+  NOTICE_DESCRIPTION: '통장이나 은행 앱에 나온 예금주명을 그대로 적어 주세요.',
   EMPTY_ALERT: '예금주명을 입력해주세요.',
   MAX_LENGTH: 30,
 } as const;

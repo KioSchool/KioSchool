@@ -12,6 +12,7 @@ import NewCommonButton from '@components/common/button/NewCommonButton';
 import { RIGHT_SIDEBAR_ACTION } from '@@types/index';
 import { ACCOUNT_HOLDER_MANUAL, ACCOUNT_INFO, ACCOUNT_REGISTER_PAY_APP_HINT, ACCOUNT_REGISTER_RESULT } from '@constants/data/accountData';
 import { Color } from '@resources/colors';
+import AccountHolderField from './AccountHolderField';
 
 const Container = styled.div`
   width: 100%;
@@ -50,13 +51,6 @@ const BottomContainer = styled.div`
   width: 100%;
   gap: 12px;
   ${colFlex({ justify: 'center', align: 'end' })};
-`;
-
-const HolderHint = styled.div`
-  width: 220px;
-  color: ${Color.MUTED_GREY};
-  font-size: 13px;
-  word-break: keep-all;
 `;
 
 const PayAppHint = styled.div`
@@ -159,20 +153,7 @@ function RegisterAccount() {
             onChange={handleAccountNumberChange}
           />
         </InputColContainer>
-        {isHolderInputVisible && (
-          <InputColContainer>
-            <InputLabel>{ACCOUNT_HOLDER_MANUAL.LABEL}</InputLabel>
-            <NewAppInput
-              placeholder={ACCOUNT_HOLDER_MANUAL.PLACEHOLDER}
-              type={'text'}
-              ref={accountHolderRef}
-              width={220}
-              height={50}
-              maxLength={ACCOUNT_HOLDER_MANUAL.MAX_LENGTH}
-            />
-            <HolderHint>{ACCOUNT_HOLDER_MANUAL.HINT}</HolderHint>
-          </InputColContainer>
-        )}
+        {isHolderInputVisible && <AccountHolderField inputRef={accountHolderRef} />}
       </InputContainer>
       <BottomContainer>
         <PayAppHint>{ACCOUNT_REGISTER_PAY_APP_HINT}</PayAppHint>
