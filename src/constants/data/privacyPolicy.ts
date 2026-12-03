@@ -2,6 +2,10 @@
 
 export const PRIVACY_POLICY_EFFECTIVE_DATE = '2026년 11월 10일';
 
+// 가입 동의 화면(privacyConsentData.ts)도 이 값을 그대로 보여 준다
+export const ADMIN_MEMBER_PRIVACY_ITEMS = '아이디, 비밀번호(암호화하여 저장), 이름, 이메일, 메일 수신 거부 여부';
+export const ADMIN_MEMBER_PRIVACY_RETENTION = '회원 탈퇴 시까지';
+
 export const PRIVACY_OFFICER = {
   name: '박지인',
   email: 'contact@kio-school.com',
@@ -45,7 +49,7 @@ export const PRIVACY_POLICY_SECTIONS: PrivacyPolicySection[] = [
         type: 'table',
         headers: ['구분', '항목', '보유 기간'],
         rows: [
-          ['주점 운영진 회원 (필수)', '아이디, 비밀번호(암호화하여 저장), 이름, 이메일, 메일 수신 거부 여부', '회원 탈퇴 시까지'],
+          ['주점 운영진 회원 (필수)', ADMIN_MEMBER_PRIVACY_ITEMS, ADMIN_MEMBER_PRIVACY_RETENTION],
           ['이메일 인증', '이메일, 인증 코드', '마지막 발송 후 7일'],
           ['계좌 등록 (선택)', '은행, 계좌번호, 예금주명, 토스 송금 링크', '계좌 삭제 또는 회원 탈퇴 시까지'],
           ['가입 경로 설문 (선택)', '키오스쿨을 알게 된 경로, 응답 내용', '회원 탈퇴 시까지'],

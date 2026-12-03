@@ -10,7 +10,9 @@ import NewCommonButton from '@components/common/button/NewCommonButton';
 import { Color } from '@resources/colors';
 import LinkLabel from '@components/common/label/LinkLabel';
 import LegalLinks from '@components/common/footer/LegalLinks';
+import PrivacyConsentFields from '@components/common/privacy/PrivacyConsentFields';
 import { USER_ROUTES } from '@constants/routes';
+import { REGISTER_PRIVACY_REFUSAL_NOTICE } from '@constants/data/privacyConsentData';
 
 const FormContainer = styled.form`
   flex-wrap: wrap;
@@ -65,6 +67,10 @@ function Register() {
 
   const [isCodeSent, setIsCodeSent] = useState<boolean>(false);
   const [isVerified, setIsVerified] = useState<boolean>(false);
+
+  const [isAgeConfirmed, setIsAgeConfirmed] = useState<boolean>(false);
+  const [isPrivacyConsented, setIsPrivacyConsented] = useState<boolean>(false);
+  const isConsentChecked = isAgeConfirmed && isPrivacyConsented;
 
   const navigate = useNavigate();
 
@@ -153,6 +159,11 @@ function Register() {
 
     if (!isVerified) {
       setErrorMessage('이메일 인증을 해주세요.');
+      return;
+    }
+
+    if (!isConsentChecked) {
+      setErrorMessage('만 14세 이상인지 확인하고 개인정보 수집·이용에 동의해 주세요.');
       return;
     }
 
@@ -290,8 +301,17 @@ function Register() {
               />
             )}
           </EmailContainer>
+          <PrivacyConsentFields
+            isAgeConfirmed={isAgeConfirmed}
+            onAgeConfirmedChange={setIsAgeConfirmed}
+            isPrivacyConsented={isPrivacyConsented}
+            onPrivacyConsentedChange={setIsPrivacyConsented}
+            refusalNotice={REGISTER_PRIVACY_REFUSAL_NOTICE}
+          />
           <ErrorMessageContainer>{errorMessage && <ErrorMessage className="error-message">{errorMessage}</ErrorMessage>}</ErrorMessageContainer>
-          <NewCommonButton size={'sm'}>회원가입</NewCommonButton>
+          <NewCommonButton size={'sm'} disabled={!isConsentChecked}>
+            회원가입
+          </NewCommonButton>
         </FormContainer>
         <LoginLink text={'로그인하기'} href={USER_ROUTES.LOGIN} />
         <RegisterLegalLinks />

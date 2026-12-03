@@ -2,6 +2,7 @@ import useApi from '@hooks/useApi';
 import { trackEvent } from '@utils/analytics';
 import { GA_EVENT } from '@constants/analytics';
 import { getApiErrorMessage } from '@utils/apiError';
+import { PRIVACY_POLICY_EFFECTIVE_DATE } from '@constants/data/privacyPolicy';
 
 function useRegister() {
   const { userApi } = useApi();
@@ -22,6 +23,9 @@ function useRegister() {
         password,
         name,
         email,
+        ageOver14: true,
+        privacyConsent: true,
+        privacyPolicyVersion: PRIVACY_POLICY_EFFECTIVE_DATE,
       })
       .then(() => {
         trackEvent(GA_EVENT.SIGN_UP, {});
