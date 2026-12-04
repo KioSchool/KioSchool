@@ -17,24 +17,12 @@ const Container = styled.div`
   ${colFlex({ align: 'center' })}
 `;
 
-const HeaderArea = styled.div`
-  width: 100%;
-  gap: 6px;
-  ${colFlex({ align: 'start' })}
-`;
-
 const Title = styled.h1`
+  width: 100%;
   margin: 0;
   color: ${OnboardingColor.TITLE_TEXT};
   font-size: 18px;
-  line-height: 1.2;
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${OnboardingColor.SUBTLE_TEXT};
-  font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.3;
 `;
 
 const ErrorMessage = styled.div`
@@ -45,7 +33,7 @@ const ErrorMessage = styled.div`
   text-align: center;
 `;
 
-const SUBMIT_FAILURE_MESSAGE = '동의를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
+const SUBMIT_FAILURE_MESSAGE = '동의를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.';
 
 function AdminPrivacyConsent() {
   const { recordPrivacyConsent } = useAdminUser();
@@ -73,10 +61,7 @@ function AdminPrivacyConsent() {
   return (
     <AppContainer useFlex={colFlex({ justify: 'center', align: 'center' })} useTitle={false} useFullHeight={true}>
       <Container>
-        <HeaderArea>
-          <Title>개인정보 수집·이용에 동의해 주세요</Title>
-          <Description>가입할 때 받지 않았던 동의예요. 한 번 동의하면 다시 묻지 않아요.</Description>
-        </HeaderArea>
+        <Title>개인정보 수집·이용 동의</Title>
         <PrivacyConsentFields
           isAgeConfirmed={isAgeConfirmed}
           onAgeConfirmedChange={setIsAgeConfirmed}

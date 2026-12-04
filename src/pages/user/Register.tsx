@@ -163,7 +163,7 @@ function Register() {
     }
 
     if (!isConsentChecked) {
-      setErrorMessage('만 14세 이상인지 확인하고 개인정보 수집·이용에 동의해 주세요.');
+      setErrorMessage('만 14세 이상 확인과 개인정보 수집·이용 동의가 필요합니다.');
       return;
     }
 
