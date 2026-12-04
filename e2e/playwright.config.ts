@@ -48,7 +48,8 @@ export default defineConfig({
       command: `yarn start --port ${FE_PORT} --strictPort`,
       cwd: '..',
       url: FE_URL,
-      env: { API_PROXY_TARGET: `http://localhost:${API_PORT}`, VITE_WS_URL: `${API_URL}/ws` },
+      // .env.development.local에 GA ID를 넣어 둔 PC에서도 테스트 이벤트가 실제 주점 id로 GA에 쌓이지 않게 비운다
+      env: { API_PROXY_TARGET: `http://localhost:${API_PORT}`, VITE_WS_URL: `${API_URL}/ws`, VITE_GA_ID: '' },
     },
   ],
 });

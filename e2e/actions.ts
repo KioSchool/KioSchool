@@ -2,7 +2,9 @@ import { expect, Page } from '@playwright/test';
 
 export async function addToBasket(page: Page, productName: string) {
   // 담기 버튼은 상품 이미지 위 아이콘이라 이름이 없다. 빼기·담기 순서로 있다
-  await page.locator('.product-card-container', { hasText: productName }).locator('.image-container svg').last().click();
+  // hasText는 부분 일치라 '콜라'가 '제로콜라' 카드까지 잡으므로 이름이 정확히 같은 카드를 고른다
+  const card = page.locator('.product-card-container').filter({ has: page.getByText(productName, { exact: true }) });
+  await card.locator('.image-container svg').last().click();
 }
 
 export async function goToCheckout(page: Page) {

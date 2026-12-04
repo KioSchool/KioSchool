@@ -26,5 +26,8 @@ test('운영진 로그인', async ({ page }) => {
   await page.getByRole('button', { name: '로그인' }).click();
 
   await expect(page).toHaveURL(/\/admin/);
+  // 동의 기록이 없으면 관리자 화면 대신 동의 화면이 떠서, 뒤 테스트가 엉뚱한 문구를 못 찾았다며 실패한다
+  const user = await (await page.request.get('/api/admin/user')).json();
+  expect(user.privacyConsentRequired, '시드 계정에 개인정보 동의 기록이 없습니다. e2e/seed.sql을 확인하세요.').not.toBe(true);
   await page.context().storageState({ path: ADMIN_STORAGE_STATE });
 });
