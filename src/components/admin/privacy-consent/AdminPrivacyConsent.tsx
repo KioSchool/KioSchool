@@ -8,6 +8,7 @@ import { ADMIN_PRIVACY_REFUSAL_NOTICE } from '@constants/data/privacyConsentData
 import { Color, OnboardingColor } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';
 import { getApiErrorMessage } from '@utils/apiError';
+import AdminWithdrawalNotice from './AdminWithdrawalNotice';
 
 const Container = styled.div`
   width: 500px;
@@ -68,6 +69,7 @@ function AdminPrivacyConsent() {
           isPrivacyConsented={isPrivacyConsented}
           onPrivacyConsentedChange={setIsPrivacyConsented}
           refusalNotice={ADMIN_PRIVACY_REFUSAL_NOTICE}
+          extraNotice={<AdminWithdrawalNotice />}
         />
         <ErrorMessage role="alert">{errorMessage}</ErrorMessage>
         <NewCommonButton type="button" size={'sm'} disabled={!isConsentChecked || isSubmitting} onClick={handleSubmit}>

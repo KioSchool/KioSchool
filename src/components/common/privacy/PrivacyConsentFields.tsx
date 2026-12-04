@@ -67,12 +67,17 @@ const DetailValue = styled.span`
   color: ${Color.TEXT_DEFAULT};
 `;
 
-const RefusalNotice = styled.p`
-  margin: 0;
+const NoticeArea = styled.div`
   padding-top: 4px;
   color: ${Color.TEXT_SUBTLE};
   font-size: 12px;
   line-height: 1.5;
+  gap: 2px;
+  ${colFlex()}
+`;
+
+const RefusalNotice = styled.p`
+  margin: 0;
 `;
 
 interface PrivacyConsentFieldsProps {
@@ -81,6 +86,7 @@ interface PrivacyConsentFieldsProps {
   isPrivacyConsented: boolean;
   onPrivacyConsentedChange: (checked: boolean) => void;
   refusalNotice: string;
+  extraNotice?: React.ReactNode;
 }
 
 function PrivacyConsentFields({
@@ -89,6 +95,7 @@ function PrivacyConsentFields({
   isPrivacyConsented,
   onPrivacyConsentedChange,
   refusalNotice,
+  extraNotice,
 }: PrivacyConsentFieldsProps) {
   return (
     <Container>
@@ -109,7 +116,10 @@ function PrivacyConsentFields({
               <DetailValue>{row.value}</DetailValue>
             </DetailRow>
           ))}
-          <RefusalNotice>{refusalNotice}</RefusalNotice>
+          <NoticeArea>
+            <RefusalNotice>{refusalNotice}</RefusalNotice>
+            {extraNotice}
+          </NoticeArea>
         </Details>
       </PrivacyItem>
     </Container>
