@@ -107,6 +107,8 @@ interface PaymentMethodRatioSectionProps {
   isLoading: boolean;
   hasError: boolean;
   onRetry: () => void;
+  // 폰 폭(체험)에서는 범례가 두 줄로 넘어가므로 카드 높이를 내용에 맞춘다
+  isMobile?: boolean;
 }
 
 function hasRecordedOrders(statistics: PaymentMethodStatistics | null): statistics is PaymentMethodStatistics {
@@ -127,7 +129,7 @@ function getErrorMessage(statistics: PaymentMethodStatistics | null) {
     .otherwise(() => '결제수단 비율을 갱신하지 못했습니다.');
 }
 
-function PaymentMethodRatioSection({ statistics, isLoading, hasError, onRetry }: PaymentMethodRatioSectionProps) {
+function PaymentMethodRatioSection({ statistics, isLoading, hasError, onRetry, isMobile = false }: PaymentMethodRatioSectionProps) {
   const content = match({ hasError, isLoading, statistics })
     .with({ hasError: true }, () => (
       <ErrorNotice role="status">
@@ -178,7 +180,7 @@ function PaymentMethodRatioSection({ statistics, isLoading, hasError, onRetry }:
     <Container aria-label="결제수단별 주문" aria-busy={isLoading}>
       <ContentCard
         title="결제수단별 주문"
-        height={ORDER_STATISTICS_SUMMARY_CARD_HEIGHT}
+        height={isMobile ? undefined : ORDER_STATISTICS_SUMMARY_CARD_HEIGHT}
         showDivider={false}
         rightAction={<Description>결제 완료 주문 건수 기준</Description>}
       >

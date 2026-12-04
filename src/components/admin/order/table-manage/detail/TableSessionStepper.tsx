@@ -80,6 +80,7 @@ function TableSessionStepper({
         onIncrement={onIncrementMinutes}
         onDecrement={onDecrementMinutes}
         disabled={disabled}
+        maxWidth="none"
       />
       <ButtonRow>
         <StepButton type="button" variant="decrease" disabled={disabled} onClick={onDecreaseTime}>

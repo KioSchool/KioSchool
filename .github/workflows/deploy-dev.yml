@@ -1,0 +1,85 @@
+name: Deploy dev
+
+# 오라클 dev 프론트 서버에 올린다. 서버 쪽(nginx·deploy.sh)은 KioSchool-Infra 저장소 dev-frontend/에 있다
+#   master  → dev.kio-school.com
+#   preview → preview.dev.kio-school.com (preview-branch.yml이 미리보기 라벨 PR을 master 위에 합쳐 만든 브랜치)
+on:
+  push:
+    branches:
+      - master
+      - preview
+  workflow_dispatch:
+
+# 배포가 겹치면 나중 것이 앞 것을 기다린다 (중간에 끊으면 서버에 반쯤 올라간 묶음이 남는다)
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build & Deploy (${{ github.ref_name }})
+    if: github.ref_name == 'master' || github.ref_name == 'preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOMAIN: ${{ github.ref_name == 'preview' && 'preview.dev.kio-school.com' || 'dev.kio-school.com' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      # dev와 preview는 같은 build:dev라, 화면 위 환경 표시(DEV / PREVIEW)는 배포 브랜치로 가른다
+      - name: Build
+        env:
+          VITE_DEPLOY_BRANCH: ${{ github.ref_name }}
+        run: yarn build:dev
+
+      # 소스맵은 서버에 올리지 않는다. 서버 nginx엔 brotli가 없어 gzip을 미리 만들어 둔다(gzip_static)
+      - name: Package
+        run: |
+          find build -name '*.map' -delete
+          find build -type f \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.svg' -o -name '*.json' -o -name '*.xml' -o -name '*.txt' \) -exec gzip -9 -k {} +
+          tar -czf site.tar.gz -C build .
+          echo "RELEASE=$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          du -h site.tar.gz
+
+      # 서버의 authorized_keys가 이 키로는 deploy.sh만 돌게 묶어 둔다(command=…,restrict).
+      # 미리보기 키는 거기서 --target preview로 묶여 dev 쪽을 못 건드린다.
+      # 보낸 명령("deploy <이름>")은 deploy.sh가 SSH_ORIGINAL_COMMAND로 받고, 묶음은 표준 입력으로 받는다
+      - name: Deploy
+        env:
+          SSH_KEY: ${{ github.ref_name == 'preview' && secrets.DEV_FRONT_PREVIEW_SSH_KEY || secrets.DEV_FRONT_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEV_FRONT_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEV_FRONT_IP }}
+          PORT: ${{ secrets.DEV_FRONT_SSH_PORT }}
+          USER: ${{ secrets.DEV_FRONT_SSH_ID }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -p "${PORT:-22}" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$USER@$HOST" "deploy $RELEASE" < site.tar.gz
+
+      # 새 index.html이 실제로 나가는지 확인. DNS를 옮기기 전(임시 인증서)에도 되게 서버 IP로 직접 묻는다
+      - name: Check
+        env:
+          HOST: ${{ secrets.DEV_FRONT_IP }}
+        run: |
+          entry=$(grep -o 'assets/index-[^"]*\.js' build/index.html | head -1)
+          served=$(curl -sk --max-time 10 --resolve "$DOMAIN:443:$HOST" "https://$DOMAIN/order")
+          if ! grep -q "$entry" <<< "$served"; then
+            echo "::error::서버가 새 빌드($entry)를 내보내지 않습니다"
+            exit 1
+          fi
+          echo "✅ $DOMAIN $RELEASE 배포 확인 ($entry)"

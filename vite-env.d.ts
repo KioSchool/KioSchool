@@ -5,6 +5,7 @@ interface ImportMetaEnv {
   readonly VITE_GA_ID: string;
   readonly VITE_INSIGHT_CARD_ENABLED?: string;
   readonly VITE_TURNSTILE_SITE_KEY?: string;
+  readonly VITE_DEPLOY_BRANCH?: string;
 }
 
 interface TurnstileRenderOptions {

@@ -13,9 +13,14 @@ function AuthenticationButton() {
   return (
     <Wrapper>
       {isLoggedIn ? (
-        <NavLinkItem to={ADMIN_ROUTES.HOME} className={'nav-link-item'}>
-          내 주점
-        </NavLinkItem>
+        <>
+          <NavLinkItem to={ADMIN_ROUTES.HOME} className={'nav-link-item'}>
+            내 주점
+          </NavLinkItem>
+          <NavLinkItem to={ADMIN_ROUTES.MY_INFO} className={'nav-link-item'}>
+            마이페이지
+          </NavLinkItem>
+        </>
       ) : (
         <>
           <NavLinkItem to={USER_ROUTES.LOGIN} className={'nav-link-item'}>

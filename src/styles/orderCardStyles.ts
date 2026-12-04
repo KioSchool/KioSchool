@@ -4,7 +4,9 @@ import { colFlex, rowFlex } from '@styles/flexStyles';
 import { Color } from '@resources/colors';
 import { expandButtonStyle } from '@styles/buttonStyles';
 
+// height는 안쪽 높이다. 체험(/demo)처럼 바깥에서 box-sizing: border-box를 거는 페이지에서도 운영진 화면과 같은 크기로 그리게 명시한다
 export const CardContainer = styled.div<{ height: number }>`
+  box-sizing: content-box;
   background-color: ${Color.WHITE};
   min-width: 150px;
   height: ${(props) => props.height}px;
