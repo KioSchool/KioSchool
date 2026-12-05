@@ -8,6 +8,7 @@ import { orderModalReadOnlyAtom } from '@jotai/atoms';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import { GA_EVENT, ORDER_EVENT_LOCATION } from '@constants/analytics';
 import { trackEvent } from '@utils/analytics';
+import { getAcceptButtonLabel } from '@utils/tableBill';
 
 const ModalFooter = styled.div`
   padding: 0 20px 30px 20px;
@@ -87,8 +88,7 @@ function OrderModalFooterContents({ orderStatus, id, isPostpaid, closeModal }: O
     },
   };
 
-  const payButtonLabel = isPostpaid ? '주문 받기' : '결제 완료';
-  const elements = generateOrderActionElements(orderStatus, actionHandlers, payButtonLabel);
+  const elements = generateOrderActionElements(orderStatus, actionHandlers, getAcceptButtonLabel(isPostpaid));
 
   return <ModalFooter>{elements}</ModalFooter>;
 }

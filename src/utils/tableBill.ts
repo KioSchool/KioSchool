@@ -27,7 +27,7 @@ export interface BillDiscount {
 
 export const isPostpaidOrder = (order: Order) => order.paymentMethod === POSTPAID_PAYMENT_METHOD;
 
-export const getAcceptButtonLabel = (order: Order) => (isPostpaidOrder(order) ? '주문 받기' : '결제 확인');
+export const getAcceptButtonLabel = (isPostpaid: boolean) => (isPostpaid ? '주문 받기' : '결제 확인');
 
 const isCountedOrder = (order: Order) => order.status !== OrderStatus.CANCELLED;
 
