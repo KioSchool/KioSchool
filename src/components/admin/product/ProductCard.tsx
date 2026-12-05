@@ -1,6 +1,6 @@
 import { PointerEvent, useState } from 'react';
 import styled from '@emotion/styled';
-import { RiCheckboxCircleFill, RiDeleteBinLine, RiErrorWarningFill, RiPencilLine } from '@remixicon/react';
+import { RiDeleteBinLine, RiPencilLine } from '@remixicon/react';
 
 import defaultProductImage from '@resources/image/defaultWorkspaceImage.png';
 import { Color } from '@resources/colors';
@@ -8,6 +8,7 @@ import { colFlex, rowFlex } from '@styles/flexStyles';
 import { AdminProduct, Product, ProductStatus, ProductType } from '@@types/index';
 
 import SelectWithProductStatus from './SelectWithProductStatus';
+import SoldOutReasonBadge from './SoldOutReasonBadge';
 
 const Container = styled.article<{ isSellable: boolean }>`
   width: 100%;
@@ -51,7 +52,6 @@ const Info = styled.div`
 `;
 
 const BadgeRow = styled.div`
-  min-height: 23px;
   gap: 6px;
   ${rowFlex({ align: 'center' })}
 `;
@@ -63,17 +63,6 @@ const TypeBadge = styled.span`
   font-size: 11px;
   font-weight: 700;
   color: ${Color.KIO_ORANGE_DARK};
-`;
-
-const StatusBadge = styled.span<{ warning: boolean }>`
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: ${({ warning }) => (warning ? Color.LIGHT_RED : Color.GREEN_FAINT)};
-  font-size: 11px;
-  font-weight: 700;
-  color: ${({ warning }) => (warning ? Color.RED : Color.GREEN)};
-  gap: 4px;
-  ${rowFlex({ align: 'center' })}
 `;
 
 const ProductName = styled.div<{ isSellable: boolean }>`
@@ -161,10 +150,15 @@ function isAdminProduct(product: Product | AdminProduct): product is AdminProduc
   return 'effectiveStatus' in product;
 }
 
-function getSoldOutLabel(productNames: string[]): string {
-  if (productNames.length === 0) return '판매 중지';
-  if (productNames.length === 1) return `${productNames[0]} 품절`;
-  return `${productNames[0]} 외 ${productNames.length - 1}개 품절`;
+function getSoldOutConditionNames(product: AdminProduct | null): string[] {
+  if (!product) return [];
+
+  const names = product.components
+    .map((component) => component.conditionProduct)
+    .filter((conditionProduct) => conditionProduct?.status === ProductStatus.SOLD_OUT)
+    .map((conditionProduct) => conditionProduct?.name)
+    .filter((name): name is string => Boolean(name));
+  return [...new Set(names)];
 }
 
 // 드래그 센서가 pointerdown으로 시작하므로 카드 안 조작 영역에서는 드래그가 시작되지 않게 막는다
@@ -179,11 +173,7 @@ function ProductCard({ product, onStatusChange, onEdit, onDelete }: ProductCardP
   const isSellable = effectiveStatus === ProductStatus.SELLING;
   const isSetProduct = adminProduct?.type === ProductType.SET;
   const isAutomaticallySoldOut = isSetProduct && product.status === ProductStatus.SELLING && effectiveStatus === ProductStatus.SOLD_OUT;
-  const soldOutConditionNames = adminProduct?.components
-    .filter((component) => component.conditionProduct?.status === ProductStatus.SOLD_OUT)
-    .map((component) => component.conditionProduct?.name)
-    .filter((name): name is string => Boolean(name));
-  const soldOutLabel = getSoldOutLabel(soldOutConditionNames ?? []);
+  const hasBadge = isSetProduct || isAutomaticallySoldOut;
   const hasControls = Boolean(onStatusChange || onEdit || onDelete);
   const originalPrice = adminProduct?.originalPrice;
   const discountPrice = adminProduct?.discountPrice ?? 0;
@@ -198,21 +188,12 @@ function ProductCard({ product, onStatusChange, onEdit, onDelete }: ProductCardP
           onError={() => setImageFailed(true)}
         />
         <Info>
-          <BadgeRow>
-            {isSetProduct && <TypeBadge>세트</TypeBadge>}
-            {isAutomaticallySoldOut && (
-              <StatusBadge warning>
-                <RiErrorWarningFill size={12} />
-                {soldOutLabel}로 자동 품절
-              </StatusBadge>
-            )}
-            {isSetProduct && isSellable && (
-              <StatusBadge warning={false}>
-                <RiCheckboxCircleFill size={12} />
-                연결 상태 정상
-              </StatusBadge>
-            )}
-          </BadgeRow>
+          {hasBadge && (
+            <BadgeRow>
+              {isSetProduct && <TypeBadge>세트</TypeBadge>}
+              {isAutomaticallySoldOut && <SoldOutReasonBadge soldOutProductNames={getSoldOutConditionNames(adminProduct)} />}
+            </BadgeRow>
+          )}
           <ProductName isSellable={isSellable}>{product.name}</ProductName>
           <Description>{product.description}</Description>
           <PriceRow>
