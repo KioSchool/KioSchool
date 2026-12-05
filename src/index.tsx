@@ -12,6 +12,7 @@ import { isReportableError } from '@utils/sentryErrorFilter';
 import { initAnalytics } from '@utils/analytics';
 import { captureAcquisitionContext } from '@utils/acquisitionContext';
 import EnvironmentIndicator from '@components/common/EnvironmentIndicator';
+import { getPrerenderedPage } from '@pages/lazyPages';
 import SentryErrorFallback from './components/common/fallback/SentryErrorFallback';
 import App from './App';
 
@@ -53,15 +54,29 @@ Sentry.init({
 export const SentryRoutes = Sentry.withSentryReactRouterV6Routing(Routes);
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
-root.render(
-  <Sentry.ErrorBoundary fallback={() => <SentryErrorFallback />}>
-    <HelmetProvider>
-      <EnvironmentIndicator />
-      <BrowserRouter>
-        <CookiesProvider>
-          <App />
-        </CookiesProvider>
-      </BrowserRouter>
-    </HelmetProvider>
-  </Sentry.ErrorBoundary>,
-);
+
+function renderApp() {
+  root.render(
+    <Sentry.ErrorBoundary fallback={() => <SentryErrorFallback />}>
+      <HelmetProvider>
+        <EnvironmentIndicator />
+        <BrowserRouter>
+          <CookiesProvider>
+            <App />
+          </CookiesProvider>
+        </BrowserRouter>
+      </HelmetProvider>
+    </Sentry.ErrorBoundary>,
+  );
+}
+
+// 미리 그린 HTML이 있는 화면은 그 화면 코드를 받은 뒤 그린다. 먼저 그리면 Suspense 대체 화면이 HTML을 지워 빈 화면이 깜빡인다
+const prerenderedPage = getPrerenderedPage(window.location.pathname);
+if (prerenderedPage) {
+  prerenderedPage
+    .preload()
+    .catch(() => undefined)
+    .then(renderApp);
+} else {
+  renderApp();
+}

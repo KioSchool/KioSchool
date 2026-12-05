@@ -97,5 +97,15 @@ export default defineConfig({
   build: {
     outDir: 'build',
     sourcemap: true,
+    rollupOptions: {
+      output: {
+        // 직접 둬야 vite-prerender-plugin 기본 묶음(react-dom/server+랜딩을 진입점이 import)이 꺼지고, react를 안 빼면 server 청크로 끌려가 앱이 다시 받는다
+        manualChunks(id) {
+          if (/node_modules\/react-dom\/.*server/.test(id)) return 'prerender-server';
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
+          return undefined;
+        },
+      },
+    },
   },
 });
