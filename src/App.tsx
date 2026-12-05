@@ -148,7 +148,6 @@ function App() {
           <Route path={ADMIN_ROUTES.REGISTER_ACCOUNT} element={<AdminAccount />} />
           <Route path={ADMIN_ROUTES.WORKSPACE} element={<AdminWorkspace />} />
           <Route path={ADMIN_ROUTES.WORKSPACE_EDIT} element={<AdminWorkspaceEdit />} />
-          <Route path={ADMIN_ROUTES.WORKSPACE_PAYMENT_MODE} element={<AdminPaymentMode />} />
           <Route path={ADMIN_ROUTES.ORDER_REALTIME} element={<AdminOrderRealtime />} />
           <Route path={ADMIN_ROUTES.ORDER_STATISTICS} element={<AdminOrderStatistics />} />
           <Route path={ADMIN_ROUTES.TABLE_REALTIME} element={<AdminTableRealtime />} />
@@ -156,6 +155,8 @@ function App() {
           <Route path={ADMIN_ROUTES.TOTAL_ORDER} element={<AdminTotalOrder />} />
           <Route path={ADMIN_ROUTES.PRODUCTS} element={<AdminProduct />} />
           <Route path={ADMIN_ROUTES.PRODUCTS_CATEGORIES} element={<AdminProductCategories />} />
+
+          <Route path={ADMIN_ROUTES.WORKSPACE_PAYMENT_MODE} element={<AdminPaymentMode />} />
 
           <Route path={TEST_ROUTES.SENTRY_TEST} element={<SentryTestPage />} />
         </Route>
