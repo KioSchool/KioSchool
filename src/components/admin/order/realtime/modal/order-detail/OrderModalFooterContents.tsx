@@ -14,7 +14,7 @@ const ModalFooter = styled.div`
   ${rowFlex({ justify: 'space-between', align: 'center' })}
 `;
 
-const generateOrderActionElements = (orderStatus: OrderStatus, actionHandlers: Record<string, () => void>) => {
+const generateOrderActionElements = (orderStatus: OrderStatus, actionHandlers: Record<string, () => void>, payButtonLabel: string) => {
   switch (orderStatus) {
     case OrderStatus.NOT_PAID:
       return [
@@ -22,7 +22,7 @@ const generateOrderActionElements = (orderStatus: OrderStatus, actionHandlers: R
           주문 취소
         </NewCommonButton>,
         <NewCommonButton key="pay" size="sm" onClick={actionHandlers.confirmPayment}>
-          결제 완료
+          {payButtonLabel}
         </NewCommonButton>,
       ];
     case OrderStatus.PAID:
@@ -48,10 +48,11 @@ const generateOrderActionElements = (orderStatus: OrderStatus, actionHandlers: R
 interface OrderModalFooterContentsProps {
   orderStatus: OrderStatus;
   id: number;
+  isPostpaid: boolean;
   closeModal: () => void;
 }
 
-function OrderModalFooterContents({ orderStatus, id, closeModal }: OrderModalFooterContentsProps) {
+function OrderModalFooterContents({ orderStatus, id, isPostpaid, closeModal }: OrderModalFooterContentsProps) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const { payOrder, cancelOrder, serveOrder, refundOrder } = useAdminOrder(workspaceId);
 
@@ -86,7 +87,8 @@ function OrderModalFooterContents({ orderStatus, id, closeModal }: OrderModalFoo
     },
   };
 
-  const elements = generateOrderActionElements(orderStatus, actionHandlers);
+  const payButtonLabel = isPostpaid ? '주문 받기' : '결제 완료';
+  const elements = generateOrderActionElements(orderStatus, actionHandlers, payButtonLabel);
 
   return <ModalFooter>{elements}</ModalFooter>;
 }

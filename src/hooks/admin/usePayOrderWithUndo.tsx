@@ -4,6 +4,7 @@ import { GA_EVENT, ORDER_EVENT_LOCATION } from '@constants/analytics';
 import { trackEvent } from '@utils/analytics';
 import useAdminOrder from '@hooks/admin/useAdminOrder';
 import PayUndoToast from '@components/admin/order/realtime/PayUndoToast';
+import { isPostpaidOrder } from '@utils/tableBill';
 
 const PAY_UNDO_TOAST_ID_PREFIX = 'order-pay-undo';
 // 가을 시즌 결제 확인 되돌림의 42%가 10초 안에 일어났다
@@ -12,6 +13,11 @@ const MS_PER_SECOND = 1000;
 
 // react-toastify는 같은 toastId가 닫히는 애니메이션 중이면 새 토스트를 무시한다. 그래서 매번 새 id를 주고 직전 것만 닫는다
 let currentPayUndoToastId: Id | null = null;
+
+const getConfirmMessage = (order: Order) => {
+  if (isPostpaidOrder(order)) return `${order.tableNumber}번 테이블 주문을 받았어요`;
+  return `${order.tableNumber}번 ${order.customerName} 결제 확인`;
+};
 
 function usePayOrderWithUndo(workspaceId: string | undefined) {
   const { payOrder, refundOrder } = useAdminOrder(workspaceId);
@@ -35,7 +41,7 @@ function usePayOrderWithUndo(workspaceId: string | undefined) {
       trackEvent(GA_EVENT.ORDER_PAY_UNDO, { workspace_id: workspaceId, seconds_since_confirm: Math.round((Date.now() - confirmedAt) / MS_PER_SECOND) });
     };
 
-    toast.success(<PayUndoToast message={`${order.tableNumber}번 ${order.customerName} 결제 확인`} onUndo={handleUndo} />, {
+    toast.success(<PayUndoToast message={getConfirmMessage(order)} onUndo={handleUndo} />, {
       toastId,
       autoClose: PAY_UNDO_TOAST_MS,
       closeOnClick: false,

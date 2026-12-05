@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { useParams } from 'react-router-dom';
+import styled from '@emotion/styled';
 import { Order } from '@@types/index';
 import { GA_EVENT, ORDER_EVENT_LOCATION } from '@constants/analytics';
 import { trackEvent } from '@utils/analytics';
@@ -9,7 +10,23 @@ import useFormattedTime from '@hooks/useFormattedTime';
 import useModal from '@hooks/useModal';
 import usePayOrderWithUndo from '@hooks/admin/usePayOrderWithUndo';
 import { extractMinFromDate } from '@utils/formatDate';
+import { isPostpaidOrder } from '@utils/tableBill';
+import { Color } from '@resources/colors';
 import { CardContainer, OrderInfoContainer, DescriptionContainer, CardFooter, CheckIcon, CardText, TableNumberBadge } from '@styles/orderCardStyles';
+
+const AcceptButton = styled.button`
+  height: 24px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: ${Color.WHITE};
+  background-color: ${Color.KIO_ORANGE};
+  cursor: pointer;
+`;
 
 interface OrderCardProps {
   order: Order;
@@ -48,7 +65,13 @@ function NotPaidOrderCard({ order }: OrderCardProps) {
       <OrderDetailModal order={order} isModalOpen={isModalOpen} closeModal={closeModal} />
       <CardFooter>
         <TableNumberBadge>{`테이블 ${order.tableNumber}`}</TableNumberBadge>
-        <CheckIcon onClick={checkClickHandler} />
+        {isPostpaidOrder(order) ? (
+          <AcceptButton type="button" onClick={checkClickHandler}>
+            주문 받기
+          </AcceptButton>
+        ) : (
+          <CheckIcon onClick={checkClickHandler} />
+        )}
       </CardFooter>
     </CardContainer>
   );

@@ -28,6 +28,8 @@ import AdminOrderRealtime from '@pages/admin/order/AdminOrderRealtime';
 import SuperAdminEmailDomainList from '@pages/super-admin/SuperAdminEmailDomainList';
 import UserEmailDomain from '@pages/user/UserEmailDomain';
 import AdminWorkspaceEdit from '@pages/admin/AdminWorkspaceEdit';
+import AdminPaymentMode from '@pages/admin/AdminPaymentMode';
+import BillPay from '@pages/user/order/BillPay';
 import SuperAdminBank from '@pages/super-admin/SuperAdminBank';
 import SuperAdminDashboard from '@pages/super-admin/SuperAdminDashboard';
 import SuperAdminAcquisitionSurvey from '@pages/super-admin/SuperAdminAcquisitionSurvey';
@@ -110,6 +112,7 @@ function App() {
           <Route path={ORDER_ROUTES.ORDER_WAIT} element={<OrderWait />} />
           <Route path={ORDER_ROUTES.ORDER_COMPLETE} element={<OrderComplete />} />
           <Route path={ORDER_ROUTES.ORDER_HISTORY} element={<OrderHistory />} />
+          <Route path={ORDER_ROUTES.BILL_PAY} element={<BillPay />} />
         </Route>
 
         <Route path={SUPER_ADMIN_ROUTES.HOME} element={<Navigate to={SUPER_ADMIN_ROUTES.DASHBOARD} replace />} />
@@ -145,6 +148,7 @@ function App() {
           <Route path={ADMIN_ROUTES.REGISTER_ACCOUNT} element={<AdminAccount />} />
           <Route path={ADMIN_ROUTES.WORKSPACE} element={<AdminWorkspace />} />
           <Route path={ADMIN_ROUTES.WORKSPACE_EDIT} element={<AdminWorkspaceEdit />} />
+          <Route path={ADMIN_ROUTES.WORKSPACE_PAYMENT_MODE} element={<AdminPaymentMode />} />
           <Route path={ADMIN_ROUTES.ORDER_REALTIME} element={<AdminOrderRealtime />} />
           <Route path={ADMIN_ROUTES.ORDER_STATISTICS} element={<AdminOrderStatistics />} />
           <Route path={ADMIN_ROUTES.TABLE_REALTIME} element={<AdminTableRealtime />} />

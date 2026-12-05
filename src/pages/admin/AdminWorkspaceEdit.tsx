@@ -10,7 +10,6 @@ import NewCommonButton from '@components/common/button/NewCommonButton';
 import AppContainer from '@components/common/container/AppContainer';
 import NewAppInput from '@components/common/input/NewAppInput';
 import NewAppTextarea from '@components/common/input/NewAppTextarea';
-import ToggleButton from '@components/common/toggle/ToggleButton';
 import WorkspaceImageInput from '@components/admin/workspace/WorkspaceImageInput';
 import WorkspaceImagePositionModal from '@components/admin/workspace/WorkspaceImagePositionModal';
 import { WORKSPACE_IMAGE_MAX_SIZE_BYTES, WORKSPACE_IMAGE_MAX_SIZE_MB } from '@constants/data/workspaceImageData';
@@ -20,7 +19,6 @@ import useModal from '@hooks/useModal';
 import { adminWorkspaceAtom } from '@jotai/admin/atoms';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import { notifyActionFailure } from '@utils/actionFailure';
 import {
   validateWorkspaceInfoForm,
   WORKSPACE_DESCRIPTION_MAX_LENGTH,
@@ -75,10 +73,6 @@ const NoticeContainer = styled.div`
   ${containerStyle}
 `;
 
-const PostpaidContainer = styled.div`
-  ${containerStyle}
-`;
-
 const ButtonContainer = styled.div`
   width: 95%;
   margin-top: 20px;
@@ -87,10 +81,8 @@ const ButtonContainer = styled.div`
 
 function AdminWorkspaceEdit() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
-  const { updateWorkspaceInfoAndImage, updateWorkspacePostpaidSetting } = useAdminWorkspace();
+  const { updateWorkspaceInfoAndImage } = useAdminWorkspace();
   const workspace = useAtomValue(adminWorkspaceAtom);
-  const savedUsePostpaid = workspace.workspaceSetting?.usePostpaid ?? false;
-  const [usePostpaid, setUsePostpaid] = useState(savedUsePostpaid);
 
   const titleRef = useRef<HTMLInputElement>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
@@ -165,11 +157,6 @@ function AdminWorkspaceEdit() {
     closePositionModal();
   };
 
-  const savePostpaidSetting = () => {
-    if (usePostpaid === savedUsePostpaid) return Promise.resolve();
-    return updateWorkspacePostpaidSetting(Number(workspaceId), usePostpaid);
-  };
-
   const handleSubmit = () => {
     const rawTitle = titleRef.current?.value;
     const rawDescription = descriptionRef.current?.value;
@@ -188,9 +175,7 @@ function AdminWorkspaceEdit() {
     }
 
     const { imageIds, imageFiles, focalPoints } = extractImageSlotPayload(slots);
-    savePostpaidSetting()
-      .then(() => updateWorkspaceInfoAndImage(Number(workspaceId), name, description, notice, imageIds, focalPoints, imageFiles))
-      .catch((error) => notifyActionFailure(error, '후불 계산 설정을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
+    updateWorkspaceInfoAndImage(Number(workspaceId), name, description, notice, imageIds, focalPoints, imageFiles);
   };
 
   return (
@@ -242,11 +227,6 @@ function AdminWorkspaceEdit() {
             width="100%"
           />
         </NoticeContainer>
-        <PostpaidContainer>
-          <Label>후불 계산</Label>
-          <HintText>켜면 손님이 송금 화면 없이 바로 주문해요.</HintText>
-          <ToggleButton checked={usePostpaid} onChange={setUsePostpaid} onText="켜짐" offText="꺼짐" />
-        </PostpaidContainer>
         <ButtonContainer>
           <NewCommonButton size={'sm'} onClick={handleSubmit}>
             편집 완료
