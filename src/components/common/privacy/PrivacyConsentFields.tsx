@@ -1,127 +1,101 @@
+import { useId, useState } from 'react';
 import styled from '@emotion/styled';
-import CustomCheckbox from '@components/common/checkbox/CustomCheckbox';
-import { AGE_CONFIRM_LABEL, PRIVACY_CONSENT_LABEL, PRIVACY_CONSENT_SUMMARY } from '@constants/data/privacyConsentData';
-import { USER_ROUTES } from '@constants/routes';
+import { RiArrowDownSLine, RiArrowUpSLine } from '@remixicon/react';
+import { AGE_CONFIRM_LABEL, PRIVACY_CONSENT_LABEL, PrivacyConsentVariant } from '@constants/data/privacyConsentData';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
+import PrivacyConsentAllAgree from './PrivacyConsentAllAgree';
+import PrivacyConsentDetails from './PrivacyConsentDetails';
+import PrivacyConsentItem from './PrivacyConsentItem';
 
-const Container = styled.div`
-  box-sizing: border-box;
-  width: 500px;
-  max-width: calc(100vw - 32px);
-  padding: 20px;
-  border: 1px solid ${Color.BORDER_GREY};
-  border-radius: 12px;
-  background: ${Color.WHITE};
-  word-break: keep-all;
-  gap: 16px;
+const Container = styled.div<{ variant: PrivacyConsentVariant }>`
+  width: 100%;
+  gap: ${({ variant }) => (variant === 'register' ? '8px' : '0')};
   ${colFlex()}
 `;
 
 const Divider = styled.div`
-  width: 100%;
   height: 1px;
+  margin: 4px 0;
   background: ${Color.BORDER_GREY};
 `;
 
-const PrivacyItem = styled.div`
-  gap: 10px;
+const Items = styled.div<{ variant: PrivacyConsentVariant }>`
+  padding: ${({ variant }) => (variant === 'register' ? '0 0 0 3px' : '14px 18px 0 20px')};
+  gap: ${({ variant }) => (variant === 'register' ? '8px' : '12px')};
   ${colFlex()}
 `;
 
-const PrivacyItemHeader = styled.div`
-  gap: 8px;
-  ${rowFlex({ justify: 'space-between', align: 'center' })}
-`;
-
-const PolicyLink = styled.a`
+const DetailToggle = styled.button`
   flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
   color: ${Color.TEXT_SUBTLE};
+  font-family: inherit;
   font-size: 13px;
-  text-decoration: underline;
+  cursor: pointer;
+  gap: 2px;
+  ${rowFlex({ align: 'center' })}
 
   &:hover {
-    color: ${Color.KIO_ORANGE};
+    color: ${Color.TEXT_DEFAULT};
   }
 `;
 
-const Details = styled.div`
-  padding-left: 32px;
-  gap: 6px;
-  ${colFlex()}
-`;
-
-const DetailRow = styled.div`
-  font-size: 13px;
-  line-height: 1.5;
-  gap: 12px;
-  ${rowFlex({ align: 'start' })}
-`;
-
-const DetailLabel = styled.span`
-  flex-shrink: 0;
-  color: ${Color.TEXT_SUBTLE};
-`;
-
-const DetailValue = styled.span`
-  color: ${Color.TEXT_DEFAULT};
-`;
-
-const NoticeArea = styled.div`
-  padding-top: 4px;
-  color: ${Color.TEXT_SUBTLE};
-  font-size: 12px;
-  line-height: 1.5;
-  gap: 2px;
-  ${colFlex()}
-`;
-
-const RefusalNotice = styled.p`
-  margin: 0;
-`;
-
 interface PrivacyConsentFieldsProps {
+  variant: PrivacyConsentVariant;
   isAgeConfirmed: boolean;
   onAgeConfirmedChange: (checked: boolean) => void;
   isPrivacyConsented: boolean;
   onPrivacyConsentedChange: (checked: boolean) => void;
   refusalNotice: string;
-  extraNotice?: React.ReactNode;
 }
 
 function PrivacyConsentFields({
+  variant,
   isAgeConfirmed,
   onAgeConfirmedChange,
   isPrivacyConsented,
   onPrivacyConsentedChange,
   refusalNotice,
-  extraNotice,
 }: PrivacyConsentFieldsProps) {
+  const detailsId = useId();
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const isAllAgreed = isAgeConfirmed && isPrivacyConsented;
+
+  const handleAllAgreeChange = (checked: boolean) => {
+    onAgeConfirmedChange(checked);
+    onPrivacyConsentedChange(checked);
+  };
+
+  const handleDetailToggle = () => {
+    setIsDetailOpen((prev) => !prev);
+  };
+
+  const detailToggle = (
+    <DetailToggle type="button" onClick={handleDetailToggle} aria-expanded={isDetailOpen} aria-controls={detailsId}>
+      {isDetailOpen ? '접기' : '보기'}
+      {isDetailOpen && <RiArrowUpSLine size={16} aria-hidden="true" />}
+      {!isDetailOpen && <RiArrowDownSLine size={16} aria-hidden="true" />}
+    </DetailToggle>
+  );
+
   return (
-    <Container>
-      <CustomCheckbox checked={isAgeConfirmed} onChange={onAgeConfirmedChange} label={AGE_CONFIRM_LABEL} />
-      <Divider />
-      <PrivacyItem>
-        <PrivacyItemHeader>
-          <CustomCheckbox checked={isPrivacyConsented} onChange={onPrivacyConsentedChange} label={PRIVACY_CONSENT_LABEL} />
-          {/* 가입 화면에서 같은 탭으로 넘어가면 입력한 내용이 사라진다 */}
-          <PolicyLink href={USER_ROUTES.PRIVACY} target="_blank" rel="noopener noreferrer" aria-label="개인정보처리방침 전체 보기">
-            전체 보기
-          </PolicyLink>
-        </PrivacyItemHeader>
-        <Details>
-          {PRIVACY_CONSENT_SUMMARY.map((row) => (
-            <DetailRow key={row.label}>
-              <DetailLabel>{row.label}</DetailLabel>
-              <DetailValue>{row.value}</DetailValue>
-            </DetailRow>
-          ))}
-          <NoticeArea>
-            <RefusalNotice>{refusalNotice}</RefusalNotice>
-            {extraNotice}
-          </NoticeArea>
-        </Details>
-      </PrivacyItem>
+    <Container variant={variant}>
+      <PrivacyConsentAllAgree variant={variant} checked={isAllAgreed} onChange={handleAllAgreeChange} />
+      {variant === 'register' && <Divider />}
+      <Items variant={variant}>
+        <PrivacyConsentItem variant={variant} checked={isAgeConfirmed} onChange={onAgeConfirmedChange} label={AGE_CONFIRM_LABEL} />
+        <PrivacyConsentItem
+          variant={variant}
+          checked={isPrivacyConsented}
+          onChange={onPrivacyConsentedChange}
+          label={PRIVACY_CONSENT_LABEL}
+          aside={detailToggle}
+        />
+        {isDetailOpen && <PrivacyConsentDetails id={detailsId} variant={variant} refusalNotice={refusalNotice} />}
+      </Items>
     </Container>
   );
 }

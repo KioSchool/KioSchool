@@ -14,7 +14,7 @@ const Container = styled.div`
   width: 500px;
   max-width: calc(100vw - 32px);
   padding: 12px 0 48px;
-  gap: 20px;
+  gap: 16px;
   ${colFlex({ align: 'center' })}
 `;
 
@@ -64,13 +64,14 @@ function AdminPrivacyConsent() {
       <Container>
         <Title>개인정보 수집·이용 동의</Title>
         <PrivacyConsentFields
+          variant="admin"
           isAgeConfirmed={isAgeConfirmed}
           onAgeConfirmedChange={setIsAgeConfirmed}
           isPrivacyConsented={isPrivacyConsented}
           onPrivacyConsentedChange={setIsPrivacyConsented}
           refusalNotice={ADMIN_PRIVACY_REFUSAL_NOTICE}
-          extraNotice={<AdminWithdrawalNotice />}
         />
+        <AdminWithdrawalNotice />
         <ErrorMessage role="alert">{errorMessage}</ErrorMessage>
         <NewCommonButton type="button" size={'sm'} disabled={!isConsentChecked || isSubmitting} onClick={handleSubmit}>
           동의하고 계속하기

@@ -4,7 +4,12 @@ import { ADMIN_ROUTES } from '@constants/routes';
 import { Color } from '@resources/colors';
 
 const Notice = styled.p`
+  align-self: stretch;
   margin: 0;
+  padding-left: 18px;
+  color: ${Color.TEXT_SUBTLE};
+  font-size: 13px;
+  line-height: 20px;
 `;
 
 const MyInfoLink = styled(Link)`
