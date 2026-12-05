@@ -179,13 +179,23 @@ export function useTableSession({ workspaceId, currentExpectedEndAt, orderSessio
     }
   };
 
+  // 확인창을 따로 띄운 쪽(후불 계산 완료 등)은 이것으로 바로 끝낸다
+  const endSession = (onSuccess?: () => void) => {
+    if (!orderSessionId || !tableNumber) return;
+
+    handleApiAndRefetch(endSessionWithEmptyCheck(orderSessionId, tableNumber), () => {
+      trackSessionAction(TABLE_SESSION_ACTION.END);
+      onSuccess?.();
+    });
+  };
+
   const handleEndSession = async () => {
     if (!orderSessionId || !tableNumber) return;
 
     const confirmed = await confirmEndSession();
     if (!confirmed) return;
 
-    handleApiAndRefetch(endSessionWithEmptyCheck(orderSessionId, tableNumber), () => trackSessionAction(TABLE_SESSION_ACTION.END));
+    endSession();
   };
 
   const handleStartSession = () => {
@@ -232,6 +242,7 @@ export function useTableSession({ workspaceId, currentExpectedEndAt, orderSessio
     handleTimeChange,
     handleDecreaseTime,
     handleIncreaseTime,
+    endSession,
     handleEndSession,
     handleStartSession,
     EndSessionConfirmModal,
