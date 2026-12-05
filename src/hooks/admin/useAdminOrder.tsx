@@ -73,6 +73,12 @@ function useAdminOrder(workspaceId: string | undefined) {
     });
   };
 
+  const updateOrderProductComponentCount = (orderProductComponentId: number, servedCount: number) => {
+    adminApi.put('/order/product/component', { workspaceId, orderProductComponentId, servedCount }).catch((error) => {
+      notifyActionFailure(error, '구성품 서빙 수량을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    });
+  };
+
   const fetchOrderSession = (orderSessionId: number) => {
     return adminApi.get<Order[]>('/order/session', { params: { workspaceId, orderSessionId } });
   };
@@ -90,6 +96,7 @@ function useAdminOrder(workspaceId: string | undefined) {
     fetchOrders,
     refundOrder,
     updateOrderProductCount,
+    updateOrderProductComponentCount,
     fetchOrderSession,
     fetchOrderSessions,
   };

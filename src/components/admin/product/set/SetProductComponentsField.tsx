@@ -102,6 +102,7 @@ function SetProductComponentsField({ components, products, onAdd, onChange, onDe
         <Heading>
           <Title>제공 구성</Title>
           <Description>실제로 내주는 구성품을 입력하고, 품절 상태를 따라갈 일반 메뉴를 연결해주세요.</Description>
+          <Description>구성품명은 주문이 들어오면 주방 화면에 그대로 표시되고, 구성품마다 따로 서빙 처리할 수 있어요.</Description>
         </Heading>
       </Header>
 
