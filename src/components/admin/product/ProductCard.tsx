@@ -1,10 +1,7 @@
-import { useState } from 'react';
+import { PointerEvent, useState } from 'react';
 import styled from '@emotion/styled';
-import { useParams } from 'react-router-dom';
-import { RiCheckboxCircleFill, RiErrorWarningFill } from '@remixicon/react';
+import { RiCheckboxCircleFill, RiDeleteBinLine, RiErrorWarningFill, RiPencilLine } from '@remixicon/react';
 
-import useAdminProducts from '@hooks/admin/useAdminProducts';
-import useConfirm from '@hooks/useConfirm';
 import defaultProductImage from '@resources/image/defaultWorkspaceImage.png';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
@@ -30,14 +27,9 @@ const Container = styled.article<{ isSellable: boolean }>`
   }
 `;
 
-const MenuPreview = styled.button`
+const MenuPreview = styled.div`
   flex: 1;
   min-width: 0;
-  padding: 0;
-  border: none;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
   gap: 16px;
   ${rowFlex({ align: 'center' })}
 `;
@@ -124,16 +116,45 @@ const Price = styled.strong<{ isSellable: boolean }>`
   color: ${({ isSellable }) => (isSellable ? Color.TEXT_STRONG : Color.MUTED_GREY)};
 `;
 
+const Controls = styled.div`
+  flex-shrink: 0;
+  cursor: default;
+  gap: 12px;
+  ${rowFlex({ align: 'center' })}
+`;
+
 const StatusControl = styled.div`
   width: 190px;
-  flex-shrink: 0;
   ${colFlex({ align: 'center' })}
+`;
+
+const ActionButtons = styled.div`
+  gap: 6px;
+  ${colFlex()}
+`;
+
+const ActionButton = styled.button<{ danger?: boolean }>`
+  padding: 6px 10px;
+  border: 1px solid ${Color.BORDER_GREY};
+  border-radius: 8px;
+  background: ${Color.WHITE};
+  font-size: 12px;
+  font-weight: 700;
+  color: ${({ danger }) => (danger ? Color.RED : Color.TEXT_DEFAULT)};
+  cursor: pointer;
+  gap: 4px;
+  ${rowFlex({ justify: 'center', align: 'center' })}
+
+  &:hover {
+    background: ${({ danger }) => (danger ? Color.LIGHT_RED : Color.GREY_FAINT)};
+  }
 `;
 
 interface ProductCardProps {
   product: Product | AdminProduct;
-  onClick?: () => void;
-  showStatusSelector?: boolean;
+  onStatusChange?: (status: ProductStatus) => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
 }
 
 function isAdminProduct(product: Product | AdminProduct): product is AdminProduct {
@@ -146,15 +167,12 @@ function getSoldOutLabel(productNames: string[]): string {
   return `${productNames[0]} 외 ${productNames.length - 1}개 품절`;
 }
 
-function ProductCard({ product, onClick, showStatusSelector = true }: ProductCardProps) {
-  const { workspaceId } = useParams<{ workspaceId: string }>();
-  const { editProductStatus } = useAdminProducts(workspaceId);
-  const { ConfirmModal, confirm } = useConfirm({
-    title: '연결된 세트도 함께 품절됩니다.',
-    description: '',
-    okText: '품절 처리',
-    cancelText: '취소',
-  });
+// 드래그 센서가 pointerdown으로 시작하므로 카드 안 조작 영역에서는 드래그가 시작되지 않게 막는다
+function stopDragStart(event: PointerEvent) {
+  event.stopPropagation();
+}
+
+function ProductCard({ product, onStatusChange, onEdit, onDelete }: ProductCardProps) {
   const [imageFailed, setImageFailed] = useState(false);
   const adminProduct = isAdminProduct(product) ? product : null;
   const effectiveStatus = adminProduct?.effectiveStatus ?? product.status;
@@ -166,28 +184,13 @@ function ProductCard({ product, onClick, showStatusSelector = true }: ProductCar
     .map((component) => component.conditionProduct?.name)
     .filter((name): name is string => Boolean(name));
   const soldOutLabel = getSoldOutLabel(soldOutConditionNames ?? []);
+  const hasControls = Boolean(onStatusChange || onEdit || onDelete);
   const originalPrice = adminProduct?.originalPrice;
   const discountPrice = adminProduct?.discountPrice ?? 0;
 
-  const handleStatusChange = async (newStatus: ProductStatus) => {
-    if (newStatus === product.status) return;
-
-    const affectedSets = adminProduct?.linkedSets.filter((linkedSet) => linkedSet.effectiveStatus === ProductStatus.SELLING) ?? [];
-    if (newStatus === ProductStatus.SOLD_OUT && affectedSets.length > 0) {
-      const setNames = affectedSets.map((linkedSet) => linkedSet.name).join(', ');
-      const userConfirmed = await confirm({
-        title: `${product.name} 품절 시 세트 ${affectedSets.length}개도 품절됩니다.`,
-        description: `${setNames}\n메뉴를 다시 판매하면 다른 조건이 충족된 세트는 자동으로 판매 상태가 복구됩니다.`,
-      });
-      if (!userConfirmed) return;
-    }
-
-    await editProductStatus(product.id, newStatus);
-  };
-
   return (
     <Container isSellable={isSellable} className="product-card-container">
-      <MenuPreview type="button" onClick={onClick} className="content-container">
+      <MenuPreview className="content-container">
         <Image
           isSellable={isSellable}
           src={imageFailed || !product.imageUrl ? defaultProductImage : product.imageUrl}
@@ -220,12 +223,29 @@ function ProductCard({ product, onClick, showStatusSelector = true }: ProductCar
         </Info>
       </MenuPreview>
 
-      {showStatusSelector && (
-        <StatusControl onClick={(event) => event.stopPropagation()}>
-          <SelectWithProductStatus currentStatus={product.status} onStatusChange={handleStatusChange} />
-        </StatusControl>
+      {hasControls && (
+        <Controls onPointerDown={stopDragStart}>
+          {onStatusChange && (
+            <StatusControl>
+              <SelectWithProductStatus currentStatus={product.status} onStatusChange={onStatusChange} />
+            </StatusControl>
+          )}
+          <ActionButtons>
+            {onEdit && (
+              <ActionButton type="button" onClick={onEdit}>
+                <RiPencilLine size={14} />
+                수정
+              </ActionButton>
+            )}
+            {onDelete && (
+              <ActionButton type="button" danger onClick={onDelete}>
+                <RiDeleteBinLine size={14} />
+                삭제
+              </ActionButton>
+            )}
+          </ActionButtons>
+        </Controls>
       )}
-      <ConfirmModal />
     </Container>
   );
 }

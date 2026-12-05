@@ -147,16 +147,6 @@ const RequiredNotice = styled.span`
   color: ${Color.TEXT_SUBTLE};
 `;
 
-const DeleteButton = styled.button`
-  padding: 8px 4px;
-  border: none;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 700;
-  color: ${Color.RED};
-  cursor: pointer;
-`;
-
 const Actions = styled.div`
   gap: 8px;
   margin-left: auto;
@@ -191,7 +181,6 @@ interface ProductFormProps {
   };
   onSubmit: (formData: ProductStateType, file: File | null) => Promise<void>;
   onCancel: () => void;
-  onDelete?: () => void;
 }
 
 function createInitialState(initialValues?: ProductFormProps['initialValues']): ProductFormState {
@@ -221,7 +210,7 @@ function getSubmitButtonText(mode: 'ADD' | 'EDIT', isSubmitting: boolean) {
   return '메뉴 추가';
 }
 
-function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onDelete }: ProductFormProps) {
+function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel }: ProductFormProps) {
   const productCategories = useAtomValue(adminCategoriesAtom);
   const [value, setValue] = useState<ProductFormState>(() => createInitialState(initialValues));
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -344,13 +333,7 @@ function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onD
       </Body>
 
       <Footer>
-        {mode === 'EDIT' && onDelete ? (
-          <DeleteButton type="button" onClick={onDelete}>
-            메뉴 삭제
-          </DeleteButton>
-        ) : (
-          <RequiredNotice>* 모든 정보를 입력해야 저장할 수 있어요.</RequiredNotice>
-        )}
+        <RequiredNotice>* 모든 정보를 입력해야 저장할 수 있어요.</RequiredNotice>
         <Actions>
           <NewCommonButton type="button" size="sm" color="blue_gray" onClick={onCancel}>
             취소

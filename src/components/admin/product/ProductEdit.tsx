@@ -9,11 +9,10 @@ import SetProductForm from './set/SetProductForm';
 
 interface ProductEditProps {
   productId: number;
-  onDelete: () => void;
   onClose?: () => void;
 }
 
-function ProductEdit({ productId, onDelete, onClose }: ProductEditProps) {
+function ProductEdit({ productId, onClose }: ProductEditProps) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const setExternalSidebar = useSetAtom(externalSidebarAtom);
   const { fetchProduct, fetchCategories, editProduct, editSetProduct, fetchProducts } = useAdminProducts(workspaceId);
@@ -60,21 +59,10 @@ function ProductEdit({ productId, onDelete, onClose }: ProductEditProps) {
   if (!initialData) return null;
 
   if (initialData.type === ProductType.SET && workspaceId) {
-    return (
-      <SetProductForm
-        mode="EDIT"
-        workspaceId={workspaceId}
-        initialValues={initialData}
-        onSubmit={handleEditSetProduct}
-        onDelete={onDelete}
-        onCancel={closeSidebar}
-      />
-    );
+    return <SetProductForm mode="EDIT" workspaceId={workspaceId} initialValues={initialData} onSubmit={handleEditSetProduct} onCancel={closeSidebar} />;
   }
 
-  return (
-    <ProductForm mode="EDIT" workspaceId={workspaceId} initialValues={initialData} onSubmit={handleEditProduct} onDelete={onDelete} onCancel={closeSidebar} />
-  );
+  return <ProductForm mode="EDIT" workspaceId={workspaceId} initialValues={initialData} onSubmit={handleEditProduct} onCancel={closeSidebar} />;
 }
 
 export default ProductEdit;

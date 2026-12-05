@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { Product } from '@@types/index';
+import { Product, ProductStatus } from '@@types/index';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { Color } from '@resources/colors';
 import ProductSortableItem from './ProductSortableItem';
@@ -44,10 +44,19 @@ interface CategoryDroppableContainerProps {
   categoryId: number | null;
   categoryName: string;
   products: Product[];
-  onProductClick: (productId: number) => void;
+  onProductStatusChange: (productId: number, status: ProductStatus) => void;
+  onProductEdit: (productId: number) => void;
+  onProductDelete: (productId: number) => void;
 }
 
-function ProductDroppableContainer({ categoryId, categoryName, products, onProductClick }: CategoryDroppableContainerProps) {
+function ProductDroppableContainer({
+  categoryId,
+  categoryName,
+  products,
+  onProductStatusChange,
+  onProductEdit,
+  onProductDelete,
+}: CategoryDroppableContainerProps) {
   const droppableId = `category-${categoryId === null ? 'default' : categoryId}`;
 
   const { setNodeRef, isOver } = useDroppable({
@@ -65,7 +74,13 @@ function ProductDroppableContainer({ categoryId, categoryName, products, onProdu
       <SortableContext id={droppableId} items={products.map((p) => `product-${p.id}`)} strategy={verticalListSortingStrategy}>
         <ProductCardsContainer ref={setNodeRef} isOver={isOver} className="product-cards-container">
           {products.map((product) => (
-            <ProductSortableItem key={product.id} product={product} onClick={() => onProductClick(product.id)} />
+            <ProductSortableItem
+              key={product.id}
+              product={product}
+              onStatusChange={(status) => onProductStatusChange(product.id, status)}
+              onEdit={() => onProductEdit(product.id)}
+              onDelete={() => onProductDelete(product.id)}
+            />
           ))}
           {products.length === 0 && <EmptyContainer className="product-empty-container">등록된 상품이 없습니다.</EmptyContainer>}
         </ProductCardsContainer>

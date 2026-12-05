@@ -20,7 +20,7 @@ import useConfirm from '@hooks/useConfirm';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { tabletMediaQuery } from '@styles/globalStyles';
-import { ProductType } from '@@types/index';
+import { ProductStatus, ProductType } from '@@types/index';
 import { notifyActionFailure } from '@utils/actionFailure';
 import { getApiErrorDetails, isApiErrorCode } from '@utils/apiError';
 
@@ -91,7 +91,7 @@ function AdminProduct() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const [editorState, setEditorState] = useState<ProductEditorState>(null);
 
-  const { fetchProducts, fetchCategories, deleteProduct } = useAdminProducts(workspaceId);
+  const { fetchProducts, fetchCategories, deleteProduct, editProductStatus } = useAdminProducts(workspaceId);
   const { products, categories, activeProduct, sensors, collisionDetection, handleDragStart, handleDragOver, handleDragEnd } = useAdminProductDnd(workspaceId);
 
   const { ConfirmModal, confirm } = useConfirm({
@@ -157,6 +157,26 @@ function AdminProduct() {
     }
   };
 
+  const handleChangeProductStatus = async (productId: number, newStatus: ProductStatus) => {
+    const product = products.find((item) => item.id === productId);
+    if (!product || newStatus === product.status) return;
+
+    const affectedSets = product.linkedSets.filter((linkedSet) => linkedSet.effectiveStatus === ProductStatus.SELLING);
+    if (newStatus === ProductStatus.SOLD_OUT && affectedSets.length > 0) {
+      const userConfirmed = await confirm({
+        title: `${product.name} 품절 시 세트 ${affectedSets.length}개도 품절됩니다.`,
+        description: `${affectedSets
+          .map((linkedSet) => linkedSet.name)
+          .join(', ')}\n메뉴를 다시 판매하면 다른 조건이 충족된 세트는 자동으로 판매 상태가 복구됩니다.`,
+        okText: '품절 처리',
+        cancelText: '취소',
+      });
+      if (!userConfirmed) return;
+    }
+
+    await editProductStatus(productId, newStatus);
+  };
+
   const handleOpenEditProduct = (productId: number) => {
     const product = products.find((item) => item.id === productId);
     if (!product) return;
@@ -197,7 +217,9 @@ function AdminProduct() {
                   categoryId={category.id}
                   categoryName={category.name}
                   products={products.filter((product) => (product.productCategory?.id || null) === category.id)}
-                  onProductClick={handleOpenEditProduct}
+                  onProductStatusChange={handleChangeProductStatus}
+                  onProductEdit={handleOpenEditProduct}
+                  onProductDelete={handleDeleteProduct}
                 />
               ))}
             </CategoryList>
@@ -206,7 +228,7 @@ function AdminProduct() {
             </PreviewColumn>
           </ContentLayout>
 
-          <DragOverlay>{activeProduct ? <ProductCard product={activeProduct} showStatusSelector={false} /> : null}</DragOverlay>
+          <DragOverlay>{activeProduct ? <ProductCard product={activeProduct} /> : null}</DragOverlay>
         </DndContext>
 
         {editorState && (
@@ -214,7 +236,7 @@ function AdminProduct() {
             {editorState.mode === 'ADD' ? (
               <ProductAdd productType={editorState.productType} onClose={handleCloseEditor} />
             ) : (
-              <ProductEdit productId={editorState.productId} onDelete={() => handleDeleteProduct(editorState.productId)} onClose={handleCloseEditor} />
+              <ProductEdit productId={editorState.productId} onClose={handleCloseEditor} />
             )}
           </ProductEditorModal>
         )}

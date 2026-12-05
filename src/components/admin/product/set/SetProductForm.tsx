@@ -62,16 +62,6 @@ const Footer = styled.div`
   ${rowFlex({ justify: 'space-between', align: 'center' })}
 `;
 
-const DeleteButton = styled.button`
-  padding: 8px 4px;
-  border: none;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 700;
-  color: ${Color.RED};
-  cursor: pointer;
-`;
-
 const SubmitActions = styled.div`
   gap: 8px;
   margin-left: auto;
@@ -84,7 +74,6 @@ interface SetProductFormProps {
   initialValues?: SetProductFormInitialValue;
   onSubmit: (request: SetProductRequest, file: File | null) => Promise<void>;
   onCancel: () => void;
-  onDelete?: () => void;
 }
 
 function createInitialValue(initialValues?: SetProductFormInitialValue): SetProductFormValue {
@@ -122,7 +111,7 @@ function getSubmitButtonText(mode: 'ADD' | 'EDIT', isSubmitting: boolean) {
   return '세트 추가';
 }
 
-function SetProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onDelete }: SetProductFormProps) {
+function SetProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel }: SetProductFormProps) {
   const categories = useAtomValue(adminCategoriesAtom);
   const products = useAtomValue(adminProductsAtom);
   const [value, setValue] = useState<SetProductFormValue>(() => createInitialValue(initialValues));
@@ -225,11 +214,6 @@ function SetProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, 
       </Body>
 
       <Footer>
-        {mode === 'EDIT' && onDelete && (
-          <DeleteButton type="button" onClick={onDelete}>
-            세트 삭제
-          </DeleteButton>
-        )}
         <SubmitActions>
           <NewCommonButton type="button" size="sm" color="blue_gray" onClick={onCancel}>
             취소

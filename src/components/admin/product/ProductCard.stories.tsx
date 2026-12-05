@@ -54,6 +54,13 @@ const SET_PRODUCT: AdminProduct = {
       displayOrder: 0,
       conditionProduct: { id: 3, name: '막국수', status: ProductStatus.SOLD_OUT },
     },
+    {
+      id: 2,
+      name: '족발 소',
+      quantity: 1,
+      displayOrder: 1,
+      conditionProduct: { id: 4, name: '족발', status: ProductStatus.SOLD_OUT },
+    },
   ],
   linkedSets: [],
 };
@@ -72,7 +79,9 @@ const meta: Meta<typeof ProductCard> = {
   ],
   args: {
     product: PRODUCT,
-    onClick: fn(),
+    onStatusChange: fn(),
+    onEdit: fn(),
+    onDelete: fn(),
   },
 };
 
@@ -102,7 +111,7 @@ export const EmojiName: Story = {
 };
 
 export const DragPreview: Story = {
-  args: { product: { ...PRODUCT, name: LONG_KOREAN_NAME }, showStatusSelector: false, onClick: undefined },
+  args: { product: { ...PRODUCT, name: LONG_KOREAN_NAME }, onStatusChange: undefined, onEdit: undefined, onDelete: undefined },
 };
 
 export const MixedNameLengths: Story = {
