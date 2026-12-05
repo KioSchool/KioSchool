@@ -1,4 +1,4 @@
-import { closestCenter, DndContext, DragOverlay } from '@dnd-kit/core';
+import { DndContext, DragOverlay } from '@dnd-kit/core';
 import { useEffect, useState } from 'react';
 import styled from '@emotion/styled';
 import { useParams } from 'react-router-dom';
@@ -92,7 +92,7 @@ function AdminProduct() {
   const [editorState, setEditorState] = useState<ProductEditorState>(null);
 
   const { fetchProducts, fetchCategories, deleteProduct } = useAdminProducts(workspaceId);
-  const { products, categories, activeProduct, sensors, handleDragStart, handleDragOver, handleDragEnd } = useAdminProductDnd(workspaceId);
+  const { products, categories, activeProduct, sensors, collisionDetection, handleDragStart, handleDragOver, handleDragEnd } = useAdminProductDnd(workspaceId);
 
   const { ConfirmModal, confirm } = useConfirm({
     title: `해당 상품을 삭제하시겠습니까?`,
@@ -182,7 +182,13 @@ function AdminProduct() {
           </AddButtonGroup>
         </ProductAddButtonContainer>
 
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragOver={handleDragOver} onDragEnd={handleDragEnd}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={collisionDetection}
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
+          onDragEnd={handleDragEnd}
+        >
           <ContentLayout>
             <CategoryList>
               {categories.map((category) => (

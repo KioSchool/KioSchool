@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
-import { DragEndEvent, DragOverEvent, DragStartEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import {
+  closestCenter,
+  CollisionDetection,
+  DragEndEvent,
+  DragOverEvent,
+  DragStartEvent,
+  pointerWithin,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import { adminCategoriesAtom, adminProductsAtom } from '@jotai/admin/atoms';
 import { Product } from '@@types/index';
@@ -21,6 +31,26 @@ function useAdminProductDnd(workspaceId: string | undefined) {
       },
     }),
   );
+
+  // 카테고리 영역의 중심이 가운데 카드와 겹쳐 closestCenter만 쓰면 카테고리가 먼저 잡히므로, 상품 카드를 우선 판정한다
+  const collisionDetection: CollisionDetection = (args) => {
+    const isProduct = (id: string | number) => String(id).startsWith('product-');
+    const pointerCollisions = pointerWithin(args);
+
+    const productCollision = pointerCollisions.find((collision) => isProduct(collision.id));
+    if (productCollision) return [productCollision];
+
+    const categoryCollision = pointerCollisions.find((collision) => !isProduct(collision.id));
+    if (categoryCollision) {
+      const categoryProducts = args.droppableContainers.filter(
+        (container) => isProduct(container.id) && container.data.current?.sortable?.containerId === categoryCollision.id,
+      );
+      if (categoryProducts.length === 0) return [categoryCollision];
+      return closestCenter({ ...args, droppableContainers: categoryProducts });
+    }
+
+    return closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((container) => isProduct(container.id)) });
+  };
 
   const findCategoryOfProduct = (productId: number) => {
     const product = products.find((p) => p.id === productId);
@@ -138,6 +168,7 @@ function useAdminProductDnd(workspaceId: string | undefined) {
     categories,
     activeProduct,
     sensors,
+    collisionDetection,
     handleDragStart,
     handleDragOver,
     handleDragEnd,
