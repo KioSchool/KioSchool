@@ -10,10 +10,11 @@ import useFormattedTime from '@hooks/useFormattedTime';
 import useModal from '@hooks/useModal';
 import usePayOrderWithUndo from '@hooks/admin/usePayOrderWithUndo';
 import { extractMinFromDate } from '@utils/formatDate';
-import { isPostpaidOrder } from '@utils/tableBill';
+import { getAcceptButtonLabel } from '@utils/tableBill';
 import { Color } from '@resources/colors';
-import { CardContainer, OrderInfoContainer, DescriptionContainer, CardFooter, CheckIcon, CardText, TableNumberBadge } from '@styles/orderCardStyles';
+import { CardContainer, OrderInfoContainer, DescriptionContainer, CardFooter, CardText, TableNumberBadge } from '@styles/orderCardStyles';
 
+// 카드에 마우스를 올리면 CardContainer가 안쪽 요소를 전부 주황으로 칠하므로 버튼만 흰 바탕으로 뒤집는다
 const AcceptButton = styled.button`
   height: 24px;
   padding: 0 10px;
@@ -26,6 +27,11 @@ const AcceptButton = styled.button`
   color: ${Color.WHITE};
   background-color: ${Color.KIO_ORANGE};
   cursor: pointer;
+
+  div:hover > div > && {
+    color: ${Color.KIO_ORANGE};
+    background-color: ${Color.WHITE};
+  }
 `;
 
 interface OrderCardProps {
@@ -65,13 +71,9 @@ function NotPaidOrderCard({ order }: OrderCardProps) {
       <OrderDetailModal order={order} isModalOpen={isModalOpen} closeModal={closeModal} />
       <CardFooter>
         <TableNumberBadge>{`테이블 ${order.tableNumber}`}</TableNumberBadge>
-        {isPostpaidOrder(order) ? (
-          <AcceptButton type="button" onClick={checkClickHandler}>
-            주문 받기
-          </AcceptButton>
-        ) : (
-          <CheckIcon onClick={checkClickHandler} />
-        )}
+        <AcceptButton type="button" onClick={checkClickHandler}>
+          {getAcceptButtonLabel(order)}
+        </AcceptButton>
       </CardFooter>
     </CardContainer>
   );

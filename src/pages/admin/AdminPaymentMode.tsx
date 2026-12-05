@@ -4,11 +4,11 @@ import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
 import { toast } from 'react-toastify';
 import AppContainer from '@components/common/container/AppContainer';
-import NewCommonButton from '@components/common/button/NewCommonButton';
 import PayPreviewPanel from '@components/admin/account/preview/PayPreviewPanel';
 import PaymentModeOptionCard from '@components/admin/payment/PaymentModeOptionCard';
 import PostpaidPreviewPanel from '@components/admin/payment/PostpaidPreviewPanel';
 import PaymentAccountSummary from '@components/admin/payment/PaymentAccountSummary';
+import PaymentModeSaveNotice from '@components/admin/payment/PaymentModeSaveNotice';
 import useAdminUser from '@hooks/admin/useAdminUser';
 import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
 import useConfirm from '@hooks/useConfirm';
@@ -50,9 +50,8 @@ const Options = styled.div`
   ${rowFlex({ align: 'stretch' })}
 `;
 
-const ButtonContainer = styled.div`
-  ${rowFlex({ justify: 'center', align: 'center' })}
-`;
+const PREPAID_LABEL = '선불';
+const POSTPAID_LABEL = '후불';
 
 const getToPrepaidDescription = (inUseTableCount: number) => {
   if (inUseTableCount === 0) return '새 주문부터 송금을 받아요.';
@@ -125,20 +124,30 @@ function AdminPaymentMode() {
           </SectionHead>
           <Options role="radiogroup" aria-label="계산 방식">
             <PaymentModeOptionCard
-              kind="선불"
+              kind={PREPAID_LABEL}
               title="주문할 때 송금"
               description="손님이 주문하면서 바로 송금해요. 입금을 확인한 뒤 주문을 받아요."
               selected={!usePostpaid}
+              isCurrent={!savedPostpaid}
               onSelect={() => setPickedPostpaid(false)}
             />
             <PaymentModeOptionCard
-              kind="후불"
+              kind={POSTPAID_LABEL}
               title="나갈 때 한 번에 계산"
               description="손님은 송금 없이 주문해요. 나갈 때 계산서를 보고 한 번에 받아요."
               selected={usePostpaid}
+              isCurrent={savedPostpaid}
               onSelect={() => setPickedPostpaid(true)}
             />
           </Options>
+          {isChanged && (
+            <PaymentModeSaveNotice
+              modeLabel={usePostpaid ? POSTPAID_LABEL : PREPAID_LABEL}
+              isSaving={isSaving}
+              onRevert={() => setPickedPostpaid(null)}
+              onSave={handleSave}
+            />
+          )}
         </Section>
         <Section>
           <SectionHead>
@@ -156,11 +165,6 @@ function AdminPaymentMode() {
           </SectionHead>
           <PaymentAccountSummary account={account} />
         </Section>
-        <ButtonContainer>
-          <NewCommonButton size="sm" disabled={!isChanged || isSaving} onClick={handleSave}>
-            저장
-          </NewCommonButton>
-        </ButtonContainer>
       </Content>
       <SwitchConfirmModal />
     </AppContainer>

@@ -39,6 +39,17 @@ const Title = styled.span`
   font-weight: 700;
 `;
 
+const CurrentLabel = styled.span`
+  padding: 3px 8px;
+  border: 1px solid ${Color.BORDER_GREY};
+  border-radius: 12px;
+  background: ${Color.WHITE};
+  color: ${Color.TEXT_SUBTLE};
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+`;
+
 const Description = styled.span`
   color: ${Color.TEXT_SUBTLE};
   font-size: 14px;
@@ -50,15 +61,17 @@ interface PaymentModeOptionCardProps {
   title: string;
   description: string;
   selected: boolean;
+  isCurrent: boolean;
   onSelect: () => void;
 }
 
-function PaymentModeOptionCard({ kind, title, description, selected, onSelect }: PaymentModeOptionCardProps) {
+function PaymentModeOptionCard({ kind, title, description, selected, isCurrent, onSelect }: PaymentModeOptionCardProps) {
   return (
     <Card type="button" role="radio" aria-checked={selected} selected={selected} onClick={onSelect}>
       <Head>
         <Kind selected={selected}>{kind}</Kind>
         <Title>{title}</Title>
+        {isCurrent && <CurrentLabel>지금 쓰는 방식</CurrentLabel>}
         {selected && <RiCheckboxCircleFill size={22} color={Color.KIO_ORANGE} />}
         {!selected && <RiCheckboxBlankCircleLine size={22} color={Color.DISABLED_GREY} />}
       </Head>
