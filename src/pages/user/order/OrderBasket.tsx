@@ -10,15 +10,19 @@ import OrderStickyNavBar from '@components/user/order/OrderStickyNavBar';
 import { Color } from '@resources/colors';
 import { userOrderBasketAtom, userProductsAtom, userWorkspaceAtom } from '@jotai/user/atoms';
 import useOrder from '@hooks/user/useOrder';
+import useOrderErrorHandler from '@hooks/user/useOrderErrorHandler';
 import useReturnToOrderPage from '@hooks/user/useReturnToOrderPage';
-import { API_ERROR_CODES } from '@constants/errorCodes';
-import { isApiErrorCode } from '@utils/apiError';
 import { basketToGaItems, calculateBasketTotalAmount, getBasketItemsWithProduct } from '@utils/orderBasket';
 import { trackEvent } from '@utils/analytics';
 import { GA_CURRENCY, GA_EVENT } from '@constants/analytics';
 import { OrderCard, OrderCardDivider, OrderCardTitle } from '@components/user/order/orderCardStyles';
+import { OrderPaymentMethod, POSTPAID_PAYMENT_METHOD } from '@@types/index';
 
 const ORDER_UNAVAILABLE_MESSAGE = '아직 주문을 받을 수 없는 테이블입니다.\n직원에게 테이블 사용 시작을 요청해주세요.';
+
+// 송금 화면을 건너뛴 주문은 입금자명이 없어 운영진 화면에 이 이름으로 뜬다
+const ZERO_AMOUNT_CUSTOMER_NAME = '0원 주문';
+const POSTPAID_CUSTOMER_NAME = '후불 주문';
 
 const Container = styled.div`
   min-height: 100vh;
@@ -78,7 +82,8 @@ function OrderBasket() {
   const tableHash = searchParams.get('tableHash');
 
   const { createOrder, checkOrderAvailable } = useOrder();
-  const isCheckingRef = useRef(false);
+  const errorHandler = useOrderErrorHandler();
+  const isSubmittingRef = useRef(false);
 
   // 담긴 게 없으면 주문 화면으로 되돌린다.
   // 상품 목록에서 사라진 항목만 남은 경우도 "보여줄 게 없는" 상태이므로 같이 처리한다.
@@ -101,56 +106,51 @@ function OrderBasket() {
     setOrderBasket([]);
   };
 
-  const errorHandler = (error: unknown) => {
-    if (isApiErrorCode(error, API_ERROR_CODES.NOT_SELLABLE_PRODUCT)) {
-      alert('품절된 상품이 있습니다. 주문 화면으로 돌아갑니다.');
-      setOrderBasket([]);
-      return;
-    }
+  const createOrderAndComplete = (customerName: string, paymentMethod?: OrderPaymentMethod) => {
+    trackEvent(GA_EVENT.BEGIN_CHECKOUT, { items: basketToGaItems(orderBasket, productsMap), value: totalAmount, currency: GA_CURRENCY });
+
+    return createOrder(workspaceId, tableHash, orderBasket, customerName, paymentMethod)
+      .then((res) => {
+        navigate({
+          pathname: '/order-complete',
+          search: createSearchParams({
+            orderId: res.data.id.toString(),
+            workspaceId: workspaceId || '',
+            tableNo: tableNo || '',
+            tableHash: tableHash || '',
+          }).toString(),
+        });
+      })
+      .catch(errorHandler);
   };
 
   const proceedOrder = () => {
-    if (totalAmount === 0) {
-      trackEvent(GA_EVENT.BEGIN_CHECKOUT, { items: basketToGaItems(orderBasket, productsMap), value: totalAmount, currency: GA_CURRENCY });
-
-      createOrder(workspaceId, tableHash, orderBasket, '0원 주문')
-        .then((res) => {
-          navigate({
-            pathname: '/order-complete',
-            search: createSearchParams({
-              orderId: res.data.id.toString(),
-              workspaceId: workspaceId || '',
-              tableNo: tableNo || '',
-              tableHash: tableHash || '',
-            }).toString(),
-          });
-        })
-        .catch(errorHandler);
-
-      return;
-    }
+    if (workspace.workspaceSetting.usePostpaid) return createOrderAndComplete(POSTPAID_CUSTOMER_NAME, POSTPAID_PAYMENT_METHOD);
+    if (totalAmount === 0) return createOrderAndComplete(ZERO_AMOUNT_CUSTOMER_NAME);
 
     navigate({
       pathname: '/order-pay',
       search: createSearchParams(searchParams).toString(),
     });
+    return undefined;
   };
 
+  // 주문이 끝날 때까지 막아 두지 않으면 연달아 눌렀을 때 주문이 두 번 들어간다
   const navigateHandler = () => {
-    if (isCheckingRef.current) return;
-    isCheckingRef.current = true;
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
 
     checkOrderAvailable(workspaceId, tableNo)
       .then((isAvailable) => {
         if (!isAvailable) {
           alert(ORDER_UNAVAILABLE_MESSAGE);
-          return;
+          return undefined;
         }
 
-        proceedOrder();
+        return proceedOrder();
       })
       .finally(() => {
-        isCheckingRef.current = false;
+        isSubmittingRef.current = false;
       });
   };
 

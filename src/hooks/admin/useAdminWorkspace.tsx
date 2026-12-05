@@ -86,6 +86,12 @@ function useAdminWorkspace() {
       });
   };
 
+  const updateWorkspacePostpaidSetting = (workspaceId: number, usePostpaid: boolean) => {
+    return adminApi.put<Workspace>('/workspace/setting/postpaid', { workspaceId, usePostpaid }).then((res) => {
+      setAdminWorkspace(res.data);
+    });
+  };
+
   const updateWorkspaceInfo = (workspaceId: number, name: string, description: string, notice?: string) => {
     return adminApi.put<Workspace>('/workspace/info', {
       workspaceId,
@@ -148,6 +154,7 @@ function useAdminWorkspace() {
     fetchWorkspaceAccess,
     updateWorkspaceTableCount,
     updateWorkspaceOrderSetting,
+    updateWorkspacePostpaidSetting,
     updateWorkspaceInfoAndImage,
     updateWorkspaceOnboarding,
     fetchWorkspaceTables,

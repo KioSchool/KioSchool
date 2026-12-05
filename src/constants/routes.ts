@@ -20,6 +20,7 @@ export const ORDER_ROUTES = {
   ORDER_WAIT: '/order-wait',
   ORDER_COMPLETE: '/order-complete',
   ORDER_HISTORY: '/order-history',
+  BILL_PAY: '/bill-pay',
 } as const;
 
 export const ADMIN_ROUTES = {
@@ -29,6 +30,7 @@ export const ADMIN_ROUTES = {
 
   WORKSPACE: '/admin/workspace/:workspaceId',
   WORKSPACE_EDIT: '/admin/workspace/:workspaceId/edit',
+  WORKSPACE_PAYMENT_MODE: '/admin/workspace/:workspaceId/payment',
 
   ORDER_REALTIME: '/admin/workspace/:workspaceId/order/realtime',
   TABLE_REALTIME: '/admin/workspace/:workspaceId/table/realtime',
