@@ -268,6 +268,8 @@ export interface User {
   id: number;
   createdAt: string;
   updatedAt: string;
+  // 동의 기능 전에 가입해 개인정보 동의 기록이 없는 계정. 이 값을 모르는 예전 API는 보내지 않는다
+  privacyConsentRequired?: boolean;
 }
 
 export interface Account {
