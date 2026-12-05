@@ -18,12 +18,33 @@ const Container = styled.div`
   ${colFlex({ align: 'center' })}
 `;
 
-const Title = styled.h1`
+const Header = styled.div`
   width: 100%;
+  margin-bottom: 4px;
+  gap: 8px;
+  ${colFlex()}
+`;
+
+const NewTag = styled.p`
+  margin: 0;
+  color: ${Color.KIO_ORANGE_DARK};
+  font-size: 13px;
+  font-weight: 700;
+`;
+
+const Title = styled.h1`
   margin: 0;
   color: ${OnboardingColor.TITLE_TEXT};
   font-size: 18px;
   line-height: 1.3;
+`;
+
+const Description = styled.p`
+  margin: 0;
+  color: ${Color.TEXT_SUBTLE};
+  font-size: 14px;
+  line-height: 22px;
+  white-space: pre-line;
 `;
 
 const ErrorMessage = styled.div`
@@ -35,6 +56,9 @@ const ErrorMessage = styled.div`
 `;
 
 const SUBMIT_FAILURE_MESSAGE = '동의를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+
+const CONSENT_DESCRIPTION =
+  '가입할 때 개인정보 수집·이용 동의와 만 14세 확인을 받기 시작했습니다.\n전에 가입한 계정도 한 번 동의해 주세요. 수집하는 정보는 가입 때와 같습니다.';
 
 function AdminPrivacyConsent() {
   const { recordPrivacyConsent } = useAdminUser();
@@ -62,7 +86,11 @@ function AdminPrivacyConsent() {
   return (
     <AppContainer useFlex={colFlex({ justify: 'center', align: 'center' })} useTitle={false} useFullHeight={true}>
       <Container>
-        <Title>개인정보 수집·이용 동의</Title>
+        <Header>
+          <NewTag>새로 생긴 동의</NewTag>
+          <Title>계속하기 전에 동의가 필요합니다</Title>
+          <Description>{CONSENT_DESCRIPTION}</Description>
+        </Header>
         <PrivacyConsentFields
           variant="admin"
           isAgeConfirmed={isAgeConfirmed}
