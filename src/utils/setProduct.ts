@@ -1,4 +1,4 @@
-import { SetProductComponentRequest } from '@@types/index';
+import { AdminProduct, SetProductComponentRequest } from '@@types/index';
 import { SetProductComponentFormValue, SetProductFormValue } from '@@types/setProduct';
 
 export const MIN_SET_SALE_PRICE = 1;
@@ -19,6 +19,15 @@ export function getSetSalePrice(originalPrice: number, discountPrice: number): n
 export function getSetDiscountRate(originalPrice: number, discountPrice: number): number {
   if (originalPrice <= 0 || discountPrice <= 0) return 0;
   return Math.round((discountPrice / originalPrice) * 100);
+}
+
+// 연결하지 않은 구성품은 가격을 알 수 없어 합계에서 빠지므로 정가 힌트로만 쓴다
+export function getLinkedComponentsPrice(components: SetProductComponentFormValue[], products: AdminProduct[]): number {
+  return components.reduce((total, component) => {
+    const linkedProduct = products.find((product) => product.id === component.conditionProductId);
+    if (!linkedProduct) return total;
+    return total + linkedProduct.price * component.quantity;
+  }, 0);
 }
 
 export function createEmptySetComponent(key: string): SetProductComponentFormValue {

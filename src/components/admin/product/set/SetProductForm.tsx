@@ -195,7 +195,7 @@ function SetProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel }
             onChange={handleChangeComponent}
             onDelete={handleDeleteComponent}
           />
-          <SetProductPriceFields value={value} onChange={setValue} />
+          <SetProductPriceFields value={value} products={products} onChange={setValue} />
         </Fields>
 
         <PreviewArea>

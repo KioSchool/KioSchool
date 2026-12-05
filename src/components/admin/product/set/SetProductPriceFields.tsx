@@ -3,8 +3,9 @@ import styled from '@emotion/styled';
 import NewAppInput from '@components/common/input/NewAppInput';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
+import { AdminProduct } from '@@types/index';
 import { SetProductFormValue } from '@@types/setProduct';
-import { getSetDiscountRate, getSetSalePrice, parseSetPrice } from '@utils/setProduct';
+import { getLinkedComponentsPrice, getSetDiscountRate, getSetSalePrice, parseSetPrice } from '@utils/setProduct';
 
 const Section = styled.section`
   gap: 16px;
@@ -59,9 +60,38 @@ const LabelDescription = styled.span`
   color: ${Color.TEXT_SUBTLE};
 `;
 
+const LinkedPriceHint = styled.div`
+  font-size: 12px;
+  color: ${Color.TEXT_SUBTLE};
+  gap: 6px;
+  ${rowFlex({ align: 'center' })}
+`;
+
+const LinkedPriceNotice = styled.div`
+  font-size: 11px;
+  color: ${Color.TEXT_HINT};
+`;
+
+const ApplyButton = styled.button`
+  padding: 2px 6px;
+  border: 1px solid ${Color.BORDER_GREY};
+  border-radius: 6px;
+  background: ${Color.WHITE};
+  font-size: 11px;
+  font-weight: 700;
+  color: ${Color.KIO_ORANGE_DARK};
+  cursor: pointer;
+
+  &:hover {
+    background: ${Color.KIO_ORANGE_FAINT};
+  }
+`;
+
 const InputArea = styled.div`
   width: 220px;
   flex-shrink: 0;
+  gap: 6px;
+  ${colFlex()}
 `;
 
 const SalePriceRow = styled.div`
@@ -98,10 +128,14 @@ const SalePrice = styled.strong`
 
 interface SetProductPriceFieldsProps {
   value: SetProductFormValue;
+  products: AdminProduct[];
   onChange: (value: SetProductFormValue) => void;
 }
 
-function SetProductPriceFields({ value, onChange }: SetProductPriceFieldsProps) {
+function SetProductPriceFields({ value, products, onChange }: SetProductPriceFieldsProps) {
+  const linkedComponentsPrice = getLinkedComponentsPrice(value.components, products);
+  const hasLinkedPriceHint = linkedComponentsPrice > 0 && value.originalPrice !== String(linkedComponentsPrice);
+  const hasUnlinkedComponent = value.components.some((component) => component.conditionProductId === null);
   const originalPrice = parseSetPrice(value.originalPrice) ?? 0;
   const discountPrice = parseSetPrice(value.discountPrice) ?? 0;
   const salePrice = Math.max(getSetSalePrice(originalPrice, discountPrice), 0);
@@ -123,10 +157,19 @@ function SetProductPriceFields({ value, onChange }: SetProductPriceFieldsProps) 
             <NewAppInput
               value={value.originalPrice}
               inputMode="numeric"
-              placeholder="0"
+              placeholder={linkedComponentsPrice > 0 ? String(linkedComponentsPrice) : '0'}
               width="100%"
               onChange={(event) => onChange({ ...value, originalPrice: event.target.value.replace(/[^0-9]/g, '') })}
             />
+            {hasLinkedPriceHint && (
+              <LinkedPriceHint>
+                단품 가격 합계 {linkedComponentsPrice.toLocaleString()}원
+                <ApplyButton type="button" onClick={() => onChange({ ...value, originalPrice: String(linkedComponentsPrice) })}>
+                  정가로 입력
+                </ApplyButton>
+              </LinkedPriceHint>
+            )}
+            {hasLinkedPriceHint && hasUnlinkedComponent && <LinkedPriceNotice>연결 메뉴가 없는 구성품은 합계에서 빠져요.</LinkedPriceNotice>}
           </InputArea>
         </PriceRow>
         <PriceRow>
