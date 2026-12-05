@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { RiCheckLine, RiEyeLine, RiEyeOffLine } from '@remixicon/react';
 import { Color } from '@resources/colors';
@@ -67,10 +67,16 @@ interface AuthInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   isDone?: boolean;
 }
 
-function AuthInput({ isError = false, isDone = false, type, ...inputProps }: AuthInputProps) {
+function AuthInput({ isError = false, isDone = false, type, autoFocus, ...inputProps }: AuthInputProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [isPasswordShown, setIsPasswordShown] = useState(false);
   const isPassword = type === 'password';
   const inputType = isPassword && isPasswordShown ? 'text' : type;
+
+  useEffect(() => {
+    // 첫 로드에는 앱 셸이 #root를 감춘 채 그려 React의 autoFocus가 무시된다. 셸을 걷는 layout effect 뒤에 맞춘다
+    if (autoFocus) inputRef.current?.focus();
+  }, [autoFocus]);
 
   const handleVisibilityClick = () => {
     setIsPasswordShown((prev) => !prev);
@@ -78,7 +84,7 @@ function AuthInput({ isError = false, isDone = false, type, ...inputProps }: Aut
 
   return (
     <Container isError={isError} isDone={isDone}>
-      <Input {...inputProps} type={inputType} isDone={isDone} readOnly={isDone || inputProps.readOnly} aria-invalid={isError} />
+      <Input {...inputProps} ref={inputRef} type={inputType} isDone={isDone} readOnly={isDone || inputProps.readOnly} aria-invalid={isError} />
       {isPassword && (
         <VisibilityButton type="button" onClick={handleVisibilityClick} aria-label={isPasswordShown ? '비밀번호 숨기기' : '비밀번호 보기'}>
           {isPasswordShown && <RiEyeOffLine size={20} />}

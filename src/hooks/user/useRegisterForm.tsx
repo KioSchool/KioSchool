@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useRegister from '@hooks/user/useRegister';
 import { getApiErrorMessage } from '@utils/apiError';
+import { PASSWORD_MISMATCH_MESSAGE, PASSWORD_RULE_HELP, getPasswordRuleError, hasAuthErrors, pickAuthNote } from '@utils/authValidation';
 import { USER_ROUTES } from '@constants/routes';
-import type { AuthFieldNote } from '@components/user/auth/AuthField';
 
 type RegisterValueKey = 'name' | 'loginId' | 'password' | 'passwordConfirm' | 'email' | 'code';
 type RegisterErrorKey = RegisterValueKey | 'form';
@@ -12,39 +12,18 @@ type RegisterErrors = Partial<Record<RegisterErrorKey, string>>;
 const INITIAL_VALUES: Record<RegisterValueKey, string> = { name: '', loginId: '', password: '', passwordConfirm: '', email: '', code: '' };
 
 const LOGIN_ID_REGEX = /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z\d]{4,20}$/;
-const PASSWORD_REGEX = /^(?=.*[a-zA-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])[a-zA-Z\d!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]{8,20}$/;
 
 const REGISTER_HELP = {
   LOGIN_ID: '영문, 숫자를 섞어 4~20자',
-  PASSWORD: '영문, 숫자, 특수문자를 섞어 8~20자',
   EMAIL: '학교 메일로만 가입할 수 있습니다.',
   CODE_SENT: '인증코드를 보냈습니다. 안 오면 스팸함을 확인해 주세요.',
 } as const;
-
-const PASSWORD_MISMATCH_MESSAGE = '비밀번호가 서로 다릅니다.';
 
 function getLoginIdError(loginId: string): string {
   if (!loginId) return '아이디를 입력해 주세요.';
   if (loginId.includes(' ')) return '아이디에 띄어쓰기를 넣을 수 없습니다.';
   if (!LOGIN_ID_REGEX.test(loginId)) return '영문, 숫자를 섞어 4~20자로 입력해 주세요.';
   return '';
-}
-
-function getPasswordRuleError(password: string): string {
-  if (password.includes(' ')) return '비밀번호에 띄어쓰기를 넣을 수 없습니다.';
-  if (password && !PASSWORD_REGEX.test(password)) return '영문, 숫자, 특수문자를 섞어 8~20자로 입력해 주세요.';
-  return '';
-}
-
-function pickNote(error: string | undefined, success: string, help: string): AuthFieldNote | null {
-  if (error) return { text: error, kind: 'error' };
-  if (success) return { text: success, kind: 'success' };
-  if (help) return { text: help, kind: 'help' };
-  return null;
-}
-
-function hasErrors(errors: RegisterErrors): boolean {
-  return Object.values(errors).some(Boolean);
 }
 
 function useRegisterForm() {
@@ -127,7 +106,7 @@ function useRegisterForm() {
 
     const found = findFieldErrors();
     if (!values.email.trim()) found.email = '학교 이메일을 입력해 주세요.';
-    if (hasErrors(found)) {
+    if (hasAuthErrors(found)) {
       showErrors(found);
       return;
     }
@@ -166,7 +145,7 @@ function useRegisterForm() {
     const found = findFieldErrors();
     if (!isVerified) found.email = '학교 메일 인증을 마쳐 주세요.';
     if (!isConsentChecked) found.form = '만 14세 이상 확인과 개인정보 수집·이용 동의가 필요합니다.';
-    if (hasErrors(found)) {
+    if (hasAuthErrors(found)) {
       showErrors(found);
       return;
     }
@@ -205,12 +184,12 @@ function useRegisterForm() {
   const emailHelp = isCodeSent ? REGISTER_HELP.CODE_SENT : REGISTER_HELP.EMAIL;
 
   const notes = {
-    name: pickNote(errors.name, '', ''),
-    loginId: pickNote(errors.loginId, loginIdSuccess, REGISTER_HELP.LOGIN_ID),
-    password: pickNote(errors.password || passwordLiveError, '', REGISTER_HELP.PASSWORD),
-    passwordConfirm: pickNote(errors.passwordConfirm || passwordConfirmLiveError, '', ''),
-    email: pickNote(errors.email, emailSuccess, emailHelp),
-    code: pickNote(errors.code, '', ''),
+    name: pickAuthNote(errors.name, '', ''),
+    loginId: pickAuthNote(errors.loginId, loginIdSuccess, REGISTER_HELP.LOGIN_ID),
+    password: pickAuthNote(errors.password || passwordLiveError, '', PASSWORD_RULE_HELP),
+    passwordConfirm: pickAuthNote(errors.passwordConfirm || passwordConfirmLiveError, '', ''),
+    email: pickAuthNote(errors.email, emailSuccess, emailHelp),
+    code: pickAuthNote(errors.code, '', ''),
   };
 
   return {
