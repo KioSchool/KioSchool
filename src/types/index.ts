@@ -124,6 +124,31 @@ export interface Workspace {
   memo: string;
 }
 
+export const PRACTICE_STATUS = {
+  RUNNING: 'running',
+  DONE: 'done',
+  SKIPPED: 'skipped',
+} as const;
+
+export type PracticeStatus = typeof PRACTICE_STATUS[keyof typeof PRACTICE_STATUS];
+
+export interface OnboardingPractice {
+  status: PracticeStatus;
+  step: number;
+  sessionId: number | null;
+  inUseSessionId: number | null;
+  handledOrderCount: number;
+}
+
+// 서버에 없는 온보딩 진행 기록. 주점마다 브라우저에 남는다.
+export interface OnboardingLocalProgress {
+  paymentSaved: boolean;
+  qrDownloaded: boolean;
+  deferred: boolean;
+  practice: OnboardingPractice | null;
+  reportedSteps: string[];
+}
+
 export interface FocalPoint {
   x: number;
   y: number;

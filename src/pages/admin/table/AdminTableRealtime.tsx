@@ -13,8 +13,11 @@ import TableSettingsSidebar from '@components/admin/order/table-manage/setting/T
 import AppContainer from '@components/common/container/AppContainer';
 import RightSidebarModal from '@components/common/modal/RightSidebarModal';
 import OnboardingStepHint from '@components/admin/workspace/onboarding/OnboardingStepHint';
-import { ONBOARDING_MIN_TABLE_COUNT, ONBOARDING_STEP } from '@components/admin/workspace/onboarding/onboardingData';
+import PracticeStepHint from '@components/admin/workspace/onboarding/PracticeStepHint';
+import { ONBOARDING_MIN_TABLE_COUNT, ONBOARDING_STEP, PRACTICE_PAGE } from '@components/admin/workspace/onboarding/onboardingData';
 import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
+import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
+import usePracticeTracker from '@hooks/admin/usePracticeTracker';
 import useQuickStartTableSession from '@hooks/admin/useQuickStartTableSession';
 import useTableFilter, { TABLE_FILTER } from '@hooks/admin/useTableFilter';
 import useTableLayoutSave from '@hooks/admin/useTableLayoutSave';
@@ -34,7 +37,8 @@ import { Color } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import { trackEvent } from '@utils/analytics';
-import { isOnboardingStepCompleted } from '@utils/onboarding';
+import { isTableLayoutCompleted, needsQrDownload } from '@utils/onboarding';
+import { getRunningPracticeStep } from '@utils/onboardingPractice';
 import { RIGHT_SIDEBAR_ACTION, Table } from '@@types/index';
 
 const UNPLACED_NOTICE_TOAST_ID = 'unplaced-table-notice';
@@ -81,9 +85,12 @@ function AdminTableRealtime() {
 
   const tables = useAtomValue(adminTablesAtom);
   const setAdminTables = useSetAtom(adminTablesAtom);
-  const isTablesOnboardingCompleted = isOnboardingStepCompleted(workspace, ONBOARDING_STEP.TABLES, tables);
-  const needsTablesOnboarding = workspace.isOnboarding && !isTablesOnboardingCompleted && workspace.tableCount < ONBOARDING_MIN_TABLE_COUNT;
-  const needsTableLayoutOnboarding = workspace.isOnboarding && !isTablesOnboardingCompleted && workspace.tableCount >= ONBOARDING_MIN_TABLE_COUNT;
+  const { progress } = useOnboardingProgress();
+  const isTableLayoutOnboardingCompleted = isTableLayoutCompleted(workspace, tables);
+  const isQrOnboardingStep = needsQrDownload(workspace, progress, tables);
+  const isPracticeRunning = getRunningPracticeStep(progress.practice) > 0;
+  const needsTablesOnboarding = workspace.isOnboarding && !isTableLayoutOnboardingCompleted && workspace.tableCount < ONBOARDING_MIN_TABLE_COUNT;
+  const needsTableLayoutOnboarding = workspace.isOnboarding && !isTableLayoutOnboardingCompleted && workspace.tableCount >= ONBOARDING_MIN_TABLE_COUNT;
   const viewMode = isMobile ? TABLE_VIEW.LIST : storedViewMode;
   const selectedTable = tables.find((table) => table.tableNumber === Number(tableNo));
   const { orders, fetchOrders } = useTableOrders(workspaceId, selectedTable?.orderSession?.id);
@@ -100,6 +107,8 @@ function AdminTableRealtime() {
   };
 
   const { quickStartSession, startingTableNumber } = useQuickStartTableSession({ workspaceId, viewMode, refetchTables: fetchTables });
+
+  usePracticeTracker(workspaceId);
 
   const handleManualRefresh = () => {
     fetchTables();
@@ -195,6 +204,7 @@ function AdminTableRealtime() {
     const changedPositionByTableId = new Map(changes.map(({ tableId, position }) => [tableId, position]));
     const completesTableOnboarding =
       workspace.isOnboarding &&
+      progress.qrDownloaded &&
       workspace.tableCount >= ONBOARDING_MIN_TABLE_COUNT &&
       tables.length === workspace.tableCount &&
       tables.some((table) => (changedPositionByTableId.has(table.id) ? changedPositionByTableId.get(table.id) : table.position) != null);
@@ -262,11 +272,12 @@ function AdminTableRealtime() {
   return (
     <AppContainer useFlex={colFlex({ justify: 'start', align: 'center' })}>
       <>
-        <OnboardingStepHint step={ONBOARDING_STEP.TABLES} width="1000px" />
+        {isPracticeRunning && <PracticeStepHint page={PRACTICE_PAGE.TABLE} width="1000px" />}
+        {!isPracticeRunning && <OnboardingStepHint step={ONBOARDING_STEP.TABLES} width="1000px" />}
         <TableSessionGuideBanner />
         <TableManageTopBar
           showFilters={!isEditing}
-          highlightSettings={needsTablesOnboarding}
+          highlightSettings={needsTablesOnboarding || isQrOnboardingStep}
           highlightLayout={needsTableLayoutOnboarding && viewMode !== TABLE_VIEW.LAYOUT}
           filterType={filterType}
           filterCounts={counts}

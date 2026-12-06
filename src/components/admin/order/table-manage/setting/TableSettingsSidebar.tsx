@@ -6,6 +6,7 @@ import { RIGHT_SIDEBAR_ACTION } from '@@types/index';
 import { adminWorkspaceAtom, adminTablesAtom } from '@jotai/admin/atoms';
 import { externalSidebarAtom } from '@jotai/atoms';
 import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
+import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
 import { ONBOARDING_MIN_TABLE_COUNT } from '@components/admin/workspace/onboarding/onboardingData';
@@ -49,6 +50,7 @@ function TableSettingsSidebar() {
   const tables = useAtomValue(adminTablesAtom);
   const setExternalSidebar = useSetAtom(externalSidebarAtom);
   const { updateWorkspaceTableCount, updateWorkspaceOrderSetting } = useAdminWorkspace();
+  const { progress } = useOnboardingProgress();
   const navigate = useNavigate();
 
   const [tableCount, setTableCount] = useState(workspace.tableCount || 1);
@@ -99,17 +101,18 @@ function TableSettingsSidebar() {
 
     const hasPlacedRemainingTable = tables.some((table) => table.tableNumber <= tableCount && table.position != null);
     const shouldContinueTableOnboarding = workspace.isOnboarding && tableCount >= ONBOARDING_MIN_TABLE_COUNT;
-    const shouldReturnToOnboarding = shouldContinueTableOnboarding && hasPlacedRemainingTable;
+    const shouldReturnToOnboarding = shouldContinueTableOnboarding && hasPlacedRemainingTable && progress.qrDownloaded;
 
     try {
       await Promise.all([updateWorkspaceTableCount(workspaceId, tableCount), updateWorkspaceOrderSetting(workspaceId, isTimeLimited, timeLimitMinutes)]);
 
       if (shouldReturnToOnboarding) {
+        setExternalSidebar({ action: RIGHT_SIDEBAR_ACTION.CLOSE });
         navigate(getAdminWorkspacePath(workspace.id));
         return;
       }
 
-      if (shouldContinueTableOnboarding) {
+      if (shouldContinueTableOnboarding && !hasPlacedRemainingTable) {
         setExternalSidebar({ action: RIGHT_SIDEBAR_ACTION.CLOSE });
       }
     } catch (error) {

@@ -6,11 +6,14 @@ import { colFlex } from '@styles/flexStyles';
 import { TABLE_VIEW_HEIGHT_PX } from '@constants/layout';
 import { adminWorkspaceAtom, TableView } from '@jotai/admin/atoms';
 import { useTableSession } from '@hooks/admin/useTableSession';
+import useOnboardingPractice from '@hooks/admin/useOnboardingPractice';
 import useConfirm from '@hooks/useConfirm';
 import TableBillModal from '@components/admin/order/table-manage/bill/TableBillModal';
 import { getTableStatus } from '@utils/tableStatus';
 import { formatCurrency } from '@utils/formatNumber';
 import { getBillOrders, getOrdersTotal } from '@utils/tableBill';
+import { PRACTICE_STEP } from '@utils/onboardingPractice';
+import { PRACTICE_TABLE_NUMBER } from '@components/admin/workspace/onboarding/onboardingData';
 import { Order, Table } from '@@types/index';
 import TableDetailHeader from './TableDetailHeader';
 import TableUsageSummary from './TableUsageSummary';
@@ -86,6 +89,16 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
   const [isBillOpen, setIsBillOpen] = useState(false);
   const billOrders = getBillOrders(orders);
   const hasBill = Boolean(session) && billOrders.length > 0;
+  const { practiceStep, isPracticeSession, endPracticeSession } = useOnboardingPractice(workspaceId);
+  const isPracticeTable = practiceStep > 0 && table.tableNumber === PRACTICE_TABLE_NUMBER;
+  const isPracticeSessionOpen = isPracticeSession(session?.id);
+  const isPracticeEndStep = isPracticeTable && practiceStep === PRACTICE_STEP.END;
+  const practiceHighlight = {
+    qr: isPracticeSessionOpen && practiceStep === PRACTICE_STEP.ORDER,
+    start: isPracticeTable && !session && practiceStep === PRACTICE_STEP.START,
+    end: (isPracticeTable && Boolean(session) && practiceStep === PRACTICE_STEP.START) || (isPracticeEndStep && !hasBill),
+    bill: isPracticeEndStep && hasBill,
+  };
 
   const {
     selectedTimeLimit,
@@ -116,6 +129,11 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
   });
 
   const handleEnd = async () => {
+    if (isPracticeSessionOpen) {
+      endPracticeSession(refetchTable);
+      return;
+    }
+
     if (!hasBill) {
       handleEndSession();
       return;
@@ -126,6 +144,12 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
   };
 
   const handleSettle = () => {
+    if (isPracticeSessionOpen) {
+      setIsBillOpen(false);
+      endPracticeSession(refetchTable);
+      return;
+    }
+
     endSession(() => setIsBillOpen(false));
   };
 
@@ -140,7 +164,7 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
     <Wrapper>
       <Panel>
         <ScrollBody>
-          <TableDetailHeader table={table} status={status} workspaceId={workspaceId} workspaceName={workspaceName} />
+          <TableDetailHeader table={table} status={status} workspaceId={workspaceId} workspaceName={workspaceName} highlightQr={practiceHighlight.qr} />
           {session ? (
             <>
               <TableUsageSummary session={session} status={status} />
@@ -166,6 +190,9 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
           onStart={handleStartSession}
           onEnd={handleEnd}
           onOpenBill={() => setIsBillOpen(true)}
+          highlightStart={practiceHighlight.start}
+          highlightEnd={practiceHighlight.end}
+          highlightBill={practiceHighlight.bill}
         />
       </Panel>
       <EndSessionConfirmModal />

@@ -1,7 +1,7 @@
 import { atom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import { defaultBanksValue, defaultDashboardValue, defaultUserValue, defaultWorkspaceValue } from '@@types/defaultValues';
-import { Bank, DashboardResponse, Order, Product, ProductCategory, Table, User, Workspace } from '@@types/index';
+import { Bank, DashboardResponse, OnboardingLocalProgress, Order, Product, ProductCategory, Table, User, Workspace } from '@@types/index';
 
 export const adminTablesAtom = atom<Table[]>([]);
 export const adminOrdersAtom = atom<Order[]>([]);
@@ -27,6 +27,14 @@ export const adminTableViewModeAtom = atomWithStorage<TableView>('adminTableView
 });
 
 export const adminUserAtom = atom<User>(defaultUserValue);
+
+// 키는 주점 id. 계산 방식 저장·QR 다운로드·개점 연습처럼 서버가 모르는 온보딩 진행을 들고 있다.
+export const adminOnboardingProgressAtom = atomWithStorage<Record<string, OnboardingLocalProgress>>('adminOnboardingProgress', {}, undefined, {
+  getOnInit: true,
+});
+
+// 연습을 끝내는 중에는 폴링으로 받은 테이블 상태로 진행을 다시 판정하지 않는다(같은 끝내기가 두 번 돈다).
+export const adminPracticeBusyAtom = atom(false);
 
 interface AcquisitionSurveyState {
   userId: number;

@@ -5,6 +5,7 @@ import {
   Bank,
   DashboardResponse,
   Order,
+  OnboardingLocalProgress,
   OrderProduct,
   OrderProductBase,
   OrderStatus,
@@ -179,6 +180,14 @@ export const defaultWorkspaceSetting: WorkspaceSetting = {
   id: 0,
   createdAt: '',
   updatedAt: '',
+};
+
+export const defaultOnboardingLocalProgress: OnboardingLocalProgress = {
+  paymentSaved: false,
+  qrDownloaded: false,
+  deferred: false,
+  practice: null,
+  reportedSteps: [],
 };
 
 export const defaultWorkspaceValue: Workspace = {

@@ -5,6 +5,7 @@ import { colFlex, rowFlex } from '@styles/flexStyles';
 import useModal from '@hooks/useModal';
 import StatusBadge from '@components/admin/order/table-manage/common/StatusBadge';
 import TableQrModal from '@components/admin/order/table-manage/qrcode/TableQrModal';
+import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
 import { TableStatus } from '@utils/tableStatus';
 import { Table } from '@@types/index';
 
@@ -26,11 +27,13 @@ const TableName = styled.div`
   color: ${Color.GREY};
 `;
 
+const QR_BUTTON_RADIUS_PX = 20;
+
 const QrButton = styled.button<{ isActive: boolean }>`
   height: 28px;
   box-sizing: border-box;
   padding: 0 10px;
-  border-radius: 20px;
+  border-radius: ${QR_BUTTON_RADIUS_PX}px;
   background-color: ${Color.WHITE};
   border: 1px solid ${({ isActive }) => (isActive ? Color.KIO_ORANGE : Color.HEAVY_GREY)};
   color: ${({ isActive }) => (isActive ? Color.KIO_ORANGE : Color.GREY)};
@@ -51,9 +54,10 @@ interface TableDetailHeaderProps {
   status: TableStatus;
   workspaceId: string | undefined;
   workspaceName: string;
+  highlightQr?: boolean;
 }
 
-function TableDetailHeader({ table, status, workspaceId, workspaceName }: TableDetailHeaderProps) {
+function TableDetailHeader({ table, status, workspaceId, workspaceName, highlightQr = false }: TableDetailHeaderProps) {
   const { isModalOpen, openModal, closeModal } = useModal();
   const isActive = Boolean(table.orderSession);
 
@@ -61,13 +65,17 @@ function TableDetailHeader({ table, status, workspaceId, workspaceName }: TableD
     <Container>
       <TopRow>
         <TableName>{table.tableNumber}번 테이블</TableName>
-        <QrButton type="button" isActive={isActive} onClick={openModal}>
-          <RiQrCodeLine size={14} />
-          QR
-        </QrButton>
+        <OnboardingActionHighlight active={highlightQr} borderRadius={QR_BUTTON_RADIUS_PX}>
+          <QrButton type="button" isActive={isActive} onClick={openModal}>
+            <RiQrCodeLine size={14} />
+            QR
+          </QrButton>
+        </OnboardingActionHighlight>
       </TopRow>
       <StatusBadge status={status} />
-      {isModalOpen && <TableQrModal workspaceId={workspaceId} workspaceName={workspaceName} table={table} onClose={closeModal} />}
+      {isModalOpen && (
+        <TableQrModal workspaceId={workspaceId} workspaceName={workspaceName} table={table} showPracticeGuide={highlightQr} onClose={closeModal} />
+      )}
     </Container>
   );
 }

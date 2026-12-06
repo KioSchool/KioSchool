@@ -1,9 +1,12 @@
-import { Table, Workspace } from '@@types/index';
+import { OnboardingLocalProgress, PRACTICE_STATUS, Table, Workspace } from '@@types/index';
 import {
+  ONBOARDING_ACTION,
   ONBOARDING_MIN_TABLE_COUNT,
   ONBOARDING_STEP,
+  ONBOARDING_STEP_CARDS,
   OnboardingStep,
   OnboardingStepDefinition,
+  PRACTICE_TABLE_NUMBER,
   StepActionItem,
 } from '@components/admin/workspace/onboarding/onboardingData';
 import { ROUTES_PATH_KR_MAP } from '@constants/data/urlMapData';
@@ -11,8 +14,10 @@ import { ADMIN_ROUTES } from '@constants/routes';
 
 export const ONBOARDING_STEP_DEFINITIONS: OnboardingStepDefinition[] = [
   { step: ONBOARDING_STEP.INFO, label: '기본 정보' },
+  { step: ONBOARDING_STEP.PAYMENT, label: '계산 방식' },
   { step: ONBOARDING_STEP.TABLES, label: '테이블 설정' },
   { step: ONBOARDING_STEP.MENU, label: '상품 등록' },
+  { step: ONBOARDING_STEP.PRACTICE, label: '개점 연습' },
   { step: ONBOARDING_STEP.COMPLETE, label: '완료' },
 ];
 
@@ -22,11 +27,25 @@ function hasWorkspaceInfoCompleted(workspace: Workspace): boolean {
   return Boolean(workspace.name.trim()) && Boolean(workspace.description.trim()) && hasWorkspaceImage;
 }
 
-function hasWorkspaceTablesCompleted(workspace: Workspace, tables?: Table[]): boolean {
+function hasPaymentCompleted(workspace: Workspace, progress: OnboardingLocalProgress): boolean {
+  return progress.paymentSaved || Boolean(workspace.workspaceSetting?.usePostpaid);
+}
+
+export function isTableLayoutCompleted(workspace: Workspace, tables?: Table[]): boolean {
   if (workspace.tableCount < ONBOARDING_MIN_TABLE_COUNT) return false;
   if (!tables) return true;
 
   return tables.length === workspace.tableCount && tables.some((table) => table.position != null);
+}
+
+export function needsQrDownload(workspace: Workspace, progress: OnboardingLocalProgress, tables: Table[]): boolean {
+  return workspace.isOnboarding && isTableLayoutCompleted(workspace, tables) && !progress.qrDownloaded;
+}
+
+function hasPracticeCompleted(progress: OnboardingLocalProgress): boolean {
+  const status = progress.practice?.status;
+
+  return status === PRACTICE_STATUS.DONE || status === PRACTICE_STATUS.SKIPPED;
 }
 
 function getAdminWorkspaceRoute(pathTemplate: string, workspaceId: number, query?: Record<string, string>) {
@@ -39,71 +58,60 @@ function getAdminWorkspaceRoute(pathTemplate: string, workspaceId: number, query
   return `${path}?${new URLSearchParams(query).toString()}`;
 }
 
+function navigateAction(label: string, path: string): StepActionItem {
+  return { label, path, type: ONBOARDING_ACTION.NAVIGATE };
+}
+
 export function getOnboardingStepActions(workspaceId: number): Record<OnboardingStep, StepActionItem[]> {
+  const practiceTablePath = getAdminWorkspaceRoute(ADMIN_ROUTES.TABLE_REALTIME, workspaceId, { tableNo: String(PRACTICE_TABLE_NUMBER) });
+
   return {
-    [ONBOARDING_STEP.INFO]: [
-      {
-        label: ROUTES_PATH_KR_MAP[ADMIN_ROUTES.WORKSPACE_EDIT],
-        path: getAdminWorkspaceRoute(ADMIN_ROUTES.WORKSPACE_EDIT, workspaceId),
-      },
+    [ONBOARDING_STEP.INFO]: [navigateAction(ROUTES_PATH_KR_MAP[ADMIN_ROUTES.WORKSPACE_EDIT], getAdminWorkspaceRoute(ADMIN_ROUTES.WORKSPACE_EDIT, workspaceId))],
+    [ONBOARDING_STEP.PAYMENT]: [
+      navigateAction(ROUTES_PATH_KR_MAP[ADMIN_ROUTES.WORKSPACE_PAYMENT_MODE], getAdminWorkspaceRoute(ADMIN_ROUTES.WORKSPACE_PAYMENT_MODE, workspaceId)),
     ],
     [ONBOARDING_STEP.TABLES]: [
-      {
-        label: ROUTES_PATH_KR_MAP[ADMIN_ROUTES.TABLE_REALTIME],
-        path: getAdminWorkspaceRoute(ADMIN_ROUTES.TABLE_REALTIME, workspaceId, { tableNo: '1' }),
-      },
+      navigateAction(ROUTES_PATH_KR_MAP[ADMIN_ROUTES.TABLE_REALTIME], getAdminWorkspaceRoute(ADMIN_ROUTES.TABLE_REALTIME, workspaceId, { tableNo: '1' })),
     ],
     [ONBOARDING_STEP.MENU]: [
-      {
-        label: ROUTES_PATH_KR_MAP[ADMIN_ROUTES.PRODUCTS_CATEGORIES],
-        path: getAdminWorkspaceRoute(ADMIN_ROUTES.PRODUCTS_CATEGORIES, workspaceId),
-      },
-      {
-        label: ROUTES_PATH_KR_MAP[ADMIN_ROUTES.PRODUCTS],
-        path: getAdminWorkspaceRoute(ADMIN_ROUTES.PRODUCTS, workspaceId),
-      },
+      navigateAction(ROUTES_PATH_KR_MAP[ADMIN_ROUTES.PRODUCTS_CATEGORIES], getAdminWorkspaceRoute(ADMIN_ROUTES.PRODUCTS_CATEGORIES, workspaceId)),
+      navigateAction(ROUTES_PATH_KR_MAP[ADMIN_ROUTES.PRODUCTS], getAdminWorkspaceRoute(ADMIN_ROUTES.PRODUCTS, workspaceId)),
+    ],
+    [ONBOARDING_STEP.PRACTICE]: [
+      { label: '연습 시작하기', path: practiceTablePath, type: ONBOARDING_ACTION.PRACTICE_START },
+      { label: '연습 건너뛰기', path: practiceTablePath, type: ONBOARDING_ACTION.PRACTICE_SKIP, color: 'blue_gray' },
     ],
     [ONBOARDING_STEP.COMPLETE]: [],
   };
 }
 
-export function getIncompleteOnboardingSteps(workspace: Workspace, tables?: Table[]): OnboardingStep[] {
-  const incompleteSteps: OnboardingStep[] = [];
-
-  if (!hasWorkspaceInfoCompleted(workspace)) {
-    incompleteSteps.push(ONBOARDING_STEP.INFO);
-  }
-
-  if (!hasWorkspaceTablesCompleted(workspace, tables)) {
-    incompleteSteps.push(ONBOARDING_STEP.TABLES);
-  }
-
-  if (workspace.products.length === 0) {
-    incompleteSteps.push(ONBOARDING_STEP.MENU);
-  }
-
-  return incompleteSteps;
-}
-
-export function getInitialOnboardingStep(workspace: Workspace, tables?: Table[]): OnboardingStep {
-  const [firstIncompleteStep] = getIncompleteOnboardingSteps(workspace, tables);
-
-  return firstIncompleteStep ?? ONBOARDING_STEP.COMPLETE;
-}
-
-export function isWorkspaceOnboardingCompleted(workspace: Workspace, tables?: Table[]): boolean {
-  return getInitialOnboardingStep(workspace, tables) === ONBOARDING_STEP.COMPLETE;
-}
-
-export function isOnboardingStepCompleted(workspace: Workspace, step: OnboardingStep, tables?: Table[]): boolean {
+export function isOnboardingStepCompleted(workspace: Workspace, step: OnboardingStep, progress: OnboardingLocalProgress, tables?: Table[]): boolean {
   switch (step) {
     case ONBOARDING_STEP.INFO:
       return hasWorkspaceInfoCompleted(workspace);
+    case ONBOARDING_STEP.PAYMENT:
+      return hasPaymentCompleted(workspace, progress);
     case ONBOARDING_STEP.TABLES:
-      return hasWorkspaceTablesCompleted(workspace, tables);
+      return isTableLayoutCompleted(workspace, tables) && progress.qrDownloaded;
     case ONBOARDING_STEP.MENU:
       return workspace.products.length > 0;
+    case ONBOARDING_STEP.PRACTICE:
+      return hasPracticeCompleted(progress);
     case ONBOARDING_STEP.COMPLETE:
-      return isWorkspaceOnboardingCompleted(workspace, tables);
+      return ONBOARDING_STEP_CARDS.every((card) => isOnboardingStepCompleted(workspace, card.step, progress, tables));
   }
+}
+
+export function getCompletedOnboardingSteps(workspace: Workspace, progress: OnboardingLocalProgress, tables?: Table[]): OnboardingStep[] {
+  return ONBOARDING_STEP_CARDS.map(({ step }) => step).filter((step) => isOnboardingStepCompleted(workspace, step, progress, tables));
+}
+
+export function getInitialOnboardingStep(workspace: Workspace, progress: OnboardingLocalProgress, tables?: Table[]): OnboardingStep {
+  const firstIncompleteStep = ONBOARDING_STEP_CARDS.find(({ step }) => !isOnboardingStepCompleted(workspace, step, progress, tables));
+
+  return firstIncompleteStep?.step ?? ONBOARDING_STEP.COMPLETE;
+}
+
+export function isWorkspaceOnboardingCompleted(workspace: Workspace, progress: OnboardingLocalProgress, tables?: Table[]): boolean {
+  return getInitialOnboardingStep(workspace, progress, tables) === ONBOARDING_STEP.COMPLETE;
 }

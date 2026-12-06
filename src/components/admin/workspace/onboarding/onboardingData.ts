@@ -1,7 +1,9 @@
 export const ONBOARDING_STEP = {
   INFO: 'info',
+  PAYMENT: 'payment',
   TABLES: 'tables',
   MENU: 'menu',
+  PRACTICE: 'practice',
   COMPLETE: 'complete',
 } as const;
 
@@ -18,20 +20,150 @@ export const ONBOARDING_STEP_CARDS: StepCardItem[] = [
     hint: '공지사항은 선택값이지만, 주점명과 대표 사진, 설명은 꼭 채워야 기본 정보 단계가 완료됩니다.',
   },
   {
-    step: ONBOARDING_STEP.TABLES,
+    step: ONBOARDING_STEP.PAYMENT,
     stepNumber: 2,
+    title: '계산 방식',
+    description: '‘계산 방식’ 페이지에서 선불과 후불 중 하나를 선택해 저장하면 이 단계가 완료됩니다.',
+    hint: '선택한 방식에 따라 손님 주문 화면과 실시간 주문 화면이 달라집니다. 축제 전까지는 설정 > 계산 방식에서 언제든 바꿀 수 있습니다.',
+  },
+  {
+    step: ONBOARDING_STEP.TABLES,
+    stepNumber: 3,
     title: '테이블 설정 및 배치',
-    description: '테이블을 2개 이상 만든 뒤, 실제 주점 배치에 맞게 테이블을 1개 이상 배치하고 저장하면 이 단계가 완료됩니다.',
+    description: '테이블을 2개 이상 만들고 1개 이상 배치해 저장한 뒤, 테이블 설정에서 전체 QR을 다운로드하면 이 단계가 완료됩니다.',
     hint: '‘실시간 테이블 관리’로 이동해 테이블 수를 설정하고 배치 기능을 사용해보세요. 완료할 작업의 버튼을 화면에서 안내합니다.',
   },
   {
     step: ONBOARDING_STEP.MENU,
-    stepNumber: 3,
+    stepNumber: 4,
     title: '상품 등록',
     description: '카테고리를 확인하고 대표 상품 1개 이상을 등록하면 이 단계가 완료됩니다.',
     hint: '카테고리를 먼저 정리해두면 상품 등록이 더 쉬워집니다. 기본 카테고리를 사용해도 완료할 수 있습니다.',
   },
+  {
+    step: ONBOARDING_STEP.PRACTICE,
+    stepNumber: 5,
+    title: '개점 연습',
+    description: '1번 테이블과 내 휴대폰으로 주문 1건을 처음부터 끝까지 처리해 봅니다. 축제 당일 가장 자주 누르는 버튼을 미리 눌러 볼 수 있습니다.',
+    hint: '연습 주문은 연습이 끝나면 취소 처리되어 매출과 통계에 반영되지 않습니다.',
+  },
 ];
+
+export const ONBOARDING_HEADER_COPY = {
+  progress: {
+    title: '5단계를 마치면 손님 주문을 받을 수 있습니다',
+    description: '약 20분 걸립니다. 단계마다 버튼을 누르면 설정 페이지로 이동하고, 설정을 마치면 이 화면으로 돌아옵니다.',
+  },
+  done: {
+    title: '개점 준비를 모두 마쳤습니다',
+    description: '준비한 내용은 메뉴의 각 설정 페이지에서 언제든 바꿀 수 있습니다.',
+  },
+};
+
+export const ONBOARDING_ACTION = {
+  NAVIGATE: 'navigate',
+  PRACTICE_START: 'practice_start',
+  PRACTICE_SKIP: 'practice_skip',
+} as const;
+
+export type OnboardingAction = typeof ONBOARDING_ACTION[keyof typeof ONBOARDING_ACTION];
+
+export const PRACTICE_TABLE_NUMBER = 1;
+
+export const PRACTICE_PAGE = {
+  TABLE: 'table',
+  ORDER: 'order',
+} as const;
+
+export type PracticePage = typeof PRACTICE_PAGE[keyof typeof PRACTICE_PAGE];
+
+export const PRACTICE_PAGE_MOVE_LABEL: Record<PracticePage, string> = {
+  table: '실시간 테이블 관리로 이동',
+  order: '실시간 주문 조회로 이동',
+};
+
+export interface PracticeStepCopy {
+  title: string;
+  where: string;
+  page: PracticePage;
+  description: string;
+}
+
+export const PREPAID_PRACTICE_STEPS: PracticeStepCopy[] = [
+  {
+    title: '1번 테이블 사용 시작',
+    where: '실시간 테이블 관리',
+    page: PRACTICE_PAGE.TABLE,
+    description: '오른쪽 아래 ‘사용 시작’ 버튼을 눌러 1번 테이블을 활성화합니다. 사용을 시작한 테이블에서만 손님이 주문할 수 있습니다.',
+  },
+  {
+    title: '내 휴대폰으로 주문하기',
+    where: '1번 테이블 QR',
+    page: PRACTICE_PAGE.TABLE,
+    description: '‘QR’ 버튼을 누르면 1번 테이블 QR이 표시됩니다. 휴대폰 카메라로 QR을 찍어 메뉴 1개를 주문해 주세요. 송금은 하지 않아도 됩니다.',
+  },
+  {
+    title: '결제 확인',
+    where: '실시간 주문 조회',
+    page: PRACTICE_PAGE.ORDER,
+    description: '방금 주문한 내역이 ‘주문 완료’에 표시됩니다. 축제 때는 입금을 확인한 뒤 누르는 버튼이지만, 연습에서는 바로 ‘결제 확인’ 버튼을 눌러 주세요.',
+  },
+  {
+    title: '서빙 완료',
+    where: '실시간 주문 조회',
+    page: PRACTICE_PAGE.ORDER,
+    description: '‘결제 완료’에서 1번 테이블 주문을 누른 뒤 ‘서빙 완료’ 버튼을 눌러 주세요. 메뉴가 여러 개면 메뉴별로 서빙 수량을 체크할 수도 있습니다.',
+  },
+  {
+    title: '사용 종료',
+    where: '실시간 테이블 관리',
+    page: PRACTICE_PAGE.TABLE,
+    description: '손님이 나가면 오른쪽 아래 ‘사용 종료’ 버튼을 눌러 1번 테이블을 비활성화합니다. 다음 손님은 다시 ‘사용 시작’을 누른 뒤 주문할 수 있습니다.',
+  },
+];
+
+export const POSTPAID_PRACTICE_STEPS: PracticeStepCopy[] = [
+  PREPAID_PRACTICE_STEPS[0],
+  {
+    ...PREPAID_PRACTICE_STEPS[1],
+    description: '‘QR’ 버튼을 누르면 1번 테이블 QR이 표시됩니다. 휴대폰 카메라로 QR을 찍어 메뉴 1개를 주문해 주세요.',
+  },
+  {
+    title: '주문 받기',
+    where: '실시간 주문 조회',
+    page: PRACTICE_PAGE.ORDER,
+    description: '방금 주문한 내역이 ‘새 주문’에 표시됩니다. ‘주문 받기’ 버튼을 눌러 주문을 ‘조리 중’으로 넘깁니다.',
+  },
+  {
+    title: '서빙 완료',
+    where: '실시간 주문 조회',
+    page: PRACTICE_PAGE.ORDER,
+    description: '‘조리 중’에서 1번 테이블 주문을 누른 뒤 ‘서빙 완료’ 버튼을 눌러 주세요. 메뉴가 여러 개면 메뉴별로 서빙 수량을 체크할 수도 있습니다.',
+  },
+  {
+    title: '계산하기',
+    where: '실시간 테이블 관리',
+    page: PRACTICE_PAGE.TABLE,
+    description:
+      '손님이 나갈 때 오른쪽 아래 ‘계산하기’ 버튼을 눌러 계산서를 확인하고 ‘계산 완료’ 버튼을 누릅니다. 계산을 마치면 1번 테이블 사용도 함께 종료됩니다.',
+  },
+];
+
+export const PRACTICE_IN_USE_DESCRIPTION =
+  '1번 테이블이 이미 사용 중입니다. 오른쪽 아래 ‘사용 종료’ 버튼을 눌러 비운 뒤 ‘사용 시작’ 버튼을 눌러 다시 활성화합니다.';
+
+export const PRACTICE_QR_GUIDE = '휴대폰 카메라로 이 QR을 찍어 주문해 주세요. 휴대폰이 없으면 아래 ‘주문 화면 열기’ 버튼을 눌러 PC에서 주문합니다.';
+
+export const ONBOARDING_HINT_COPY = {
+  payment: {
+    title: '계산 방식을 선택해 주세요',
+    description: '선불과 후불 중 하나를 선택하고 ‘저장’ 버튼을 누르면 계산 방식 단계가 완료되고 온보딩 화면으로 돌아갑니다.',
+  },
+  qr: {
+    title: '테이블 QR을 다운로드해 주세요',
+    description: '손님은 테이블에 붙은 QR로 주문합니다. ‘테이블 설정’ 버튼을 누른 뒤 ‘전체 QR’의 ‘다운로드’ 버튼을 누르면 테이블 설정 단계가 완료됩니다.',
+  },
+};
 
 export interface OnboardingStepDefinition {
   step: OnboardingStep;
@@ -40,7 +172,9 @@ export interface OnboardingStepDefinition {
 
 export interface StepActionItem {
   label: string;
+  type: OnboardingAction;
   path: string;
+  color?: 'kio_orange' | 'blue_gray';
 }
 
 export interface StepCardItem {

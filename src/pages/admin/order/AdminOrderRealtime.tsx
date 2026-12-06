@@ -5,6 +5,8 @@ import styled from '@emotion/styled';
 import useOrdersWebsocket from '@hooks/user/useOrdersWebsocket';
 import useAdminOrder from '@hooks/admin/useAdminOrder';
 import useAdminProducts from '@hooks/admin/useAdminProducts';
+import usePracticeTracker from '@hooks/admin/usePracticeTracker';
+import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import AppContainer from '@components/common/container/AppContainer';
 import { OrderStatus, RIGHT_SIDEBAR_ACTION } from '@@types/index';
@@ -17,6 +19,9 @@ import { trackEvent } from '@utils/analytics';
 import RightSidebarModal from '@components/common/modal/RightSidebarModal';
 import OrderByProductList from '@components/admin/order/realtime/OrderByProductList';
 import TableUsageSummary from '@components/admin/order/realtime/TableUsageSummary';
+import PracticeStepHint from '@components/admin/workspace/onboarding/PracticeStepHint';
+import { PRACTICE_PAGE } from '@components/admin/workspace/onboarding/onboardingData';
+import { getRunningPracticeStep } from '@utils/onboardingPractice';
 import { useWakeLock } from '@hooks/useWakeLock';
 
 const PREPAID_COLUMN_TEXT = {
@@ -71,6 +76,9 @@ function AdminOrderRealtime() {
 
   // 소켓이 거부되거나 (다시) 연결되면 주문을 다시 불러온다. 거부 원인이 토큰 만료면 이 요청의 401로 토큰이 갱신되고, 갱신도 실패하면 로그인 화면으로 이동한다.
   useOrdersWebsocket(workspaceId, fetchTodayOrders, fetchTodayOrders);
+  usePracticeTracker(workspaceId);
+  const { progress } = useOnboardingProgress();
+  const isPracticeRunning = getRunningPracticeStep(progress.practice) > 0;
 
   useEffect(() => {
     fetchTodayOrders();
@@ -91,6 +99,7 @@ function AdminOrderRealtime() {
   return (
     <AppContainer useFlex={colFlex({ justify: 'start', align: 'center' })} disableLayoutScale>
       <ListContainer>
+        {isPracticeRunning && <PracticeStepHint page={PRACTICE_PAGE.ORDER} />}
         <TopRow>
           <SummarySlot>
             <TableUsageSummary workspaceId={workspaceId} />

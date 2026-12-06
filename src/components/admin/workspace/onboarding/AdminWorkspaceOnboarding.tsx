@@ -1,12 +1,14 @@
 import styled from '@emotion/styled';
-import { RiRefreshLine } from '@remixicon/react';
-import { Table, Workspace } from '@@types/index';
-import NewCommonButton from '@components/common/button/NewCommonButton';
+import { match } from 'ts-pattern';
+import { OnboardingLocalProgress, Table, Workspace } from '@@types/index';
 import OnboardingHeader from '@components/onboarding/OnboardingHeader';
-import { colFlex, rowFlex } from '@styles/flexStyles';
+import { OnboardingColor } from '@resources/colors';
+import { colFlex } from '@styles/flexStyles';
 import { getInitialOnboardingStep } from '@utils/onboarding';
+import OnboardingDoneCard from './OnboardingDoneCard';
 import OnboardingProgress from './OnboardingProgress';
 import OnboardingStepList from './OnboardingStepList';
+import { ONBOARDING_HEADER_COPY } from './onboardingData';
 
 const Container = styled.div`
   width: 100%;
@@ -17,48 +19,48 @@ const Container = styled.div`
   ${colFlex({ align: 'center' })}
 `;
 
-const ActionsRow = styled.div`
-  width: 100%;
-  gap: 12px;
-  ${rowFlex({ justify: 'space-between', align: 'flex-start' })}
-`;
-
-const ProgressContainer = styled.div`
-  flex: 1;
+const LaterButton = styled.button`
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  padding: 4px 8px;
+  font-size: 13px;
+  color: ${OnboardingColor.EYEBROW_TEXT};
+  cursor: pointer;
+  text-decoration: underline;
 `;
 
 interface AdminWorkspaceOnboardingProps {
   workspace: Workspace;
   tables: Table[];
-  onRefreshStatus: () => void;
-  onSkipOnboarding: () => void;
+  progress: OnboardingLocalProgress;
+  isDone: boolean;
+  onDeferOnboarding: () => void;
+  onMoveDashboard: () => void;
 }
 
-function AdminWorkspaceOnboarding({ workspace, tables, onRefreshStatus, onSkipOnboarding }: AdminWorkspaceOnboardingProps) {
-  const currentStep = getInitialOnboardingStep(workspace, tables);
+function AdminWorkspaceOnboarding({ workspace, tables, progress, isDone, onDeferOnboarding, onMoveDashboard }: AdminWorkspaceOnboardingProps) {
+  const currentStep = getInitialOnboardingStep(workspace, progress, tables);
+  const headerCopy = match(isDone)
+    .with(true, () => ONBOARDING_HEADER_COPY.done)
+    .otherwise(() => ONBOARDING_HEADER_COPY.progress);
 
   return (
     <Container>
       <OnboardingHeader
-        eyebrow="WORKSPACE ONBOARDING"
-        title="온보딩이 완료될 때까지 이 화면에서 진행 상황을 안내합니다"
-        description="온보딩이 완료되면 주점 상황을 한 눈에 파악할 수 있는 대시보드 화면을 확인할 수 있습니다."
+        title={headerCopy.title}
+        description={headerCopy.description}
         action={
-          <NewCommonButton type="button" size="xs" onClick={onSkipOnboarding}>
-            건너뛰기
-          </NewCommonButton>
+          !isDone && (
+            <LaterButton type="button" onClick={onDeferOnboarding}>
+              나중에 하기
+            </LaterButton>
+          )
         }
       />
-
-      <ActionsRow>
-        <ProgressContainer>
-          <OnboardingProgress workspace={workspace} tables={tables} currentStep={currentStep} />
-        </ProgressContainer>
-        <NewCommonButton type="button" size="xs" icon={<RiRefreshLine size={16} />} gap={6} color="blue_gray" onClick={onRefreshStatus}>
-          최신 상태 확인
-        </NewCommonButton>
-      </ActionsRow>
-      <OnboardingStepList workspace={workspace} tables={tables} currentStep={currentStep} />
+      <OnboardingProgress workspace={workspace} tables={tables} progress={progress} currentStep={currentStep} />
+      {isDone && <OnboardingDoneCard workspace={workspace} progress={progress} onMoveDashboard={onMoveDashboard} />}
+      <OnboardingStepList workspace={workspace} tables={tables} progress={progress} currentStep={currentStep} />
     </Container>
   );
 }

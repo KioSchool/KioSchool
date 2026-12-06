@@ -85,6 +85,8 @@ export const getAdminProductsPath = (workspaceId: string | number) => `/admin/wo
 
 export const getAdminTableRealtimePath = (workspaceId: string | number) => `/admin/workspace/${workspaceId}/table/realtime`;
 
+export const getAdminOrderRealtimePath = (workspaceId: string | number) => `/admin/workspace/${workspaceId}/order/realtime`;
+
 export function getSuperAdminWorkspacePath(query: { keyword: string }): string {
   return `${SUPER_ADMIN_ROUTES.WORKSPACE}?name=${encodeURIComponent(query.keyword)}`;
 }

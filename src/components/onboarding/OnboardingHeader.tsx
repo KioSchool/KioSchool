@@ -42,7 +42,7 @@ const Description = styled.p`
 `;
 
 interface OnboardingHeaderProps {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   description: string;
   action?: ReactNode;
@@ -53,7 +53,7 @@ function OnboardingHeader({ eyebrow, title, description, action }: OnboardingHea
     <Container>
       <HeaderRow>
         <TextContainer>
-          <Eyebrow>{eyebrow}</Eyebrow>
+          {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           <Title>{title}</Title>
         </TextContainer>
         {action}
