@@ -4,7 +4,8 @@ import { Order } from '@@types/index';
 import useAdminOrder from '@hooks/admin/useAdminOrder';
 import useOnboardingPractice from '@hooks/admin/useOnboardingPractice';
 import useVisiblePolling from '@hooks/common/useVisiblePolling';
-import { adminOrdersAtom, adminPracticeBusyAtom, adminTablesAtom } from '@jotai/admin/atoms';
+import { adminOrdersAtom, adminTablesAtom } from '@jotai/admin/atoms';
+import { adminPracticeBusyAtom } from '@jotai/admin/onboardingAtoms';
 import { evaluatePractice, getPracticeTableSession } from '@utils/onboardingPractice';
 
 const PRACTICE_POLL_INTERVAL_MS = 3000;

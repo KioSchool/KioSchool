@@ -9,7 +9,8 @@ import useAdminOrder from '@hooks/admin/useAdminOrder';
 import useAdminTable from '@hooks/admin/useAdminTable';
 import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
 import { dismissPayUndoToast } from '@hooks/admin/usePayOrderWithUndo';
-import { adminPracticeBusyAtom, adminTablesAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
+import { adminTablesAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
+import { adminPracticeBusyAtom } from '@jotai/admin/onboardingAtoms';
 import { notifyActionFailure } from '@utils/actionFailure';
 import { trackEvent } from '@utils/analytics';
 import {

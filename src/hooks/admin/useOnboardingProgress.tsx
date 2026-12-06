@@ -2,7 +2,8 @@ import { useParams } from 'react-router-dom';
 import { useAtom, useAtomValue } from 'jotai';
 import { defaultOnboardingLocalProgress } from '@@types/defaultValues';
 import { OnboardingLocalProgress, OnboardingPractice, PRACTICE_STATUS } from '@@types/index';
-import { adminOnboardingProgressAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
+import { adminWorkspaceAtom } from '@jotai/admin/atoms';
+import { adminOnboardingProgressAtom } from '@jotai/admin/onboardingAtoms';
 import { PRACTICE_STEP } from '@utils/onboardingPractice';
 
 type ProgressUpdater = (current: OnboardingLocalProgress) => Partial<OnboardingLocalProgress>;
