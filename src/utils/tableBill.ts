@@ -19,12 +19,6 @@ export interface MenuLine {
   amount: number;
 }
 
-export interface BillDiscount {
-  id: number;
-  reason: string;
-  amount: number;
-}
-
 export const isPostpaidOrder = (order: Order) => order.paymentMethod === POSTPAID_PAYMENT_METHOD;
 
 export const getAcceptButtonLabel = (isPostpaid: boolean) => (isPostpaid ? '주문 받기' : '결제 확인');
@@ -35,8 +29,6 @@ const isCountedOrder = (order: Order) => order.status !== OrderStatus.CANCELLED;
 export const getBillOrders = (orders: Order[]) => orders.filter((order) => isCountedOrder(order) && isPostpaidOrder(order));
 
 export const getOrdersTotal = (orders: Order[]) => orders.reduce((sum, order) => sum + order.totalPrice, 0);
-
-export const getDiscountTotal = (discounts: BillDiscount[]) => discounts.reduce((sum, discount) => sum + discount.amount, 0);
 
 export function summarizeMenuLines(orders: Order[]): MenuLine[] {
   const lines = new Map<number, MenuLine>();

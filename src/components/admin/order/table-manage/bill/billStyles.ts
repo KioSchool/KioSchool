@@ -26,23 +26,16 @@ export const BillAmount = styled.span`
   white-space: nowrap;
 `;
 
-export const BillPillButton = styled.button<{ primary?: boolean }>`
+export const BillPillButton = styled.button`
   height: 30px;
   flex-shrink: 0;
   padding: 0 12px;
-  border: 1px solid ${({ primary }) => (primary ? Color.KIO_ORANGE : Color.BORDER_GREY)};
+  border: 1px solid ${Color.BORDER_GREY};
   border-radius: 999px;
-  background-color: ${({ primary }) => (primary ? Color.KIO_ORANGE : Color.WHITE)};
+  background-color: ${Color.WHITE};
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
-  color: ${({ primary }) => (primary ? Color.WHITE : Color.TEXT_DEFAULT)};
+  color: ${Color.TEXT_DEFAULT};
   cursor: pointer;
-
-  &:disabled {
-    border-color: ${Color.BORDER_GREY};
-    background-color: ${Color.BORDER_GREY};
-    color: ${Color.TEXT_HINT};
-    cursor: default;
-  }
 `;
