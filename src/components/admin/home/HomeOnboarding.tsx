@@ -62,7 +62,7 @@ function HomeOnboarding() {
 
       <HighlightCard>
         <StepTitle>계좌 정보를 등록해주세요</StepTitle>
-        <StepDescription>계좌 관리 페이지에서 은행, 예금주, 계좌번호와 토스 QR을 입력하면 바로 홈으로 돌아와 주점을 만들 수 있습니다.</StepDescription>
+        <StepDescription>은행과 계좌번호를 넣고 등록하면 홈으로 돌아와 주점을 만들 수 있습니다.</StepDescription>
         <ActionRow>
           <NewCommonButton type="button" size="sm" onClick={handleMoveRegisterAccount}>
             계좌 등록하러 가기
