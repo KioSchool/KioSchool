@@ -1,9 +1,17 @@
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
-import { useAtomValue } from 'jotai';
+import useGlobalLoadingVisible from '@hooks/common/useGlobalLoadingVisible';
 import { rowFlex } from '@styles/flexStyles';
-import { loadingCountAtom } from '@jotai/atoms';
 import { Color } from '@resources/colors';
+
+const fadeIn = keyframes`
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+`;
 
 const Container = styled.div`
   z-index: 5002;
@@ -14,6 +22,7 @@ const Container = styled.div`
   height: 100vh;
   background: rgba(255, 255, 255, 0.3);
   backdrop-filter: blur(5px);
+  animation: ${fadeIn} 150ms ease-out;
   ${rowFlex({ justify: 'center', align: 'center' })}
 `;
 
@@ -41,9 +50,9 @@ const Dot = styled.div<{ delay: number }>`
 `;
 
 function LoadingModal() {
-  const loadingCount = useAtomValue(loadingCountAtom);
+  const visible = useGlobalLoadingVisible();
 
-  if (loadingCount === 0) return null;
+  if (!visible) return null;
 
   return (
     <Container>
