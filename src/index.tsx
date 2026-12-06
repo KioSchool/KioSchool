@@ -36,7 +36,6 @@ Sentry.init({
       matchRoutes,
     }),
     Sentry.consoleLoggingIntegration({ levels: [...SENTRY_CONFIG.CONSOLE_LEVELS] }),
-    Sentry.replayIntegration(),
   ],
   enableLogs: true,
   sendDefaultPii: true,
@@ -51,6 +50,18 @@ Sentry.init({
     return event;
   },
 });
+// 화면 녹화 코드(약 120KB)는 첫 화면을 받은 뒤 붙인다. 붙기 전에 난 오류에는 녹화가 없다
+const SENTRY_REPLAY_DELAY_MS = 3000;
+window.addEventListener(
+  'load',
+  () => {
+    window.setTimeout(() => {
+      import('@utils/sentryReplay').then(({ default: replayIntegration }) => Sentry.addIntegration(replayIntegration())).catch(() => undefined);
+    }, SENTRY_REPLAY_DELAY_MS);
+  },
+  { once: true },
+);
+
 export const SentryRoutes = Sentry.withSentryReactRouterV6Routing(Routes);
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);

@@ -1,14 +1,14 @@
-import _ from 'lodash';
+import type { Dictionary } from 'lodash';
 import { OrderProduct, OrderProductBase, Product } from '@@types/index';
 
 /**
- * `_.keyBy(products, 'id')` 의 결과 타입.
+ * `keyBy(products, 'id')` 의 결과 타입.
  *
  * lodash 의 `Dictionary<Product>` 는 모든 키가 존재한다고 단정하지만 실제로는 없는 키가 온다.
  * 그래서 `productsMap[productId]` 는 타입상 `Product` 인데 런타임에는 `undefined` 일 수 있고,
  * 타입 검사로는 걸러지지 않는다. 조회는 반드시 이 파일의 헬퍼를 거친다.
  */
-export type ProductsMap = _.Dictionary<Product>;
+export type ProductsMap = Dictionary<Product>;
 
 export interface BasketItemWithProduct {
   basketItem: OrderProductBase;

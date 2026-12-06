@@ -1,6 +1,6 @@
 import { match } from 'ts-pattern';
 import { useEffect, useRef, useState } from 'react';
-import _ from 'lodash';
+import keyBy from 'lodash/keyBy';
 import styled from '@emotion/styled';
 import { createSearchParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAtom, useAtomValue } from 'jotai';
@@ -60,7 +60,7 @@ function OrderPay() {
   const workspace = useAtomValue(userWorkspaceAtom);
   const products = useAtomValue(userProductsAtom);
   const [orderBasket, setOrderBasket] = useAtom(userOrderBasketAtom);
-  const productsMap = _.keyBy(products, 'id');
+  const productsMap = keyBy(products, 'id');
   const basketItems = getBasketItemsWithProduct(orderBasket, productsMap);
   const totalAmount = calculateBasketTotalAmount(orderBasket, productsMap);
 
