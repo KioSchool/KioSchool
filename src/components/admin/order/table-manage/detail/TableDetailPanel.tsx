@@ -206,6 +206,7 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
           orders={orders}
           onClose={() => setIsBillOpen(false)}
           onSettle={handleSettle}
+          highlightSettle={isPracticeSessionOpen}
         />
       )}
     </Wrapper>

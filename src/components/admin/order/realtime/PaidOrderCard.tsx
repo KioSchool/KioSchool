@@ -50,7 +50,7 @@ function PaidOrderCard({ order }: OrderCardProps) {
   };
 
   return (
-    <OnboardingActionHighlight active={isPracticeStepOrder(order, PRACTICE_STEP.SERVE)} borderRadius={ORDER_CARD_RADIUS_PX}>
+    <OnboardingActionHighlight active={isPracticeStepOrder(order, PRACTICE_STEP.SERVE)} borderRadius={ORDER_CARD_RADIUS_PX} guidePlacement="right">
       <CardContainer height={234}>
         <OrderInfoContainer onClick={orderInfoClickHandler}>
           <HeaderContainer>

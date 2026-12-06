@@ -68,7 +68,7 @@ function TableQRDownload({ workspaceId, workspaceName, tables }: TableQRDownload
     markQrDownloaded();
     if (!isQrOnboardingStep) return;
 
-    // 사이드바는 열어 둔 경로로 돌아오면 다시 열리므로, 개점 연습에서 테이블 화면을 가리지 않게 닫고 이동한다
+    // 사이드바는 열어 둔 경로로 돌아오면 다시 열리므로, 운영 연습에서 테이블 화면을 가리지 않게 닫고 이동한다
     setExternalSidebar({ action: RIGHT_SIDEBAR_ACTION.CLOSE });
     navigate(getAdminWorkspacePath(workspace.id));
   };

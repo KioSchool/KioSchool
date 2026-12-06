@@ -14,23 +14,23 @@ interface StepHintCopy {
 
 const STEP_HINT_COPY: Partial<Record<OnboardingStep, StepHintCopy>> = {
   [ONBOARDING_STEP.INFO]: {
-    title: '주점 기본 정보를 입력해주세요',
-    description: '주점명, 대표 사진, 주점 설명을 모두 등록한 뒤 ‘편집 완료’ 버튼을 눌러주세요.',
+    title: '주점 기본 정보를 입력해 주세요',
+    description: '주점명, 대표 사진, 주점 설명을 입력하고 ‘편집 완료’ 버튼을 누르면 기본 정보 단계가 완료되고 개점 준비 화면으로 돌아갑니다.',
   },
   [ONBOARDING_STEP.PAYMENT]: ONBOARDING_HINT_COPY.payment,
   [ONBOARDING_STEP.TABLES]: {
-    title: '테이블 설정과 배치를 완료해주세요',
-    description: '테이블을 2개 이상 추가한 뒤 테이블을 1개 이상 배치하고 저장해야 온보딩을 완료할 수 있습니다.',
+    title: '테이블을 2개 이상 만들어 주세요',
+    description: '‘테이블 설정’ 버튼을 누른 뒤 테이블 개수를 2개 이상으로 정하고 ‘적용’ 버튼을 눌러 주세요.',
   },
   [ONBOARDING_STEP.MENU]: {
-    title: '상품을 1개 이상 등록해주세요',
-    description: '카테고리를 정리한 뒤 상품을 1개 이상 등록하면 온보딩을 완료할 수 있습니다.',
+    title: '상품을 1개 이상 등록해 주세요',
+    description: '‘상품 관리’ 페이지에서 ‘상품 추가’ 버튼을 눌러 상품을 등록하면 상품 등록 단계가 완료되고 개점 준비 화면으로 돌아갑니다.',
   },
 };
 
 const TABLE_LAYOUT_HINT_COPY: StepHintCopy = {
-  title: '테이블을 1개 이상 배치해주세요',
-  description: '상단에서 배치 보기를 선택한 뒤 ‘배치 편집’에서 테이블을 1개 이상 배치하고 저장해주세요.',
+  title: '테이블을 1개 이상 배치해 주세요',
+  description: '오른쪽 위 ‘배치 보기’ 아이콘을 누른 뒤 ‘배치 편집’ 버튼을 눌러 테이블을 실제 자리에 놓고 ‘저장’ 버튼을 눌러 주세요.',
 };
 
 function getHintCopy(step: OnboardingStep, workspace: Workspace, tables: Table[]): StepHintCopy | undefined {

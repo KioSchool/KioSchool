@@ -17,7 +17,7 @@ export const ONBOARDING_STEP_DEFINITIONS: OnboardingStepDefinition[] = [
   { step: ONBOARDING_STEP.PAYMENT, label: '계산 방식' },
   { step: ONBOARDING_STEP.TABLES, label: '테이블 설정' },
   { step: ONBOARDING_STEP.MENU, label: '상품 등록' },
-  { step: ONBOARDING_STEP.PRACTICE, label: '개점 연습' },
+  { step: ONBOARDING_STEP.PRACTICE, label: '운영 연습' },
   { step: ONBOARDING_STEP.COMPLETE, label: '완료' },
 ];
 

@@ -91,7 +91,7 @@ function toStep(practice: OnboardingPractice, step: number, sessionId: number | 
 }
 
 /**
- * 개점 연습 단계는 1번 테이블과 연습 세션 주문의 실제 상태로 정한다.
+ * 운영 연습 단계는 1번 테이블과 연습 세션 주문의 실제 상태로 정한다.
  * 연습을 시작할 때 이미 열려 있던 세션(inUseSessionId)은 연습 세션으로 치지 않는다.
  * 연습 세션이 끝났을 때 주문이 들어온 뒤(3단계 이상)면 연습을 마친 것으로, 그 전이면 1단계로 돌린다.
  */

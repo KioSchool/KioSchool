@@ -16,8 +16,8 @@ export const ONBOARDING_STEP_CARDS: StepCardItem[] = [
     step: ONBOARDING_STEP.INFO,
     stepNumber: 1,
     title: '주점 기본 정보',
-    description: '주점명, 대표 사진, 주점 설명이 모두 등록되어야 이 단계가 완료됩니다.',
-    hint: '공지사항은 선택값이지만, 주점명과 대표 사진, 설명은 꼭 채워야 기본 정보 단계가 완료됩니다.',
+    description: '‘주점 정보 관리’ 페이지에서 주점명, 대표 사진, 주점 설명을 입력하고 저장하면 이 단계가 완료됩니다.',
+    hint: '입력한 정보는 손님 주문 화면 맨 위에 표시됩니다. 공지사항은 비워 두어도 됩니다.',
   },
   {
     step: ONBOARDING_STEP.PAYMENT,
@@ -30,20 +30,20 @@ export const ONBOARDING_STEP_CARDS: StepCardItem[] = [
     step: ONBOARDING_STEP.TABLES,
     stepNumber: 3,
     title: '테이블 설정 및 배치',
-    description: '테이블을 2개 이상 만들고 1개 이상 배치해 저장한 뒤, 테이블 설정에서 전체 QR을 다운로드하면 이 단계가 완료됩니다.',
-    hint: '‘실시간 테이블 관리’로 이동해 테이블 수를 설정하고 배치 기능을 사용해보세요. 완료할 작업의 버튼을 화면에서 안내합니다.',
+    description: '‘실시간 테이블 관리’ 페이지에서 테이블을 2개 이상 만들어 1개 이상 배치하고, 전체 QR을 다운로드하면 이 단계가 완료됩니다.',
+    hint: '실제 자리대로 배치해 두면 축제 당일 주문이 들어온 테이블을 바로 찾을 수 있습니다. 다음에 누를 버튼은 화면에서 안내합니다.',
   },
   {
     step: ONBOARDING_STEP.MENU,
     stepNumber: 4,
     title: '상품 등록',
-    description: '카테고리를 확인하고 대표 상품 1개 이상을 등록하면 이 단계가 완료됩니다.',
-    hint: '카테고리를 먼저 정리해두면 상품 등록이 더 쉬워집니다. 기본 카테고리를 사용해도 완료할 수 있습니다.',
+    description: '‘상품 관리’ 페이지에서 상품을 1개 이상 등록하면 이 단계가 완료됩니다.',
+    hint: '손님 주문 화면에서는 상품이 카테고리별로 나뉘어 표시됩니다. 카테고리는 ‘카테고리 관리’ 페이지에서 정할 수 있고, ‘기본 메뉴’를 그대로 써도 됩니다.',
   },
   {
     step: ONBOARDING_STEP.PRACTICE,
     stepNumber: 5,
-    title: '개점 연습',
+    title: '운영 연습',
     description: '1번 테이블과 내 휴대폰으로 주문 1건을 처음부터 끝까지 처리해 봅니다. 축제 당일 가장 자주 누르는 버튼을 미리 눌러 볼 수 있습니다.',
     hint: '연습 주문은 연습이 끝나면 취소 처리되어 매출과 통계에 반영되지 않습니다.',
   },
@@ -58,6 +58,11 @@ export const ONBOARDING_HEADER_COPY = {
     title: '개점 준비를 모두 마쳤습니다',
     description: '준비한 내용은 메뉴의 각 설정 페이지에서 언제든 바꿀 수 있습니다.',
   },
+};
+
+export const ONBOARDING_GUIDE_LABEL = {
+  DEFAULT: '여기를 눌러 주세요',
+  TABLE_COUNT: '2개 이상으로 정해 주세요',
 };
 
 export const ONBOARDING_ACTION = {
@@ -157,11 +162,12 @@ export const PRACTICE_QR_GUIDE = '휴대폰 카메라로 이 QR을 찍어 주문
 export const ONBOARDING_HINT_COPY = {
   payment: {
     title: '계산 방식을 선택해 주세요',
-    description: '선불과 후불 중 하나를 선택하고 ‘저장’ 버튼을 누르면 계산 방식 단계가 완료되고 온보딩 화면으로 돌아갑니다.',
+    description: '선불과 후불 중 하나를 선택하고 ‘저장’ 버튼을 누르면 계산 방식 단계가 완료되고 개점 준비 화면으로 돌아갑니다.',
   },
   qr: {
     title: '테이블 QR을 다운로드해 주세요',
-    description: '손님은 테이블에 붙은 QR로 주문합니다. ‘테이블 설정’ 버튼을 누른 뒤 ‘전체 QR’의 ‘다운로드’ 버튼을 누르면 테이블 설정 단계가 완료됩니다.',
+    description:
+      '손님은 테이블에 붙은 QR로 주문합니다. ‘테이블 설정’ 버튼을 누른 뒤 ‘전체 QR’의 ‘다운로드’ 버튼을 누르면 테이블 설정 단계가 완료되고 개점 준비 화면으로 돌아갑니다.',
   },
 };
 

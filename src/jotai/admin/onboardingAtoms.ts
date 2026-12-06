@@ -2,7 +2,7 @@ import { atom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import { OnboardingLocalProgress } from '@@types/index';
 
-// 키는 주점 id. 계산 방식 저장·QR 다운로드·개점 연습처럼 서버가 모르는 온보딩 진행을 들고 있다.
+// 키는 주점 id. 계산 방식 저장·QR 다운로드·운영 연습처럼 서버가 모르는 온보딩 진행을 들고 있다.
 export const adminOnboardingProgressAtom = atomWithStorage<Record<string, OnboardingLocalProgress>>('adminOnboardingProgress', {}, undefined, {
   getOnInit: true,
 });

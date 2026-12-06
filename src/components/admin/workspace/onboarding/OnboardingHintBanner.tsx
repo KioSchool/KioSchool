@@ -37,6 +37,8 @@ const Title = styled.span`
 const Description = styled.span`
   font-size: 13px;
   color: ${OnboardingColor.BODY_TEXT};
+  word-break: keep-all;
+  text-wrap: balance;
 `;
 
 interface OnboardingHintBannerProps {

@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import styled from '@emotion/styled';
+import OnboardingActionGuide from '@components/admin/order/table-manage/common/OnboardingActionGuide';
 import { Color } from '@resources/colors';
 import { rowFlex } from '@styles/flexStyles';
 
@@ -79,29 +81,37 @@ function TableDetailFooter({
   highlightEnd = false,
   highlightBill = false,
 }: TableDetailFooterProps) {
+  const startRef = useRef<HTMLButtonElement>(null);
+  const endRef = useRef<HTMLButtonElement>(null);
+  const billRef = useRef<HTMLButtonElement>(null);
+
   if (!hasSession) {
     return (
-      <FooterButton type="button" variant="start" highlighted={highlightStart} onClick={onStart}>
+      <FooterButton ref={startRef} type="button" variant="start" highlighted={highlightStart} onClick={onStart}>
         사용 시작
+        <OnboardingActionGuide targetRef={startRef} active={highlightStart} />
       </FooterButton>
     );
   }
 
   if (!hasBill) {
     return (
-      <FooterButton type="button" variant="end" highlighted={highlightEnd} onClick={onEnd}>
+      <FooterButton ref={endRef} type="button" variant="end" highlighted={highlightEnd} onClick={onEnd}>
         사용 종료
+        <OnboardingActionGuide targetRef={endRef} active={highlightEnd} />
       </FooterButton>
     );
   }
 
   return (
     <FooterRow>
-      <FooterButton type="button" variant="end" highlighted={highlightEnd} onClick={onEnd}>
+      <FooterButton ref={endRef} type="button" variant="end" highlighted={highlightEnd} onClick={onEnd}>
         사용 종료
+        <OnboardingActionGuide targetRef={endRef} active={highlightEnd} />
       </FooterButton>
-      <FooterButton type="button" variant="start" highlighted={highlightBill} onClick={onOpenBill}>
+      <FooterButton ref={billRef} type="button" variant="start" highlighted={highlightBill} onClick={onOpenBill}>
         계산하기
+        <OnboardingActionGuide targetRef={billRef} active={highlightBill} />
       </FooterButton>
     </FooterRow>
   );

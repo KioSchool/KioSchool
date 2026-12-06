@@ -9,7 +9,7 @@ import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
 import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
-import { ONBOARDING_MIN_TABLE_COUNT } from '@components/admin/workspace/onboarding/onboardingData';
+import { ONBOARDING_GUIDE_LABEL, ONBOARDING_MIN_TABLE_COUNT } from '@components/admin/workspace/onboarding/onboardingData';
 import { colFlex } from '@styles/flexStyles';
 import { MAX_TABLE_COUNT } from '@constants/layout';
 import { getAdminWorkspacePath } from '@constants/routes';
@@ -125,7 +125,7 @@ function TableSettingsSidebar() {
       <TableQRDownload workspaceId={workspaceId} workspaceName={workspace.name} tables={tables} />
 
       <SettingSection label="테이블 개수">
-        <OnboardingActionHighlight active={highlightTableCount}>
+        <OnboardingActionHighlight active={highlightTableCount} guideLabel={ONBOARDING_GUIDE_LABEL.TABLE_COUNT}>
           <NumberInput
             value={tableCount}
             formatter={(v) => `${v}개`}
