@@ -21,9 +21,10 @@ test('운영진 로그인', async ({ page }) => {
   seedAdminAccount();
 
   await page.goto('/login');
-  await page.getByPlaceholder('아이디를 입력해주세요.').fill(ADMIN_ACCOUNT.loginId);
-  await page.getByPlaceholder('비밀번호를 입력해주세요.').fill(ADMIN_ACCOUNT.password);
-  await page.getByRole('button', { name: '로그인' }).click();
+  // 칸에 이름표가 연결돼 있지 않아 안내 문구로 찾되, #661 개편 전('아이디를 입력해주세요.')·후('아이디') 모두 맞게 앞부분만 본다
+  await page.getByPlaceholder(/^아이디/).fill(ADMIN_ACCOUNT.loginId);
+  await page.getByPlaceholder(/^비밀번호/).fill(ADMIN_ACCOUNT.password);
+  await page.getByRole('button', { name: '로그인', exact: true }).click();
 
   await expect(page).toHaveURL(/\/admin/);
   // 동의 기록이 없으면 관리자 화면 대신 동의 화면이 떠서, 뒤 테스트가 엉뚱한 문구를 못 찾았다며 실패한다
