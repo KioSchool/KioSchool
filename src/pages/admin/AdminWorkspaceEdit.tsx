@@ -283,6 +283,7 @@ function AdminWorkspaceEdit() {
                   previewUrls={previewUrls}
                   activeIndex={activeImageIndex}
                   isActiveHighlighted={focusedField === WORKSPACE_INFO_FIELD.IMAGE}
+                  handleSelectImage={focusImage}
                   handleAdjustPosition={openPositionModal}
                   handleDeleteImage={handleDeleteImage}
                   handleAddImageClick={handleAddImageClick}

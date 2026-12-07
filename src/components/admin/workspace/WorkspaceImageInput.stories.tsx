@@ -20,6 +20,7 @@ export const OneAdjustedOneDefault: Story = {
   args: {
     slots: [filledSlot({ x: 50, y: 10 }), filledSlot(DEFAULT_FOCAL_POINT), { image: null, focalPoint: DEFAULT_FOCAL_POINT }],
     previewUrls: ['https://placehold.co/600x800/FF8A00/FFFFFF/png?text=Portrait', 'https://placehold.co/600x800/FF8A00/FFFFFF/png?text=Portrait', null],
+    handleSelectImage: () => {},
     handleAdjustPosition: () => {},
     handleDeleteImage: () => {},
     handleAddImageClick: () => {},
@@ -35,6 +36,7 @@ export const Empty: Story = {
       { image: null, focalPoint: DEFAULT_FOCAL_POINT },
     ],
     previewUrls: [null, null, null],
+    handleSelectImage: () => {},
     handleAdjustPosition: () => {},
     handleDeleteImage: () => {},
     handleAddImageClick: () => {},
@@ -53,6 +55,7 @@ export const AllThreeFilled: Story = {
       'https://placehold.co/600x800/FF8A00/FFFFFF/png?text=Portrait',
       'https://placehold.co/600x800/FF8A00/FFFFFF/png?text=Portrait',
     ],
+    handleSelectImage: () => {},
     handleAdjustPosition: () => {},
     handleDeleteImage: () => {},
     handleAddImageClick: () => {},

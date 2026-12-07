@@ -75,6 +75,7 @@ interface WorkspaceImageInputProps {
   previewUrls: Array<string | null>;
   activeIndex?: number;
   isActiveHighlighted?: boolean;
+  handleSelectImage: (index: number) => void;
   handleAdjustPosition: (index: number) => void;
   handleDeleteImage: (index: number) => void;
   handleAddImageClick: (index: number) => void;
@@ -83,7 +84,17 @@ interface WorkspaceImageInputProps {
 
 const WorkspaceImageInput = forwardRef<HTMLInputElement, WorkspaceImageInputProps>(
   (
-    { slots, previewUrls, activeIndex = 0, isActiveHighlighted = false, handleAdjustPosition, handleDeleteImage, handleAddImageClick, handleAddNewImage },
+    {
+      slots,
+      previewUrls,
+      activeIndex = 0,
+      isActiveHighlighted = false,
+      handleSelectImage,
+      handleAdjustPosition,
+      handleDeleteImage,
+      handleAddImageClick,
+      handleAddNewImage,
+    },
     ref,
   ) => {
     // 빈 슬롯 중 어느 박스를 눌러도 항상 "맨 앞 빈 자리"에 채운다. 저장 시 이미지 슬롯을
@@ -117,7 +128,7 @@ const WorkspaceImageInput = forwardRef<HTMLInputElement, WorkspaceImageInputProp
                 src={previewUrl}
                 objectPosition={toObjectPosition(slot.focalPoint)}
                 highlighted={isActiveHighlighted && index === activeIndex}
-                onClick={() => handleAdjustPosition(index)}
+                onClick={() => handleSelectImage(index)}
               />
               <ActionContainer>
                 <ActionButton type="button" onClick={() => handleAdjustPosition(index)}>
