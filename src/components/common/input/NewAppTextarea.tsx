@@ -48,7 +48,7 @@ export interface NewAppTextareaProps
 }
 
 function NewAppTextareaBase(props: NewAppTextareaProps, ref: ForwardedRef<HTMLTextAreaElement>) {
-  const { width, label, buttonProps, linkProps, enterHandler, height, ...textareaProps } = props;
+  const { width, label, hint, buttonProps, linkProps, enterHandler, height, ...textareaProps } = props;
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && enterHandler) {
@@ -58,7 +58,7 @@ function NewAppTextareaBase(props: NewAppTextareaProps, ref: ForwardedRef<HTMLTe
   };
 
   return (
-    <NewAppInputLayout width={width} label={label} buttonProps={buttonProps} linkProps={linkProps} enterHandler={enterHandler}>
+    <NewAppInputLayout width={width} label={label} hint={hint} buttonProps={buttonProps} linkProps={linkProps} enterHandler={enterHandler}>
       <StyledTextarea id={'textarea-id'} {...textareaProps} height={height} ref={ref} onKeyDown={onKeyDown} />
     </NewAppInputLayout>
   );

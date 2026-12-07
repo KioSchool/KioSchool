@@ -8,23 +8,32 @@ import { colFlex, rowFlex } from '@styles/flexStyles';
 import { toObjectPosition } from '@utils/imageFocalPoint';
 
 const BaseImageStyle = css`
-  width: 320px;
-  height: 180px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  box-sizing: border-box;
   border-radius: 15px;
   border: 1px solid ${Color.BORDER_GREY};
   ${rowFlex({ justify: 'center', align: 'center' })}
 `;
 
 const SlotContainer = styled.div`
+  flex: 1;
+  min-width: 0;
   gap: 8px;
   ${colFlex({ justify: 'start', align: 'center' })}
 `;
 
-const ImageContent = styled.img<{ objectPosition: string }>`
+const ImageContent = styled.img<{ objectPosition: string; highlighted: boolean }>`
   object-fit: cover;
   object-position: ${({ objectPosition }) => objectPosition};
   ${BaseImageStyle}
   cursor: pointer;
+  ${({ highlighted }) =>
+    highlighted &&
+    css`
+      border-color: ${Color.KIO_ORANGE};
+      box-shadow: 0 0 0 1px ${Color.KIO_ORANGE};
+    `}
 `;
 
 const DummyContent = styled.div`
@@ -64,6 +73,8 @@ const HiddenInput = styled.input`
 interface WorkspaceImageInputProps {
   slots: WorkspaceImageSlot[];
   previewUrls: Array<string | null>;
+  activeIndex?: number;
+  isActiveHighlighted?: boolean;
   handleAdjustPosition: (index: number) => void;
   handleDeleteImage: (index: number) => void;
   handleAddImageClick: (index: number) => void;
@@ -71,7 +82,10 @@ interface WorkspaceImageInputProps {
 }
 
 const WorkspaceImageInput = forwardRef<HTMLInputElement, WorkspaceImageInputProps>(
-  ({ slots, previewUrls, handleAdjustPosition, handleDeleteImage, handleAddImageClick, handleAddNewImage }, ref) => {
+  (
+    { slots, previewUrls, activeIndex = 0, isActiveHighlighted = false, handleAdjustPosition, handleDeleteImage, handleAddImageClick, handleAddNewImage },
+    ref,
+  ) => {
     // 빈 슬롯 중 어느 박스를 눌러도 항상 "맨 앞 빈 자리"에 채운다. 저장 시 이미지 슬롯을
     // 앞으로 압축해 보내는 서버 계약이 "빈 칸은 항상 뒤로 몰려 있다"를 전제하기 때문에,
     // 클릭한 박스의 인덱스가 아니라 이 인덱스로 업로드해야 중간에 구멍이 생기지 않는다.
@@ -99,7 +113,12 @@ const WorkspaceImageInput = forwardRef<HTMLInputElement, WorkspaceImageInputProp
 
           return (
             <SlotContainer key={`slot-${index}`}>
-              <ImageContent src={previewUrl} objectPosition={toObjectPosition(slot.focalPoint)} onClick={() => handleAdjustPosition(index)} />
+              <ImageContent
+                src={previewUrl}
+                objectPosition={toObjectPosition(slot.focalPoint)}
+                highlighted={isActiveHighlighted && index === activeIndex}
+                onClick={() => handleAdjustPosition(index)}
+              />
               <ActionContainer>
                 <ActionButton type="button" onClick={() => handleAdjustPosition(index)}>
                   위치 조정

@@ -27,7 +27,7 @@ export interface NewAppInputProps extends Omit<BaseInputLayoutProps, 'children'>
 }
 
 function NewAppInputBase(props: NewAppInputProps, ref: ForwardedRef<HTMLInputElement>) {
-  const { width, label, buttonProps, linkProps, enterHandler, height, ...inputProps } = props;
+  const { width, label, hint, buttonProps, linkProps, enterHandler, height, ...inputProps } = props;
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -36,7 +36,7 @@ function NewAppInputBase(props: NewAppInputProps, ref: ForwardedRef<HTMLInputEle
   };
 
   return (
-    <NewAppInputLayout width={width} label={label} buttonProps={buttonProps} linkProps={linkProps} enterHandler={enterHandler}>
+    <NewAppInputLayout width={width} label={label} hint={hint} buttonProps={buttonProps} linkProps={linkProps} enterHandler={enterHandler}>
       <StyledInput id={'input-id'} {...inputProps} height={height} ref={ref} onKeyDown={onKeyDown} />
     </NewAppInputLayout>
   );
