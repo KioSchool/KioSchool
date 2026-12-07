@@ -69,11 +69,11 @@ function OnboardingResumeBar({ workspace, tables, progress, onResume }: Onboardi
   return (
     <Banner>
       <TextColumn>
-        <Title>{`개점 준비 ${total}단계 중 ${doneCount}단계를 마쳤습니다`}</Title>
+        <Title>{`오픈 준비 ${total}단계 중 ${doneCount}단계를 마쳤습니다`}</Title>
         <ProgressTrack>
           <ProgressFill ratio={doneCount / total} />
         </ProgressTrack>
-        <Description>{`다음 단계는 ‘${nextTitle}’입니다. ‘이어서 하기’ 버튼을 누르면 개점 준비 화면으로 돌아갑니다.`}</Description>
+        <Description>{`다음 단계는 ‘${nextTitle}’입니다. ‘이어서 하기’ 버튼을 누르면 오픈 준비 화면으로 돌아갑니다.`}</Description>
       </TextColumn>
       <NewCommonButton type="button" size="xs" onClick={onResume}>
         이어서 하기

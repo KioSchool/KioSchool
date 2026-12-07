@@ -15,7 +15,7 @@ interface StepHintCopy {
 const STEP_HINT_COPY: Partial<Record<OnboardingStep, StepHintCopy>> = {
   [ONBOARDING_STEP.INFO]: {
     title: '주점 기본 정보를 입력해 주세요',
-    description: '주점명, 대표 사진, 주점 설명을 입력하고 ‘편집 완료’ 버튼을 누르면 기본 정보 단계가 완료되고 개점 준비 화면으로 돌아갑니다.',
+    description: '주점명, 대표 사진, 주점 설명을 입력하고 ‘편집 완료’ 버튼을 누르면 기본 정보 단계가 완료되고 오픈 준비 화면으로 돌아갑니다.',
   },
   [ONBOARDING_STEP.PAYMENT]: ONBOARDING_HINT_COPY.payment,
   [ONBOARDING_STEP.TABLES]: {
@@ -24,7 +24,7 @@ const STEP_HINT_COPY: Partial<Record<OnboardingStep, StepHintCopy>> = {
   },
   [ONBOARDING_STEP.MENU]: {
     title: '상품을 1개 이상 등록해 주세요',
-    description: '‘상품 관리’ 페이지에서 ‘상품 추가’ 버튼을 눌러 상품을 등록하면 상품 등록 단계가 완료되고 개점 준비 화면으로 돌아갑니다.',
+    description: '‘상품 관리’ 페이지에서 ‘상품 추가’ 버튼을 눌러 상품을 등록하면 상품 등록 단계가 완료되고 오픈 준비 화면으로 돌아갑니다.',
   },
 };
 

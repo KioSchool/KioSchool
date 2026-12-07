@@ -57,7 +57,7 @@ function HomeOnboarding() {
       <OnboardingHeader
         eyebrow="ACCOUNT SETUP"
         title="계좌를 등록하면 주점을 만들 수 있습니다"
-        description="등록한 계좌는 손님 주문 화면의 송금 안내에 표시됩니다. 계좌를 등록한 뒤 주점을 만들고 개점 준비를 시작합니다."
+        description="등록한 계좌는 손님 주문 화면의 송금 안내에 표시됩니다. 계좌를 등록한 뒤 주점을 만들고 오픈 준비를 시작합니다."
       />
 
       <HighlightCard>

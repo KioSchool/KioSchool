@@ -20,7 +20,7 @@ import { getCompletedOnboardingSteps, getInitialOnboardingStep, isWorkspaceOnboa
 import { trackEvent } from '@utils/analytics';
 import { GA_EVENT } from '@constants/analytics';
 
-const ONBOARDING_PAGE_LABEL = '개점 준비';
+const ONBOARDING_PAGE_LABEL = '오픈 준비';
 
 const ContentContainer = styled.div`
   width: 100%;
@@ -69,23 +69,6 @@ function AdminWorkspace() {
   useEffect(() => {
     handleLoadWorkspace().catch(() => undefined);
   }, [workspaceId]);
-
-  // 다른 탭·창에서 설정하고 돌아오면 완료 표시가 바로 바뀌도록 조용히 다시 불러온다
-  useEffect(() => {
-    if (!workspace.isOnboarding) return undefined;
-
-    const handleFocus = () => {
-      fetchWorkspaceAccess(workspaceId, workspace.id)
-        .then((isAccessibleWorkspace) => {
-          if (isAccessibleWorkspace) fetchWorkspaceTables(workspaceId, { skipGlobalLoading: true }).catch(() => undefined);
-        })
-        .catch(() => undefined);
-    };
-
-    window.addEventListener('focus', handleFocus);
-
-    return () => window.removeEventListener('focus', handleFocus);
-  }, [workspaceId, workspace.id, workspace.isOnboarding]);
 
   const isWorkspaceReady = hasWorkspaceAccess && !isWorkspaceLoading && workspace.id !== 0;
   const isOnboardingCompleted = isWorkspaceOnboardingCompleted(workspace, progress, tables);
