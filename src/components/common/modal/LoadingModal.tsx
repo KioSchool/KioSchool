@@ -1,19 +1,14 @@
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
+import { AnimatePresence, motion } from 'framer-motion';
 import useGlobalLoadingVisible from '@hooks/common/useGlobalLoadingVisible';
 import { rowFlex } from '@styles/flexStyles';
 import { Color } from '@resources/colors';
 
-const fadeIn = keyframes`
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-`;
+const FADE_IN_SECONDS = 0.15;
+const FADE_OUT_SECONDS = 0.2;
 
-const Container = styled.div`
+const MotionContainer = styled(motion.div)`
   z-index: 5002;
   position: fixed;
   top: 0;
@@ -22,7 +17,6 @@ const Container = styled.div`
   height: 100vh;
   background: rgba(255, 255, 255, 0.3);
   backdrop-filter: blur(5px);
-  animation: ${fadeIn} 150ms ease-out;
   ${rowFlex({ justify: 'center', align: 'center' })}
 `;
 
@@ -52,17 +46,24 @@ const Dot = styled.div<{ delay: number }>`
 function LoadingModal() {
   const visible = useGlobalLoadingVisible();
 
-  if (!visible) return null;
-
   return (
-    <Container>
-      <DotsContainer>
-        <Dot delay={0} />
-        <Dot delay={0.2} />
-        <Dot delay={0.4} />
-        <Dot delay={0.6} />
-      </DotsContainer>
-    </Container>
+    <AnimatePresence>
+      {visible && (
+        <MotionContainer
+          key="global-loading"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: FADE_IN_SECONDS, ease: 'easeOut' } }}
+          exit={{ opacity: 0, transition: { duration: FADE_OUT_SECONDS, ease: 'easeIn' } }}
+        >
+          <DotsContainer>
+            <Dot delay={0} />
+            <Dot delay={0.2} />
+            <Dot delay={0.4} />
+            <Dot delay={0.6} />
+          </DotsContainer>
+        </MotionContainer>
+      )}
+    </AnimatePresence>
   );
 }
 
