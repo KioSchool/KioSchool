@@ -1,10 +1,16 @@
 import { match } from 'ts-pattern';
-import { Account, PaymentMethod } from '@@types/index';
+import { Account, OrderPaymentMethod, PaymentMethod, POSTPAID_PAYMENT_METHOD } from '@@types/index';
 
 const PAY_APPS = [PaymentMethod.TOSS, PaymentMethod.KAKAOPAY] as const;
 
 export const isPayApp = (method: PaymentMethod | null): method is PaymentMethod.TOSS | PaymentMethod.KAKAOPAY =>
   method === PaymentMethod.TOSS || method === PaymentMethod.KAKAOPAY;
+
+// 기록이 없거나 후불인 주문은 송금수단이 없으니 계좌이체로 보여 준다
+export const getRemittanceMethod = (paymentMethod: OrderPaymentMethod | null): PaymentMethod => {
+  if (!paymentMethod || paymentMethod === POSTPAID_PAYMENT_METHOD) return PaymentMethod.BANK_TRANSFER;
+  return paymentMethod;
+};
 
 export const hasRegisteredAccount = (account: Account | null | undefined) => Boolean(account?.accountNumber);
 

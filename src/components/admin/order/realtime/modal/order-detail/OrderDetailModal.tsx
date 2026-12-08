@@ -8,6 +8,7 @@ import { colFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import useModal from '@hooks/useModal';
 import { orderModalReadOnlyAtom } from '@jotai/atoms';
+import { isPostpaidOrder } from '@utils/tableBill';
 import OrderModalFooterContents from './OrderModalFooterContents';
 import OrderModalMainContents from './OrderModalMainContents';
 import OrderModalHeaderContents from './OrderModalHeaderContents';
@@ -86,7 +87,7 @@ function OrderDetailModal({ order, isModalOpen, closeModal, readOnly = false }: 
       <ModalContainer>
         <OrderModalHeaderContents onClose={closeModal} order={order} />
         <OrderModalMainContents order={order} />
-        <OrderModalFooterContents orderStatus={order.status} id={order.id} closeModal={closeModal} />
+        <OrderModalFooterContents orderStatus={order.status} id={order.id} isPostpaid={isPostpaidOrder(order)} closeModal={closeModal} />
       </ModalContainer>
     </DetailModalContainer>,
     document.getElementById(modalKey) as HTMLElement,

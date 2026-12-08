@@ -25,6 +25,8 @@ export const AdminOrderTimeline = lazyWithPreload(() => import('@pages/admin/ord
 export const AdminTotalOrder = lazyWithPreload(() => import('@pages/admin/order/AdminTotalOrder'));
 export const AdminProduct = lazyWithPreload(() => import('@pages/admin/AdminProduct'));
 export const AdminProductCategories = lazyWithPreload(() => import('@pages/admin/AdminProductCategories'));
+export const AdminPaymentMode = lazyWithPreload(() => import('@pages/admin/AdminPaymentMode'));
+export const AdminPrivacyConsentGate = lazyWithPreload(() => import('@components/admin/privacy-consent/AdminPrivacyConsentGate'));
 export const SentryTestPage = lazyWithPreload(() => import('@components/common/test/SentryTestPage'));
 
 export const SuperAdminDashboard = lazyWithPreload(() => import('@pages/super-admin/SuperAdminDashboard'));
@@ -73,6 +75,8 @@ const ADMIN_PAGES: PreloadablePage[] = [
   AdminTotalOrder,
   AdminProduct,
   AdminProductCategories,
+  AdminPaymentMode,
+  AdminPrivacyConsentGate,
 ];
 
 const SUPER_ADMIN_PAGES: PreloadablePage[] = [

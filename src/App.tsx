@@ -12,6 +12,7 @@ import OrderBasket from '@pages/user/order/OrderBasket';
 import OrderPay from '@pages/user/order/OrderPay';
 import OrderComplete from '@pages/user/order/OrderComplete';
 import OrderHistory from '@pages/user/order/OrderHistory';
+import BillPay from '@pages/user/order/BillPay';
 import useNetworkStatusNotifier from '@hooks/useNetworkStatusNotifier';
 import useServerHealth from '@hooks/useServerHealth';
 import useScrollToTop from '@hooks/useScrollToTop';
@@ -29,6 +30,8 @@ import {
   AdminOrderRealtime,
   AdminOrderStatistics,
   AdminOrderTimeline,
+  AdminPaymentMode,
+  AdminPrivacyConsentGate,
   AdminProduct,
   AdminProductCategories,
   AdminTableRealtime,
@@ -116,6 +119,7 @@ function App() {
             <Route path={ORDER_ROUTES.ORDER_WAIT} element={<OrderWait />} />
             <Route path={ORDER_ROUTES.ORDER_COMPLETE} element={<OrderComplete />} />
             <Route path={ORDER_ROUTES.ORDER_HISTORY} element={<OrderHistory />} />
+            <Route path={ORDER_ROUTES.BILL_PAY} element={<BillPay />} />
           </Route>
 
           <Route path={SUPER_ADMIN_ROUTES.HOME} element={<Navigate to={SUPER_ADMIN_ROUTES.DASHBOARD} replace />} />
@@ -147,17 +151,20 @@ function App() {
             <Route path={USER_ROUTES.RESET_PASSWORD} element={<ResetPassword />} />
             <Route path={USER_ROUTES.EMAIL_DOMAINS} element={<UserEmailDomain />} />
 
-            <Route path={ADMIN_ROUTES.HOME} element={<AdminHome />} />
-            <Route path={ADMIN_ROUTES.REGISTER_ACCOUNT} element={<AdminAccount />} />
-            <Route path={ADMIN_ROUTES.WORKSPACE} element={<AdminWorkspace />} />
-            <Route path={ADMIN_ROUTES.WORKSPACE_EDIT} element={<AdminWorkspaceEdit />} />
-            <Route path={ADMIN_ROUTES.ORDER_REALTIME} element={<AdminOrderRealtime />} />
-            <Route path={ADMIN_ROUTES.ORDER_STATISTICS} element={<AdminOrderStatistics />} />
-            <Route path={ADMIN_ROUTES.TABLE_REALTIME} element={<AdminTableRealtime />} />
-            <Route path={ADMIN_ROUTES.ORDER_TIMELINE} element={<AdminOrderTimeline />} />
-            <Route path={ADMIN_ROUTES.TOTAL_ORDER} element={<AdminTotalOrder />} />
-            <Route path={ADMIN_ROUTES.PRODUCTS} element={<AdminProduct />} />
-            <Route path={ADMIN_ROUTES.PRODUCTS_CATEGORIES} element={<AdminProductCategories />} />
+            <Route element={<AdminPrivacyConsentGate />}>
+              <Route path={ADMIN_ROUTES.HOME} element={<AdminHome />} />
+              <Route path={ADMIN_ROUTES.REGISTER_ACCOUNT} element={<AdminAccount />} />
+              <Route path={ADMIN_ROUTES.WORKSPACE} element={<AdminWorkspace />} />
+              <Route path={ADMIN_ROUTES.WORKSPACE_EDIT} element={<AdminWorkspaceEdit />} />
+              <Route path={ADMIN_ROUTES.ORDER_REALTIME} element={<AdminOrderRealtime />} />
+              <Route path={ADMIN_ROUTES.ORDER_STATISTICS} element={<AdminOrderStatistics />} />
+              <Route path={ADMIN_ROUTES.TABLE_REALTIME} element={<AdminTableRealtime />} />
+              <Route path={ADMIN_ROUTES.ORDER_TIMELINE} element={<AdminOrderTimeline />} />
+              <Route path={ADMIN_ROUTES.TOTAL_ORDER} element={<AdminTotalOrder />} />
+              <Route path={ADMIN_ROUTES.PRODUCTS} element={<AdminProduct />} />
+              <Route path={ADMIN_ROUTES.PRODUCTS_CATEGORIES} element={<AdminProductCategories />} />
+              <Route path={ADMIN_ROUTES.WORKSPACE_PAYMENT_MODE} element={<AdminPaymentMode />} />
+            </Route>
 
             <Route path={TEST_ROUTES.SENTRY_TEST} element={<SentryTestPage />} />
           </Route>

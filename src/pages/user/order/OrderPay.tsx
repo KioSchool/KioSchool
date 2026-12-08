@@ -3,14 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import keyBy from 'lodash/keyBy';
 import styled from '@emotion/styled';
 import { createSearchParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { useAtom, useAtomValue } from 'jotai';
+import { useAtomValue } from 'jotai';
 import useOrder from '@hooks/user/useOrder';
+import useOrderErrorHandler from '@hooks/user/useOrderErrorHandler';
 import useWorkspace from '@hooks/user/useWorkspace';
 import OrderStickyNavBar from '@components/user/order/OrderStickyNavBar';
 import OrderPayContent from '@components/user/order/pay/OrderPayContent';
 import OrderPayFooter from '@components/user/order/pay/OrderPayFooter';
-import { API_ERROR_CODES } from '@constants/errorCodes';
-import { getApiErrorMessage, isApiErrorCode } from '@utils/apiError';
 import { userOrderBasketAtom, userProductsAtom, userWorkspaceAccountsAtom, userWorkspaceAtom } from '@jotai/user/atoms';
 import usePreventRefresh from '@hooks/usePreventRefresh';
 import usePayAppPopup from '@hooks/user/usePayAppPopup';
@@ -22,12 +21,6 @@ import { GA_CURRENCY, GA_EVENT } from '@constants/analytics';
 import { getPayButtonCaption, getPayButtonLabel } from '@constants/data/payMethods';
 import { getAvailablePayMethods, getCachedWorkspaceAccount, getPayAppUrl, isPayApp } from '@utils/payMethods';
 import { Color } from '@resources/colors';
-
-// 주문 대상이 사라진 경우. 장바구니를 비우고 주문 화면으로 되돌린다.
-const MISSING_ORDER_TARGET_CODES = [API_ERROR_CODES.NOT_FOUND_PRODUCT, API_ERROR_CODES.WORKSPACE_NOT_FOUND, API_ERROR_CODES.WORKSPACE_TABLE_NOT_FOUND] as const;
-
-// 주문을 받을 수 없는 상태. 안내만 하고 화면은 유지한다.
-const UNORDERABLE_STATE_CODES = [API_ERROR_CODES.NO_ORDER_SESSION, API_ERROR_CODES.ORDER_SESSION_ALREADY_EXIST, API_ERROR_CODES.TABLE_HASH_IS_NULL] as const;
 
 const Container = styled.div`
   box-sizing: border-box;
@@ -59,7 +52,7 @@ const getOrderSummaryText = (firstName: string | undefined, otherCount: number) 
 function OrderPay() {
   const workspace = useAtomValue(userWorkspaceAtom);
   const products = useAtomValue(userProductsAtom);
-  const [orderBasket, setOrderBasket] = useAtom(userOrderBasketAtom);
+  const orderBasket = useAtomValue(userOrderBasketAtom);
   const productsMap = keyBy(products, 'id');
   const basketItems = getBasketItemsWithProduct(orderBasket, productsMap);
   const totalAmount = calculateBasketTotalAmount(orderBasket, productsMap);
@@ -87,23 +80,7 @@ function OrderPay() {
   const summaryText = getOrderSummaryText(firstItem?.product.name, otherItemCount);
   const customerNameRef = useRef<HTMLInputElement>(null);
 
-  const errorHandler = (error: unknown) => {
-    if (isApiErrorCode(error, API_ERROR_CODES.NOT_SELLABLE_PRODUCT)) {
-      alert('품절된 상품이 있습니다. 주문 화면으로 돌아갑니다.');
-      setOrderBasket([]);
-      return;
-    }
-
-    if (isApiErrorCode(error, ...MISSING_ORDER_TARGET_CODES)) {
-      alert(getApiErrorMessage(error, '주문 대상을 찾을 수 없습니다. 주문 화면으로 돌아갑니다.'));
-      setOrderBasket([]);
-      return;
-    }
-
-    if (isApiErrorCode(error, ...UNORDERABLE_STATE_CODES)) {
-      alert(getApiErrorMessage(error, '알 수 없는 오류가 발생했습니다.'));
-    }
-  };
+  const errorHandler = useOrderErrorHandler();
   usePreventRefresh();
 
   useReturnToOrderPage(basketItems.length === 0);

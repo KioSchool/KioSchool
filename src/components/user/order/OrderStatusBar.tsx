@@ -1,9 +1,9 @@
 import styled from '@emotion/styled';
 import { match } from 'ts-pattern';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import { OrderStatus } from '@@types/index';
+import { OrderPaymentMethod, OrderStatus } from '@@types/index';
 import { Color } from '@resources/colors';
-import { USER_STATUS_LABELS } from '@constants/data/orderStatus';
+import { getUserStatusLabels } from '@constants/data/orderStatus';
 
 const getLabelWeight = (active: boolean) =>
   match(active)
@@ -22,6 +22,7 @@ const getNodeBorderColor = (active: boolean) =>
 
 interface OrderStatusBarProps {
   status: OrderStatus;
+  paymentMethod: OrderPaymentMethod | null;
 }
 
 const Container = styled.div`
@@ -105,14 +106,14 @@ const CancelText = styled.div`
   color: ${Color.KIO_ORANGE};
 `;
 
-const stepLabels = [OrderStatus.NOT_PAID, OrderStatus.PAID, OrderStatus.SERVED].map((status) => USER_STATUS_LABELS[status]);
+const STEP_STATUSES = [OrderStatus.NOT_PAID, OrderStatus.PAID, OrderStatus.SERVED];
 const statusMap = {
   [OrderStatus.NOT_PAID]: 0,
   [OrderStatus.PAID]: 1,
   [OrderStatus.SERVED]: 2,
 };
 
-function OrderStatusBar({ status }: OrderStatusBarProps) {
+function OrderStatusBar({ status, paymentMethod }: OrderStatusBarProps) {
   if (status === OrderStatus.CANCELLED) {
     return (
       <CancelContainer>
@@ -121,6 +122,8 @@ function OrderStatusBar({ status }: OrderStatusBarProps) {
     );
   }
 
+  const statusLabels = getUserStatusLabels(paymentMethod);
+  const stepLabels = STEP_STATUSES.map((stepStatus) => statusLabels[stepStatus]);
   const activeIndex = statusMap[status];
   const progress = activeIndex <= 0 ? 0 : (activeIndex / (stepLabels.length - 1)) * 100;
 
