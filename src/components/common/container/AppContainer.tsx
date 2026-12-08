@@ -119,6 +119,7 @@ interface Props {
   customWidth?: string;
   customGap?: string;
   disableLayoutScale?: boolean;
+  label?: string;
 }
 
 function getHeaderInfo(pathname: string, workspaceName: string, userName: string) {
@@ -140,6 +141,7 @@ function AppContainer({
   customWidth,
   customGap,
   disableLayoutScale = false,
+  label: labelOverride,
 }: Props) {
   const location = useLocation();
   const workspace = useAtomValue(adminWorkspaceAtom);
@@ -167,7 +169,7 @@ function AppContainer({
         {useTitle && (
           <TitleContainer className={'title-container'}>
             <WorkspaceName>{title}</WorkspaceName>
-            <LocationLabel>{label}</LocationLabel>
+            <LocationLabel>{labelOverride ?? label}</LocationLabel>
           </TitleContainer>
         )}
         <ContentContainer useFlex={useFlex} customGap={customGap} useFullHeight={useFullHeight} className={'content-container'} scale={scale}>

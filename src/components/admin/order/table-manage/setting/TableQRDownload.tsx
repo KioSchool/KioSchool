@@ -1,13 +1,21 @@
 import styled from '@emotion/styled';
 import { useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAtomValue, useSetAtom } from 'jotai';
 import QRCode from 'qrcode';
 import { QRCodeCanvas } from 'qrcode.react';
 import { downloadDataUrl, downloadQRGrid } from '@utils/qrCode';
 import { notifyActionFailure } from '@utils/actionFailure';
+import { needsQrDownload } from '@utils/onboarding';
+import { getAdminWorkspacePath } from '@constants/routes';
+import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
+import { adminWorkspaceAtom } from '@jotai/admin/atoms';
+import { externalSidebarAtom } from '@jotai/atoms';
 import NewCommonButton from '@components/common/button/NewCommonButton';
+import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import { Table } from '@@types/index';
+import { RIGHT_SIDEBAR_ACTION, Table } from '@@types/index';
 import SettingSection from './SettingSection';
 
 const Row = styled.div`
@@ -47,9 +55,22 @@ interface TableQRDownloadProps {
 function TableQRDownload({ workspaceId, workspaceName, tables }: TableQRDownloadProps) {
   const QRCodeContainerRef = useRef<HTMLDivElement>(null);
   const baseUrl = location.origin;
+  const navigate = useNavigate();
+  const workspace = useAtomValue(adminWorkspaceAtom);
+  const { progress, markQrDownloaded } = useOnboardingProgress();
+  const setExternalSidebar = useSetAtom(externalSidebarAtom);
+  const isQrOnboardingStep = needsQrDownload(workspace, progress, tables);
 
   const downloadAllQrCode = () => {
     downloadQRGrid(QRCodeContainerRef.current, `${workspaceName}-모든-QR코드.png`);
+    if (!workspace.isOnboarding) return;
+
+    markQrDownloaded();
+    if (!isQrOnboardingStep) return;
+
+    // 사이드바는 열어 둔 경로로 돌아오면 다시 열리므로, 운영 연습에서 테이블 화면을 가리지 않게 닫고 이동한다
+    setExternalSidebar({ action: RIGHT_SIDEBAR_ACTION.CLOSE });
+    navigate(getAdminWorkspacePath(workspace.id));
   };
 
   const downloadPreviewQrCode = () => {
@@ -73,9 +94,11 @@ function TableQRDownload({ workspaceId, workspaceName, tables }: TableQRDownload
           <RowTitle>전체 QR</RowTitle>
           <RowCaption>모든 테이블 QR 한 장</RowCaption>
         </TextBlock>
-        <NewCommonButton size="xs" color="blue_gray" onClick={downloadAllQrCode}>
-          다운로드
-        </NewCommonButton>
+        <OnboardingActionHighlight active={isQrOnboardingStep}>
+          <NewCommonButton size="xs" color="blue_gray" onClick={downloadAllQrCode}>
+            다운로드
+          </NewCommonButton>
+        </OnboardingActionHighlight>
       </Row>
       <Row>
         <TextBlock>

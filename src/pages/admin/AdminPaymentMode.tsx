@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
+import { match } from 'ts-pattern';
 import { toast } from 'react-toastify';
 import AppContainer from '@components/common/container/AppContainer';
 import PayPreviewPanel from '@components/admin/account/preview/PayPreviewPanel';
@@ -9,13 +10,18 @@ import PaymentModeOptionCard from '@components/admin/payment/PaymentModeOptionCa
 import PostpaidPreviewPanel from '@components/admin/payment/PostpaidPreviewPanel';
 import PaymentAccountSummary from '@components/admin/payment/PaymentAccountSummary';
 import PaymentModeSaveNotice from '@components/admin/payment/PaymentModeSaveNotice';
+import OnboardingStepHint from '@components/admin/workspace/onboarding/OnboardingStepHint';
+import { ONBOARDING_STEP } from '@components/admin/workspace/onboarding/onboardingData';
 import useAdminUser from '@hooks/admin/useAdminUser';
 import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
+import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
 import useConfirm from '@hooks/useConfirm';
 import { adminTablesAtom, adminUserAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { notifyActionFailure } from '@utils/actionFailure';
+import { isOnboardingActive, isOnboardingStepCompleted } from '@utils/onboarding';
+import { getAdminWorkspacePath } from '@constants/routes';
 
 const Content = styled.div`
   width: 95%;
@@ -83,11 +89,22 @@ function AdminPaymentMode() {
   const workspace = useAtomValue(adminWorkspaceAtom);
   const tables = useAtomValue(adminTablesAtom);
   const account = useAtomValue(adminUserAtom).account;
+  const navigate = useNavigate();
+  const { progress, markPaymentSaved } = useOnboardingProgress();
   const savedPostpaid = Boolean(workspace.workspaceSetting?.usePostpaid);
   const [pickedPostpaid, setPickedPostpaid] = useState<boolean | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const isChoosingForOnboarding = isOnboardingActive(workspace, progress) && !isOnboardingStepCompleted(workspace, ONBOARDING_STEP.PAYMENT, progress, tables);
   const usePostpaid = pickedPostpaid ?? savedPostpaid;
-  const isChanged = usePostpaid !== savedPostpaid;
+  const isChanged = match(isChoosingForOnboarding)
+    .with(true, () => pickedPostpaid !== null)
+    .otherwise(() => usePostpaid !== savedPostpaid);
+  const isPrepaidSelected = match(isChoosingForOnboarding)
+    .with(true, () => pickedPostpaid === false)
+    .otherwise(() => !usePostpaid);
+  const isPostpaidSelected = match(isChoosingForOnboarding)
+    .with(true, () => pickedPostpaid === true)
+    .otherwise(() => usePostpaid);
   const inUseTableCount = tables.filter((table) => table.orderSession).length;
 
   const { ConfirmModal: SwitchConfirmModal, confirm: confirmSwitch } = useConfirm(getSwitchConfirmText(usePostpaid, inUseTableCount));
@@ -98,8 +115,32 @@ function AdminPaymentMode() {
     fetchWorkspaceTables(workspaceId).catch(() => undefined);
   }, []);
 
+  const completeOnboardingChoice = () => {
+    markPaymentSaved();
+    toast.success('계산 방식을 저장했어요');
+    navigate(getAdminWorkspacePath(workspace.id));
+  };
+
+  const handleSaveForOnboarding = () => {
+    if (usePostpaid === savedPostpaid) {
+      completeOnboardingChoice();
+      return;
+    }
+
+    setIsSaving(true);
+    updateWorkspacePostpaidSetting(Number(workspaceId), usePostpaid)
+      .then(completeOnboardingChoice)
+      .catch((error) => notifyActionFailure(error, '계산 방식을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'))
+      .finally(() => setIsSaving(false));
+  };
+
   const handleSave = async () => {
     if (!isChanged || isSaving) return;
+
+    if (isChoosingForOnboarding) {
+      handleSaveForOnboarding();
+      return;
+    }
 
     const confirmed = await confirmSwitch();
     if (!confirmed) return;
@@ -108,6 +149,8 @@ function AdminPaymentMode() {
     updateWorkspacePostpaidSetting(Number(workspaceId), usePostpaid)
       .then(() => {
         setPickedPostpaid(null);
+        // 온보딩을 미뤄 둔 채 바꿔도 이어서 할 때 계산 방식 단계가 끝난 것으로 보이게 남긴다
+        if (workspace.isOnboarding) markPaymentSaved();
         toast.success('계산 방식을 저장했어요');
       })
       .catch((error) => notifyActionFailure(error, '계산 방식을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'))
@@ -117,6 +160,7 @@ function AdminPaymentMode() {
   return (
     <AppContainer useFlex={colFlex({ justify: 'center' })} customWidth={'1000px'}>
       <Content>
+        {isChoosingForOnboarding && <OnboardingStepHint step={ONBOARDING_STEP.PAYMENT} />}
         <Section>
           <SectionHead>
             <Label>계산 방식</Label>
@@ -127,16 +171,16 @@ function AdminPaymentMode() {
               kind={PREPAID_LABEL}
               title="주문할 때 송금"
               description="손님이 주문하면서 바로 송금해요. 입금을 확인한 뒤 주문을 받아요."
-              selected={!usePostpaid}
-              isCurrent={!savedPostpaid}
+              selected={isPrepaidSelected}
+              isCurrent={!isChoosingForOnboarding && !savedPostpaid}
               onSelect={() => setPickedPostpaid(false)}
             />
             <PaymentModeOptionCard
               kind={POSTPAID_LABEL}
               title="나갈 때 한 번에 계산"
               description="손님은 송금 없이 주문해요. 나갈 때 계산서를 보고 한 번에 받아요."
-              selected={usePostpaid}
-              isCurrent={savedPostpaid}
+              selected={isPostpaidSelected}
+              isCurrent={!isChoosingForOnboarding && savedPostpaid}
               onSelect={() => setPickedPostpaid(true)}
             />
           </Options>
@@ -146,6 +190,7 @@ function AdminPaymentMode() {
               isSaving={isSaving}
               onRevert={() => setPickedPostpaid(null)}
               onSave={handleSave}
+              highlightSave={isChoosingForOnboarding}
             />
           )}
         </Section>

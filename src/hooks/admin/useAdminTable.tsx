@@ -1,3 +1,4 @@
+import { OrderSession } from '@@types/index';
 import useApi from '@hooks/useApi';
 import { notifyActionFailure } from '@utils/actionFailure';
 
@@ -27,7 +28,7 @@ function useAdminTable(workspaceId: string | undefined) {
 
   const startTableSession = async (tableNumber: number) => {
     return adminApi
-      .post('/order/session/start', {
+      .post<OrderSession>('/order/session/start', {
         workspaceId,
         tableNumber,
       })

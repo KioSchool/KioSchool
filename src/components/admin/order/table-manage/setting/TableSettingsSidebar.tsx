@@ -6,14 +6,16 @@ import { RIGHT_SIDEBAR_ACTION } from '@@types/index';
 import { adminWorkspaceAtom, adminTablesAtom } from '@jotai/admin/atoms';
 import { externalSidebarAtom } from '@jotai/atoms';
 import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
+import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
-import { ONBOARDING_MIN_TABLE_COUNT } from '@components/admin/workspace/onboarding/onboardingData';
+import { ONBOARDING_GUIDE_LABEL, ONBOARDING_MIN_TABLE_COUNT } from '@components/admin/workspace/onboarding/onboardingData';
 import { colFlex } from '@styles/flexStyles';
 import { MAX_TABLE_COUNT } from '@constants/layout';
 import { getAdminWorkspacePath } from '@constants/routes';
 import { getTableStatus, TABLE_STATUS } from '@utils/tableStatus';
 import { notifyActionFailure } from '@utils/actionFailure';
+import { isOnboardingActive } from '@utils/onboarding';
 import NumberInput from '@components/common/input/NumberInput';
 import { Color } from '@resources/colors';
 import TableTimeSetting from './TableTimeSetting';
@@ -49,6 +51,7 @@ function TableSettingsSidebar() {
   const tables = useAtomValue(adminTablesAtom);
   const setExternalSidebar = useSetAtom(externalSidebarAtom);
   const { updateWorkspaceTableCount, updateWorkspaceOrderSetting } = useAdminWorkspace();
+  const { progress } = useOnboardingProgress();
   const navigate = useNavigate();
 
   const [tableCount, setTableCount] = useState(workspace.tableCount || 1);
@@ -61,7 +64,7 @@ function TableSettingsSidebar() {
     timeLimitMinutes !== workspace.workspaceSetting?.orderSessionTimeLimitMinutes;
 
   // 온보딩 테이블 단계는 2개 이상이어야 완료된다 — 개수를 채울 때까지 입력을, 채운 뒤엔 적용 버튼을 유도한다
-  const needsTableCountOnboarding = workspace.isOnboarding && workspace.tableCount < ONBOARDING_MIN_TABLE_COUNT;
+  const needsTableCountOnboarding = isOnboardingActive(workspace, progress) && workspace.tableCount < ONBOARDING_MIN_TABLE_COUNT;
   const highlightTableCount = needsTableCountOnboarding && tableCount < ONBOARDING_MIN_TABLE_COUNT;
   const highlightSave = needsTableCountOnboarding && tableCount >= ONBOARDING_MIN_TABLE_COUNT;
 
@@ -98,18 +101,19 @@ function TableSettingsSidebar() {
     }
 
     const hasPlacedRemainingTable = tables.some((table) => table.tableNumber <= tableCount && table.position != null);
-    const shouldContinueTableOnboarding = workspace.isOnboarding && tableCount >= ONBOARDING_MIN_TABLE_COUNT;
-    const shouldReturnToOnboarding = shouldContinueTableOnboarding && hasPlacedRemainingTable;
+    const shouldContinueTableOnboarding = isOnboardingActive(workspace, progress) && tableCount >= ONBOARDING_MIN_TABLE_COUNT;
+    const shouldReturnToOnboarding = shouldContinueTableOnboarding && hasPlacedRemainingTable && progress.qrDownloaded;
 
     try {
       await Promise.all([updateWorkspaceTableCount(workspaceId, tableCount), updateWorkspaceOrderSetting(workspaceId, isTimeLimited, timeLimitMinutes)]);
 
       if (shouldReturnToOnboarding) {
+        setExternalSidebar({ action: RIGHT_SIDEBAR_ACTION.CLOSE });
         navigate(getAdminWorkspacePath(workspace.id));
         return;
       }
 
-      if (shouldContinueTableOnboarding) {
+      if (shouldContinueTableOnboarding && !hasPlacedRemainingTable) {
         setExternalSidebar({ action: RIGHT_SIDEBAR_ACTION.CLOSE });
       }
     } catch (error) {
@@ -122,7 +126,7 @@ function TableSettingsSidebar() {
       <TableQRDownload workspaceId={workspaceId} workspaceName={workspace.name} tables={tables} />
 
       <SettingSection label="테이블 개수">
-        <OnboardingActionHighlight active={highlightTableCount}>
+        <OnboardingActionHighlight active={highlightTableCount} guideLabel={ONBOARDING_GUIDE_LABEL.TABLE_COUNT}>
           <NumberInput
             value={tableCount}
             formatter={(v) => `${v}개`}

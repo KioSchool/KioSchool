@@ -1,39 +1,51 @@
 import styled from '@emotion/styled';
 import { useParams } from 'react-router-dom';
 import { useAtomValue } from 'jotai';
-import { OrderStatus } from '@@types/index';
+import { Order, OrderStatus } from '@@types/index';
 import useAdminOrder from '@hooks/admin/useAdminOrder';
+import usePracticeStepOrder from '@hooks/admin/usePracticeStepOrder';
 import { rowFlex } from '@styles/flexStyles';
 import { orderModalReadOnlyAtom } from '@jotai/atoms';
 import NewCommonButton from '@components/common/button/NewCommonButton';
+import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
 import { GA_EVENT, ORDER_EVENT_LOCATION } from '@constants/analytics';
 import { trackEvent } from '@utils/analytics';
 import { getAcceptButtonLabel } from '@utils/tableBill';
+import { PRACTICE_STEP } from '@utils/onboardingPractice';
 
 const ModalFooter = styled.div`
   padding: 0 20px 30px 20px;
   ${rowFlex({ justify: 'space-between', align: 'center' })}
 `;
 
-const generateOrderActionElements = (orderStatus: OrderStatus, actionHandlers: Record<string, () => void>, payButtonLabel: string) => {
+const generateOrderActionElements = (
+  orderStatus: OrderStatus,
+  actionHandlers: Record<string, () => void>,
+  payButtonLabel: string,
+  highlightPrimary: boolean,
+) => {
   switch (orderStatus) {
     case OrderStatus.NOT_PAID:
       return [
         <NewCommonButton key="cancel" color="blue_gray" size="sm" onClick={actionHandlers.cancelOrder}>
           주문 취소
         </NewCommonButton>,
-        <NewCommonButton key="pay" size="sm" onClick={actionHandlers.confirmPayment}>
-          {payButtonLabel}
-        </NewCommonButton>,
+        <OnboardingActionHighlight key="pay" active={highlightPrimary}>
+          <NewCommonButton size="sm" onClick={actionHandlers.confirmPayment}>
+            {payButtonLabel}
+          </NewCommonButton>
+        </OnboardingActionHighlight>,
       ];
     case OrderStatus.PAID:
       return [
         <NewCommonButton key="refund" color="blue_gray" size="sm" onClick={actionHandlers.refundOrder}>
           되돌리기
         </NewCommonButton>,
-        <NewCommonButton key="serve" size="sm" onClick={actionHandlers.serveOrder}>
-          서빙 완료
-        </NewCommonButton>,
+        <OnboardingActionHighlight key="serve" active={highlightPrimary}>
+          <NewCommonButton size="sm" onClick={actionHandlers.serveOrder}>
+            서빙 완료
+          </NewCommonButton>
+        </OnboardingActionHighlight>,
       ];
     case OrderStatus.SERVED:
       return [
@@ -47,15 +59,17 @@ const generateOrderActionElements = (orderStatus: OrderStatus, actionHandlers: R
 };
 
 interface OrderModalFooterContentsProps {
-  orderStatus: OrderStatus;
-  id: number;
+  order: Order;
   isPostpaid: boolean;
   closeModal: () => void;
 }
 
-function OrderModalFooterContents({ orderStatus, id, isPostpaid, closeModal }: OrderModalFooterContentsProps) {
+function OrderModalFooterContents({ order, isPostpaid, closeModal }: OrderModalFooterContentsProps) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const { payOrder, cancelOrder, serveOrder, refundOrder } = useAdminOrder(workspaceId);
+  const isPracticeStepOrder = usePracticeStepOrder(workspaceId);
+  const { id, status: orderStatus } = order;
+  const highlightPrimary = isPracticeStepOrder(order, PRACTICE_STEP.PAY) || isPracticeStepOrder(order, PRACTICE_STEP.SERVE);
 
   const readOnly = useAtomValue(orderModalReadOnlyAtom);
 
@@ -88,7 +102,7 @@ function OrderModalFooterContents({ orderStatus, id, isPostpaid, closeModal }: O
     },
   };
 
-  const elements = generateOrderActionElements(orderStatus, actionHandlers, getAcceptButtonLabel(isPostpaid));
+  const elements = generateOrderActionElements(orderStatus, actionHandlers, getAcceptButtonLabel(isPostpaid), highlightPrimary);
 
   return <ModalFooter>{elements}</ModalFooter>;
 }

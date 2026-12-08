@@ -64,6 +64,9 @@ function useAdminOrder(workspaceId: string | undefined) {
     changeOrderStatus(orderId, OrderStatus.CANCELLED, '주문을 취소하지 못했습니다. 잠시 후 다시 시도해 주세요.');
   };
 
+  const cancelPracticeOrder = (orderId: number) =>
+    changeOrderStatus(orderId, OrderStatus.CANCELLED, '연습 주문을 취소하지 못했습니다. 실시간 주문 조회에서 주문을 눌러 취소해 주세요.');
+
   const refundOrder = (orderId: number) =>
     changeOrderStatus(orderId, OrderStatus.NOT_PAID, '결제 완료를 되돌리지 못했습니다. 주문 상세에서 다시 시도해 주세요.');
 
@@ -73,8 +76,8 @@ function useAdminOrder(workspaceId: string | undefined) {
     });
   };
 
-  const fetchOrderSession = (orderSessionId: number) => {
-    return adminApi.get<Order[]>('/order/session', { params: { workspaceId, orderSessionId } });
+  const fetchOrderSession = (orderSessionId: number, options: { skipGlobalLoading?: boolean } = {}) => {
+    return adminApi.get<Order[]>('/order/session', { params: { workspaceId, orderSessionId }, skipGlobalLoading: options.skipGlobalLoading });
   };
 
   const fetchOrderSessions = (props: { targetDate: string; includeGhost?: boolean }) => {
@@ -86,6 +89,7 @@ function useAdminOrder(workspaceId: string | undefined) {
     payOrder,
     serveOrder,
     cancelOrder,
+    cancelPracticeOrder,
     fetchTodayOrders: fetchRealTimeOrders,
     fetchOrders,
     refundOrder,

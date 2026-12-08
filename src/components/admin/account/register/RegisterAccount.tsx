@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import styled from '@emotion/styled';
 import { useAtomValue, useSetAtom } from 'jotai';
 import SelectWithOptions from '@components/common/select/SelectWithOptions';
 import useAdminUser from '@hooks/admin/useAdminUser';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import NewAppInput from '@components/common/input/NewAppInput';
-import { adminBanksAtom } from '@jotai/admin/atoms';
+import { adminBanksAtom, adminUserAtom } from '@jotai/admin/atoms';
 import { externalSidebarAtom } from '@jotai/atoms';
 import { normalizeAccountNumber } from '@utils/formatNumber';
+import { hasRegisteredAccount } from '@utils/payMethods';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import { RIGHT_SIDEBAR_ACTION } from '@@types/index';
 import { ACCOUNT_HOLDER_MANUAL, ACCOUNT_INFO, ACCOUNT_REGISTER_PAY_APP_HINT, ACCOUNT_REGISTER_RESULT } from '@constants/data/accountData';
+import { ADMIN_ROUTES } from '@constants/routes';
 import { Color } from '@resources/colors';
 import AccountHolderField from './AccountHolderField';
 
@@ -60,7 +63,9 @@ const PayAppHint = styled.div`
 
 function RegisterAccount() {
   const { fetchBanks, registerAccount } = useAdminUser();
+  const navigate = useNavigate();
   const banks = useAtomValue(adminBanksAtom);
+  const account = useAtomValue(adminUserAtom).account;
   const accountNumberRef = useRef<HTMLInputElement>(null);
   const accountHolderRef = useRef<HTMLInputElement>(null);
   const [selectedBankId, setSelectedBankId] = useState<string>('');
@@ -124,6 +129,7 @@ function RegisterAccount() {
       return;
     }
 
+    const isFirstRegistration = !hasRegisteredAccount(account);
     const response = await registerAccount(Number(selectedBankId), accountNumber, accountHolder, () => setIsHolderInputVisible(true));
 
     if (response) {
@@ -132,6 +138,10 @@ function RegisterAccount() {
       );
       handleReset();
       closeSidebar();
+
+      if (isFirstRegistration) {
+        navigate(ADMIN_ROUTES.HOME);
+      }
     }
   };
 

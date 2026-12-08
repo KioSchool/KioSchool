@@ -13,9 +13,10 @@ interface UseQuickStartTableSessionParams {
   workspaceId: string | undefined;
   viewMode: TableView;
   refetchTables: () => void;
+  onSessionStarted?: (tableNumber: number, sessionId: number) => void;
 }
 
-function useQuickStartTableSession({ workspaceId, viewMode, refetchTables }: UseQuickStartTableSessionParams) {
+function useQuickStartTableSession({ workspaceId, viewMode, refetchTables, onSessionStarted }: UseQuickStartTableSessionParams) {
   const { startTableSession } = useAdminTable(workspaceId);
   const [startingTableNumber, setStartingTableNumber] = useState<number | null>(null);
 
@@ -31,6 +32,7 @@ function useQuickStartTableSession({ workspaceId, viewMode, refetchTables }: Use
         // startTableSession은 실패를 알린 뒤 undefined를 돌려준다. 다른 기기에서 이미 시작한 경우가 흔하므로 목록은 어느 쪽이든 새로 받는다.
         if (!response) return;
 
+        onSessionStarted?.(tableNumber, response.data.id);
         trackEvent(GA_EVENT.TABLE_SESSION_ACTION, {
           session_action: TABLE_SESSION_ACTION.START,
           table_view_mode: viewMode,

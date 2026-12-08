@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
 import { RiCloseLargeLine } from '@remixicon/react';
 import NewCommonButton from '@components/common/button/NewCommonButton';
+import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
 import OrderViewTabs from '@components/admin/order/table-manage/detail/OrderViewTabs';
 import { PAY_METHOD_STYLE } from '@constants/data/payMethods';
 import useAdminUser from '@hooks/admin/useAdminUser';
@@ -129,9 +130,10 @@ interface TableBillModalProps {
   orders: Order[];
   onClose: () => void;
   onSettle: () => void;
+  highlightSettle?: boolean;
 }
 
-function TableBillModal({ workspaceId, tableNumber, session, orders, onClose, onSettle }: TableBillModalProps) {
+function TableBillModal({ workspaceId, tableNumber, session, orders, onClose, onSettle, highlightSettle = false }: TableBillModalProps) {
   const { fetchAdminUser } = useAdminUser();
   const account = useAtomValue(adminUserAtom).account;
   const [view, setView] = useState<OrderView>(ORDER_VIEW.MENU);
@@ -196,9 +198,11 @@ function TableBillModal({ workspaceId, tableNumber, session, orders, onClose, on
             <NewCommonButton size="sm" color="blue_gray" onClick={onClose}>
               닫기
             </NewCommonButton>
-            <NewCommonButton size="sm" onClick={handleSettle}>
-              계산 완료
-            </NewCommonButton>
+            <OnboardingActionHighlight active={highlightSettle}>
+              <NewCommonButton size="sm" onClick={handleSettle}>
+                계산 완료
+              </NewCommonButton>
+            </OnboardingActionHighlight>
           </Footer>
         </Modal>
       </Overlay>

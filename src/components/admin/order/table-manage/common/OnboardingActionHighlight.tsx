@@ -1,7 +1,8 @@
-import { ReactNode } from 'react';
+import { ReactNode, useRef } from 'react';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { ACTION_PULSE_DURATION_S, actionPulseAnimation } from '@styles/actionPulseStyles';
+import OnboardingActionGuide, { OnboardingGuidePlacement } from './OnboardingActionGuide';
 
 const DEFAULT_HIGHLIGHT_RADIUS_PX = 40;
 
@@ -20,13 +21,27 @@ interface OnboardingActionHighlightProps {
   active: boolean;
   borderRadius?: number;
   className?: string;
+  guideLabel?: string;
+  guidePlacement?: OnboardingGuidePlacement;
+  showGuide?: boolean;
   children: ReactNode;
 }
 
-function OnboardingActionHighlight({ active, borderRadius = DEFAULT_HIGHLIGHT_RADIUS_PX, className, children }: OnboardingActionHighlightProps) {
+function OnboardingActionHighlight({
+  active,
+  borderRadius = DEFAULT_HIGHLIGHT_RADIUS_PX,
+  className,
+  guideLabel,
+  guidePlacement,
+  showGuide = true,
+  children,
+}: OnboardingActionHighlightProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
   return (
-    <Container active={active} borderRadius={borderRadius} className={className}>
+    <Container ref={containerRef} active={active} borderRadius={borderRadius} className={className}>
       {children}
+      <OnboardingActionGuide targetRef={containerRef} active={active && showGuide} label={guideLabel} placement={guidePlacement} />
     </Container>
   );
 }
