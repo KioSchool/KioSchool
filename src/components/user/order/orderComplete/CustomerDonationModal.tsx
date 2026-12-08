@@ -1,12 +1,14 @@
 import { useId } from 'react';
 import styled from '@emotion/styled';
 import Modal from '@mui/material/Modal';
+import { motion } from 'framer-motion';
 import { match } from 'ts-pattern';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { resolveThanksCount } from '@utils/donation';
 import useCustomerDonationModal from '@hooks/user/useCustomerDonationModal';
 import useCustomerDonationAction from '@hooks/user/useCustomerDonationAction';
+import useSheetDragDismiss from '@hooks/common/useSheetDragDismiss';
 import triggerCharacter from '@resources/image/donation/c1-k-coding.webp';
 import DonationDonateView from './donation/DonationDonateView';
 import DonationThanksView from './donation/DonationThanksView';
@@ -15,6 +17,11 @@ const getTriggerLabel = (hasDonated: boolean) =>
   match(hasDonated)
     .with(true, () => '응원해 주셔서 고마워요')
     .otherwise(() => '키오스쿨 응원하기');
+
+const getPanelTouchAction = (isScrollable: boolean) =>
+  match(isScrollable)
+    .with(true, () => 'pan-y')
+    .otherwise(() => 'none');
 
 const Container = styled.div`
   width: 100%;
@@ -54,24 +61,31 @@ const Overlay = styled(Modal)`
   ${colFlex({ justify: 'end', align: 'stretch' })};
 `;
 
-const SheetPanel = styled.div`
+const SheetPanel = styled(motion.div, { shouldForwardProp: (prop) => prop !== 'isScrollable' })<{ isScrollable: boolean }>`
   width: 100%;
   max-height: 92vh;
   box-sizing: border-box;
-  padding: 10px 20px max(16px, env(safe-area-inset-bottom));
+  padding: 0 20px max(16px, env(safe-area-inset-bottom));
   background: ${Color.WHITE};
   border-radius: 20px 20px 0 0;
   overflow-y: auto;
   position: relative;
   outline: none;
+  touch-action: ${({ isScrollable }) => getPanelTouchAction(isScrollable)};
   ${colFlex({ justify: 'start', align: 'center' })};
 `;
 
-const Grabber = styled.div`
+const GrabberArea = styled.div`
   flex-shrink: 0;
+  align-self: stretch;
+  padding: 10px 0 14px;
+  touch-action: none;
+  ${rowFlex({ justify: 'center', align: 'center' })};
+`;
+
+const Grabber = styled.div`
   width: 36px;
   height: 4px;
-  margin-bottom: 14px;
   border-radius: 2px;
   background: ${Color.DISABLED_GREY};
 `;
@@ -117,6 +131,7 @@ function CustomerDonationModal({ orderId, workspaceId, eligible, initialTodayCou
     amount,
     onDonate: donate,
   });
+  const sheetDrag = useSheetDragDismiss(dismiss);
 
   const dialogTitleId = useId();
   if (!eligible) return null;
@@ -132,8 +147,29 @@ function CustomerDonationModal({ orderId, workspaceId, eligible, initialTodayCou
         </Trigger>
       </TriggerRow>
       <Overlay open={isOpen} onClose={dismiss} hideBackdrop>
-        <SheetPanel className={'customer-donation-modal'} role="dialog" aria-modal="true" aria-labelledby={dialogTitleId} tabIndex={-1}>
-          <Grabber />
+        <SheetPanel
+          ref={sheetDrag.panelRef}
+          className={'customer-donation-modal'}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={dialogTitleId}
+          tabIndex={-1}
+          isScrollable={sheetDrag.isScrollable}
+          drag="y"
+          dragListener={false}
+          dragControls={sheetDrag.dragControls}
+          dragConstraints={{ top: 0, bottom: 0 }}
+          dragElastic={{ top: 0, bottom: 1 }}
+          dragMomentum={false}
+          style={{ y: sheetDrag.y }}
+          onPointerDown={sheetDrag.handlePanelPointerDown}
+          onDrag={sheetDrag.handleDrag}
+          onDragEnd={sheetDrag.handleDragEnd}
+          onClickCapture={sheetDrag.handleClickCapture}
+        >
+          <GrabberArea onPointerDown={sheetDrag.handleGrabberPointerDown}>
+            <Grabber />
+          </GrabberArea>
           <SheetContent>
             {view === 'donate' && (
               <DonationDonateView
