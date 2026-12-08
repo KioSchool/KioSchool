@@ -169,7 +169,7 @@ function useCustomerDonationModal({ orderId, workspaceId, eligible, initialToday
   // GA donation_card_dismiss는 '요청' 화면을 닫을 때만 이탈로 본다. 감사 화면 닫기는 이탈이 아니다.
   const dismiss = () => {
     if (view === 'donate') {
-      reportDonationCardEvent('donation_card_dismiss', { variant: copy.id, workspace_id: workspaceIdParam });
+      reportDonationCardEvent('donation_card_dismiss', { variant: copy.id, workspace_id: workspaceIdParam, donation_method: method, amount });
     }
     setDismissedAt(Date.now());
     setIsOpen(false);

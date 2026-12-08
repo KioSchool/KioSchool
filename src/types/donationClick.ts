@@ -23,6 +23,7 @@ export interface DonationClickBucket {
   key: string | null;
   clicks: number;
   ratio: number;
+  depositedClicks: number;
 }
 
 export interface DonationClickWorkspaceItem {
@@ -41,6 +42,7 @@ export interface CustomerDonationClickStats {
   daily: DonationClickDailyPoint[];
   byAmount: DonationClickBucket[];
   byMethod: DonationClickBucket[];
+  byVariant: DonationClickBucket[];
   byNoteIndex: DonationClickBucket[];
   topWorkspaces: DonationClickWorkspaceItem[];
 }
