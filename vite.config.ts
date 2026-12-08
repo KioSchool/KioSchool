@@ -16,6 +16,8 @@ const EMOTION_SERVER_ALIASES = [
   },
 ];
 
+const API_PROXY_TARGET = process.env.API_PROXY_TARGET ?? 'http://localhost:8080';
+
 const PREVIEW_PROXY_PREFIXES = ['/api'];
 const ORIGINAL_PREVIEW_URL = '__kioschoolOriginalPreviewUrl';
 
@@ -79,7 +81,7 @@ export default defineConfig({
     },
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: API_PROXY_TARGET,
         changeOrigin: true,
       },
     },
@@ -89,7 +91,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: API_PROXY_TARGET,
         changeOrigin: true,
       },
     },
