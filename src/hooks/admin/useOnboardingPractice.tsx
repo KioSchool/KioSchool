@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { match } from 'ts-pattern';
-import { Order } from '@@types/index';
 import { PRACTICE_TABLE_NUMBER } from '@components/admin/workspace/onboarding/onboardingData';
 import { GA_EVENT } from '@constants/analytics';
 import { getAdminWorkspacePath } from '@constants/routes';
@@ -9,7 +8,7 @@ import useAdminOrder from '@hooks/admin/useAdminOrder';
 import useAdminTable from '@hooks/admin/useAdminTable';
 import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
 import { dismissPayUndoToast } from '@hooks/admin/usePayOrderWithUndo';
-import { adminTablesAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
+import { adminWorkspaceAtom } from '@jotai/admin/atoms';
 import { adminPracticeBusyAtom } from '@jotai/admin/onboardingAtoms';
 import { notifyActionFailure } from '@utils/actionFailure';
 import { trackEvent } from '@utils/analytics';
@@ -21,14 +20,20 @@ import {
   getLiveOrders,
   getPracticePagePath,
   getPracticeSteps,
-  getPracticeTable,
   getRunningPracticeStep,
+  isPracticeSessionOf,
 } from '@utils/onboardingPractice';
+
+const PRACTICE_CANCEL_FAILED = 'PRACTICE_CANCEL_FAILED';
+
+// 연습 주문 취소 실패는 주문마다 이미 알렸으므로 같은 실패를 한 번 더 띄우지 않는다
+function isPracticeCancelFailure(error: unknown) {
+  return error instanceof Error && error.message === PRACTICE_CANCEL_FAILED;
+}
 
 function useOnboardingPractice(workspaceId: string | undefined) {
   const navigate = useNavigate();
   const workspace = useAtomValue(adminWorkspaceAtom);
-  const tables = useAtomValue(adminTablesAtom);
   const setBusy = useSetAtom(adminPracticeBusyAtom);
   const { progress, startPractice, updatePractice, finishPractice, skipPractice, clearPractice } = useOnboardingProgress();
   const { fetchOrderSession, cancelPracticeOrder } = useAdminOrder(workspaceId);
@@ -46,7 +51,7 @@ function useOnboardingPractice(workspaceId: string | undefined) {
   };
 
   const moveToStep = (step: number, sessionId: number | null) => {
-    updatePractice({ step, sessionId });
+    updatePractice({ step, sessionId, pendingSessionId: null, updatedAt: Date.now() });
     trackPractice(String(step));
   };
 
@@ -55,7 +60,9 @@ function useOnboardingPractice(workspaceId: string | undefined) {
     dismissPayUndoToast();
     const response = await fetchOrderSession(sessionId, { skipGlobalLoading: true });
     const liveOrders = getLiveOrders(response.data);
-    await Promise.all(liveOrders.map((order) => cancelPracticeOrder(order.id)));
+    const results = await Promise.all(liveOrders.map((order) => cancelPracticeOrder(order.id)));
+    // 취소 안 된 주문이 남으면 서버가 무효 종료를 무시해 연습 주문이 매출에 들어가므로, 세션을 끝내기 전에 멈춘다
+    if (results.includes(false)) throw new Error(PRACTICE_CANCEL_FAILED);
 
     return liveOrders.length;
   };
@@ -71,7 +78,7 @@ function useOnboardingPractice(workspaceId: string | undefined) {
     try {
       await task();
     } catch (error) {
-      notifyActionFailure(error, failureMessage);
+      if (!isPracticeCancelFailure(error)) notifyActionFailure(error, failureMessage);
     } finally {
       setBusy(false);
     }
@@ -84,29 +91,38 @@ function useOnboardingPractice(workspaceId: string | undefined) {
       return;
     }
 
-    startPractice(getPracticeTable(tables)?.orderSession?.id ?? null);
+    startPractice();
     trackPractice(String(PRACTICE_STEP.START));
     navigate(path);
   };
 
+  // 진행 중에 건너뛰면 결제된 연습 주문이 1번 테이블에 남아, 나중에 평소처럼 사용 종료할 때 매출에 들어간다
   const handleSkipPractice = () => {
-    skipPractice();
-    trackPractice(PRACTICE_RESULT.SKIP);
+    const sessionId = practice?.sessionId;
+
+    runBusy(async () => {
+      if (practiceStep > 0 && sessionId) {
+        await cancelLiveOrders(sessionId);
+        await finishTableSession(sessionId, PRACTICE_TABLE_NUMBER, true);
+      }
+
+      skipPractice();
+      trackPractice(PRACTICE_RESULT.SKIP);
+    }, '연습을 건너뛰지 못했습니다. 잠시 후 다시 시도해 주세요.');
   };
 
-  const isPracticeSession = (sessionId: number | undefined) => practiceStep > 0 && sessionId !== undefined && practice?.sessionId === sessionId;
-
-  const isPracticeStepOrder = (order: Order, step: number) => practiceStep === step && isPracticeSession(order.orderSession?.id);
+  const isPracticeSession = (sessionId: number | undefined) => isPracticeSessionOf(practice, sessionId);
 
   // 사용 종료·계산 완료를 가로채 연습 주문부터 취소하고 세션을 무효로 끝낸다. 먼저 끝내면 세션 합계와 주문 타임라인에 연습 주문이 남는다.
-  const endPracticeSession = (refetchTables: () => void) => {
+  const endPracticeSession = (refetchTables: () => Promise<unknown>) => {
     const sessionId = practice?.sessionId;
     if (!practice || !sessionId) return;
 
     runBusy(async () => {
       const handledOrderCount = await cancelLiveOrders(sessionId);
       await finishTableSession(sessionId, PRACTICE_TABLE_NUMBER, true);
-      refetchTables();
+      // 목록을 다시 받기 전에 busy를 풀면 tracker가 끝난 세션이 남은 목록으로 다시 판정한다
+      await refetchTables().catch(() => undefined);
 
       if (practice.step >= PRACTICE_STEP.PAY) {
         completePractice(handledOrderCount);
@@ -141,7 +157,9 @@ function useOnboardingPractice(workspaceId: string | undefined) {
         }, '연습 주문을 취소하지 못했습니다. 실시간 주문 조회에서 주문을 눌러 취소해 주세요.');
       })
       .with({ type: PRACTICE_EVALUATION.RESTART }, ({ sessionId }) => {
-        moveToStep(PRACTICE_STEP.START, null);
+        // 이 기기에서 한 조작이 아니므로 진행 시각을 그대로 둔다. 오래 멈춘 연습이 축제 날 다시 1단계로 살아나지 않게 한다.
+        updatePractice({ step: PRACTICE_STEP.START, sessionId: null, pendingSessionId: null });
+        trackPractice(String(PRACTICE_STEP.START));
         cancelLiveOrders(sessionId).catch(() => undefined);
       })
       .otherwise(() => undefined);
@@ -153,7 +171,6 @@ function useOnboardingPractice(workspaceId: string | undefined) {
     practiceSteps,
     isPostpaid,
     isPracticeSession,
-    isPracticeStepOrder,
     handleStartPractice,
     handleSkipPractice,
     handleQuitPractice,

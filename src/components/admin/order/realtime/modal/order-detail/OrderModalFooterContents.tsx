@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useAtomValue } from 'jotai';
 import { Order, OrderStatus } from '@@types/index';
 import useAdminOrder from '@hooks/admin/useAdminOrder';
-import useOnboardingPractice from '@hooks/admin/useOnboardingPractice';
+import usePracticeStepOrder from '@hooks/admin/usePracticeStepOrder';
 import { rowFlex } from '@styles/flexStyles';
 import { orderModalReadOnlyAtom } from '@jotai/atoms';
 import NewCommonButton from '@components/common/button/NewCommonButton';
@@ -67,7 +67,7 @@ interface OrderModalFooterContentsProps {
 function OrderModalFooterContents({ order, isPostpaid, closeModal }: OrderModalFooterContentsProps) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const { payOrder, cancelOrder, serveOrder, refundOrder } = useAdminOrder(workspaceId);
-  const { isPracticeStepOrder } = useOnboardingPractice(workspaceId);
+  const isPracticeStepOrder = usePracticeStepOrder(workspaceId);
   const { id, status: orderStatus } = order;
   const highlightPrimary = isPracticeStepOrder(order, PRACTICE_STEP.PAY) || isPracticeStepOrder(order, PRACTICE_STEP.SERVE);
 

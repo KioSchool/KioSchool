@@ -3,7 +3,7 @@ import { useAtomValue } from 'jotai';
 import { Table, Workspace } from '@@types/index';
 import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
 import { adminTablesAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
-import { isOnboardingStepCompleted, isTableLayoutCompleted } from '@utils/onboarding';
+import { isOnboardingActive, isOnboardingStepCompleted, isTableLayoutCompleted } from '@utils/onboarding';
 import OnboardingHintBanner from './OnboardingHintBanner';
 import { ONBOARDING_HINT_COPY, ONBOARDING_MIN_TABLE_COUNT, ONBOARDING_STEP, OnboardingStep } from './onboardingData';
 
@@ -53,7 +53,7 @@ function OnboardingStepHint({ step, width = '100%', action }: OnboardingStepHint
   const copy = getHintCopy(step, workspace, tables);
 
   if (!copy) return null;
-  if (!workspace.isOnboarding) return null;
+  if (!isOnboardingActive(workspace, progress)) return null;
   if (isOnboardingStepCompleted(workspace, step, progress, tables)) return null;
 
   return <OnboardingHintBanner title={copy.title} description={copy.description} width={width} action={action} />;

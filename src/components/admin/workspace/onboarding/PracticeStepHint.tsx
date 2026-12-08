@@ -18,7 +18,7 @@ const HintButton = styled(NewCommonButton)`
 
 function getPracticeDescription(copy: PracticeStepCopy, practice: OnboardingPractice, step: number, tables: Table[]) {
   const tableSessionId = getPracticeTable(tables)?.orderSession?.id;
-  const isTableInUse = step === PRACTICE_STEP.START && tableSessionId !== undefined && tableSessionId === practice.inUseSessionId;
+  const isTableInUse = step === PRACTICE_STEP.START && tableSessionId !== undefined && tableSessionId !== practice.pendingSessionId;
 
   if (isTableInUse) return PRACTICE_IN_USE_DESCRIPTION;
 

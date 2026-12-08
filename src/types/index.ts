@@ -136,8 +136,11 @@ export interface OnboardingPractice {
   status: PracticeStatus;
   step: number;
   sessionId: number | null;
-  inUseSessionId: number | null;
+  // 연습 1단계에 이 기기에서 '사용 시작'으로 연 세션. 이 세션만 연습 세션으로 잡아야 손님 세션 주문을 취소하지 않는다.
+  pendingSessionId: number | null;
   handledOrderCount: number;
+  // 이 기기에서 연습을 마지막으로 진행한 시각(ms). 1단계에서 오래 멈춘 연습은 진행 중으로 보지 않는다.
+  updatedAt: number;
 }
 
 // 서버에 없는 온보딩 진행 기록. 주점마다 브라우저에 남는다.

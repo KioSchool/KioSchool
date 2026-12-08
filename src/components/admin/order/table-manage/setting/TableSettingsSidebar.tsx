@@ -15,6 +15,7 @@ import { MAX_TABLE_COUNT } from '@constants/layout';
 import { getAdminWorkspacePath } from '@constants/routes';
 import { getTableStatus, TABLE_STATUS } from '@utils/tableStatus';
 import { notifyActionFailure } from '@utils/actionFailure';
+import { isOnboardingActive } from '@utils/onboarding';
 import NumberInput from '@components/common/input/NumberInput';
 import { Color } from '@resources/colors';
 import TableTimeSetting from './TableTimeSetting';
@@ -63,7 +64,7 @@ function TableSettingsSidebar() {
     timeLimitMinutes !== workspace.workspaceSetting?.orderSessionTimeLimitMinutes;
 
   // 온보딩 테이블 단계는 2개 이상이어야 완료된다 — 개수를 채울 때까지 입력을, 채운 뒤엔 적용 버튼을 유도한다
-  const needsTableCountOnboarding = workspace.isOnboarding && workspace.tableCount < ONBOARDING_MIN_TABLE_COUNT;
+  const needsTableCountOnboarding = isOnboardingActive(workspace, progress) && workspace.tableCount < ONBOARDING_MIN_TABLE_COUNT;
   const highlightTableCount = needsTableCountOnboarding && tableCount < ONBOARDING_MIN_TABLE_COUNT;
   const highlightSave = needsTableCountOnboarding && tableCount >= ONBOARDING_MIN_TABLE_COUNT;
 
@@ -100,7 +101,7 @@ function TableSettingsSidebar() {
     }
 
     const hasPlacedRemainingTable = tables.some((table) => table.tableNumber <= tableCount && table.position != null);
-    const shouldContinueTableOnboarding = workspace.isOnboarding && tableCount >= ONBOARDING_MIN_TABLE_COUNT;
+    const shouldContinueTableOnboarding = isOnboardingActive(workspace, progress) && tableCount >= ONBOARDING_MIN_TABLE_COUNT;
     const shouldReturnToOnboarding = shouldContinueTableOnboarding && hasPlacedRemainingTable && progress.qrDownloaded;
 
     try {

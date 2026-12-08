@@ -9,7 +9,7 @@ import { areOrdersEquivalent } from '@utils/memoCompareFunction';
 import useModal from '@hooks/useModal';
 import { extractMinFromDate } from '@utils/formatDate';
 import useFormattedTime from '@hooks/useFormattedTime';
-import useOnboardingPractice from '@hooks/admin/useOnboardingPractice';
+import usePracticeStepOrder from '@hooks/admin/usePracticeStepOrder';
 import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
 import { PRACTICE_STEP } from '@utils/onboardingPractice';
 import { Color } from '@resources/colors';
@@ -42,7 +42,7 @@ function PaidOrderCard({ order }: OrderCardProps) {
   const level = getElapsedLevel(delayMinutes);
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const { isModalOpen, openModal, closeModal } = useModal();
-  const { isPracticeStepOrder } = useOnboardingPractice(workspaceId);
+  const isPracticeStepOrder = usePracticeStepOrder(workspaceId);
 
   const orderInfoClickHandler = () => {
     openModal();

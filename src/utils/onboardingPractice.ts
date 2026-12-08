@@ -53,10 +53,30 @@ export function getPracticePagePath(page: PracticePage, workspaceId: string | nu
   return `${getAdminTableRealtimePath(workspaceId)}?tableNo=${PRACTICE_TABLE_NUMBER}`;
 }
 
-export function getRunningPracticeStep(practice: OnboardingPractice | null): number {
+// 연습 시작을 누르고 사용 시작까지 걸리는 시간보다 넉넉히 잡는다. 이보다 오래 1단계에 멈춘 기기가 축제 날 연 세션을 연습으로 잡지 않게 한다.
+export const PRACTICE_IDLE_LIMIT_MS = 30 * 60 * 1000;
+
+function isIdlePractice(practice: OnboardingPractice, now: number): boolean {
+  if (practice.sessionId !== null) return false;
+
+  const idleMs = now - practice.updatedAt;
+  // updatedAt이 생기기 전 기록은 NaN이 되어 오래된 연습으로 본다
+  return !Number.isFinite(idleMs) || idleMs > PRACTICE_IDLE_LIMIT_MS;
+}
+
+export function getRunningPracticeStep(practice: OnboardingPractice | null, now = Date.now()): number {
   if (!practice || practice.status !== PRACTICE_STATUS.RUNNING) return 0;
+  if (isIdlePractice(practice, now)) return 0;
 
   return practice.step;
+}
+
+export function isPracticeSessionOf(practice: OnboardingPractice | null, sessionId: number | undefined): boolean {
+  return getRunningPracticeStep(practice) > 0 && sessionId !== undefined && practice?.sessionId === sessionId;
+}
+
+export function isPracticeStepOrderOf(practice: OnboardingPractice | null, order: Order, step: number): boolean {
+  return getRunningPracticeStep(practice) === step && isPracticeSessionOf(practice, order.orderSession?.id);
 }
 
 export function getPracticeTable(tables: Table[]): Table | undefined {
@@ -92,7 +112,7 @@ function toStep(practice: OnboardingPractice, step: number, sessionId: number | 
 
 /**
  * 운영 연습 단계는 1번 테이블과 연습 세션 주문의 실제 상태로 정한다.
- * 연습을 시작할 때 이미 열려 있던 세션(inUseSessionId)은 연습 세션으로 치지 않는다.
+ * 1단계에서는 이 기기에서 '사용 시작'으로 연 세션(pendingSessionId)만 연습 세션으로 잡는다. 다른 기기나 손님이 연 세션은 잡지 않는다.
  * 연습 세션이 끝났을 때 주문이 들어온 뒤(3단계 이상)면 연습을 마친 것으로, 그 전이면 1단계로 돌린다.
  */
 export function evaluatePractice(
@@ -101,10 +121,9 @@ export function evaluatePractice(
   sessionOrders: Order[] | null,
 ): PracticeEvaluation {
   if (practice.sessionId === null) {
-    if (tableSession === undefined) return KEEP_EVALUATION;
-    if (!tableSession || tableSession.id === practice.inUseSessionId) return toStep(practice, PRACTICE_STEP.START, null);
+    if (tableSession && tableSession.id === practice.pendingSessionId) return toStep(practice, PRACTICE_STEP.ORDER, tableSession.id);
 
-    return toStep(practice, PRACTICE_STEP.ORDER, tableSession.id);
+    return KEEP_EVALUATION;
   }
 
   if (tableSession !== undefined && tableSession?.id !== practice.sessionId) {

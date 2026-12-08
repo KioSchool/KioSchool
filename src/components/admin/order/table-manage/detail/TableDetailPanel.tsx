@@ -7,6 +7,7 @@ import { TABLE_VIEW_HEIGHT_PX } from '@constants/layout';
 import { adminWorkspaceAtom, TableView } from '@jotai/admin/atoms';
 import { useTableSession } from '@hooks/admin/useTableSession';
 import useOnboardingPractice from '@hooks/admin/useOnboardingPractice';
+import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
 import useConfirm from '@hooks/useConfirm';
 import TableBillModal from '@components/admin/order/table-manage/bill/TableBillModal';
 import { getTableStatus } from '@utils/tableStatus';
@@ -76,7 +77,7 @@ interface TableDetailPanelProps {
   workspaceName: string;
   table: Table;
   orders: Order[];
-  refetchTable: () => void;
+  refetchTable: () => Promise<unknown>;
   /** 세션 조작을 어느 뷰에서 했는지 집계하기 위한 값. 페이지에서 파생한 실제 뷰를 그대로 받는다. */
   viewMode: TableView;
 }
@@ -90,6 +91,7 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
   const billOrders = getBillOrders(orders);
   const hasBill = Boolean(session) && billOrders.length > 0;
   const { practiceStep, isPracticeSession, endPracticeSession } = useOnboardingPractice(workspaceId);
+  const { markPracticeSessionStarted } = useOnboardingProgress();
   const isPracticeTable = practiceStep > 0 && table.tableNumber === PRACTICE_TABLE_NUMBER;
   const isPracticeSessionOpen = isPracticeSession(session?.id);
   const isPracticeEndStep = isPracticeTable && practiceStep === PRACTICE_STEP.END;
@@ -119,6 +121,7 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
     tableNumber: table.tableNumber,
     refetchTable,
     viewMode,
+    onSessionStarted: markPracticeSessionStarted,
   });
 
   const { ConfirmModal: EndWithBillConfirmModal, confirm: confirmEndWithBill } = useConfirm({

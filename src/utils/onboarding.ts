@@ -38,8 +38,13 @@ export function isTableLayoutCompleted(workspace: Workspace, tables?: Table[]): 
   return tables.length === workspace.tableCount && tables.some((table) => table.position != null);
 }
 
+// '나중에 하기'로 미룬 주점은 서버에선 아직 온보딩 중이라, 이 기기에서는 온보딩 안내와 오픈 준비 화면 이동을 멈춘다
+export function isOnboardingActive(workspace: Workspace, progress: OnboardingLocalProgress): boolean {
+  return workspace.isOnboarding && !progress.deferred;
+}
+
 export function needsQrDownload(workspace: Workspace, progress: OnboardingLocalProgress, tables: Table[]): boolean {
-  return workspace.isOnboarding && isTableLayoutCompleted(workspace, tables) && !progress.qrDownloaded;
+  return isOnboardingActive(workspace, progress) && isTableLayoutCompleted(workspace, tables) && !progress.qrDownloaded;
 }
 
 function hasPracticeCompleted(progress: OnboardingLocalProgress): boolean {

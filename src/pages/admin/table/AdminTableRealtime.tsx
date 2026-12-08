@@ -37,7 +37,7 @@ import { Color } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import { trackEvent } from '@utils/analytics';
-import { isTableLayoutCompleted, needsQrDownload } from '@utils/onboarding';
+import { isOnboardingActive, isTableLayoutCompleted, needsQrDownload } from '@utils/onboarding';
 import { getRunningPracticeStep } from '@utils/onboardingPractice';
 import { RIGHT_SIDEBAR_ACTION, Table } from '@@types/index';
 
@@ -85,12 +85,13 @@ function AdminTableRealtime() {
 
   const tables = useAtomValue(adminTablesAtom);
   const setAdminTables = useSetAtom(adminTablesAtom);
-  const { progress } = useOnboardingProgress();
+  const { progress, markPracticeSessionStarted } = useOnboardingProgress();
   const isTableLayoutOnboardingCompleted = isTableLayoutCompleted(workspace, tables);
   const isQrOnboardingStep = needsQrDownload(workspace, progress, tables);
   const isPracticeRunning = getRunningPracticeStep(progress.practice) > 0;
-  const needsTablesOnboarding = workspace.isOnboarding && !isTableLayoutOnboardingCompleted && workspace.tableCount < ONBOARDING_MIN_TABLE_COUNT;
-  const needsTableLayoutOnboarding = workspace.isOnboarding && !isTableLayoutOnboardingCompleted && workspace.tableCount >= ONBOARDING_MIN_TABLE_COUNT;
+  const isOnboardingOnThisDevice = isOnboardingActive(workspace, progress);
+  const needsTablesOnboarding = isOnboardingOnThisDevice && !isTableLayoutOnboardingCompleted && workspace.tableCount < ONBOARDING_MIN_TABLE_COUNT;
+  const needsTableLayoutOnboarding = isOnboardingOnThisDevice && !isTableLayoutOnboardingCompleted && workspace.tableCount >= ONBOARDING_MIN_TABLE_COUNT;
   const viewMode = isMobile ? TABLE_VIEW.LIST : storedViewMode;
   const selectedTable = tables.find((table) => table.tableNumber === Number(tableNo));
   const { orders, fetchOrders } = useTableOrders(workspaceId, selectedTable?.orderSession?.id);
@@ -102,11 +103,14 @@ function AdminTableRealtime() {
   const [noticedTableNo, setNoticedTableNo] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
 
-  const fetchTables = () => {
-    fetchWorkspaceTables(workspaceId);
-  };
+  const fetchTables = () => fetchWorkspaceTables(workspaceId);
 
-  const { quickStartSession, startingTableNumber } = useQuickStartTableSession({ workspaceId, viewMode, refetchTables: fetchTables });
+  const { quickStartSession, startingTableNumber } = useQuickStartTableSession({
+    workspaceId,
+    viewMode,
+    refetchTables: fetchTables,
+    onSessionStarted: markPracticeSessionStarted,
+  });
 
   usePracticeTracker(workspaceId);
 
@@ -203,7 +207,7 @@ function AdminTableRealtime() {
   const handleSaveLayout = async (changes: TablePositionUpdate[]) => {
     const changedPositionByTableId = new Map(changes.map(({ tableId, position }) => [tableId, position]));
     const completesTableOnboarding =
-      workspace.isOnboarding &&
+      isOnboardingOnThisDevice &&
       progress.qrDownloaded &&
       workspace.tableCount >= ONBOARDING_MIN_TABLE_COUNT &&
       tables.length === workspace.tableCount &&

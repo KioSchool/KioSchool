@@ -8,7 +8,7 @@ import { areOrdersEquivalent } from '@utils/memoCompareFunction';
 import useFormattedTime from '@hooks/useFormattedTime';
 import useModal from '@hooks/useModal';
 import usePayOrderWithUndo from '@hooks/admin/usePayOrderWithUndo';
-import useOnboardingPractice from '@hooks/admin/useOnboardingPractice';
+import usePracticeStepOrder from '@hooks/admin/usePracticeStepOrder';
 import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
 import { PRACTICE_STEP } from '@utils/onboardingPractice';
 import { extractMinFromDate } from '@utils/formatDate';
@@ -28,7 +28,7 @@ function NotPaidOrderCard({ order }: OrderCardProps) {
   const { confirmPayment } = usePayOrderWithUndo(workspaceId);
   const delayMinutes = useFormattedTime<number>({ date: order.createdAt, formatter: extractMinFromDate });
   const { isModalOpen, openModal, closeModal } = useModal();
-  const { isPracticeStepOrder } = useOnboardingPractice(workspaceId);
+  const isPracticeStepOrder = usePracticeStepOrder(workspaceId);
 
   const checkClickHandler = () => {
     confirmPayment(order);

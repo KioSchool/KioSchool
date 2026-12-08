@@ -3,8 +3,9 @@ import { useAtom, useAtomValue } from 'jotai';
 import { defaultOnboardingLocalProgress } from '@@types/defaultValues';
 import { OnboardingLocalProgress, OnboardingPractice, PRACTICE_STATUS } from '@@types/index';
 import { adminWorkspaceAtom } from '@jotai/admin/atoms';
+import { PRACTICE_TABLE_NUMBER } from '@components/admin/workspace/onboarding/onboardingData';
 import { adminOnboardingProgressAtom } from '@jotai/admin/onboardingAtoms';
-import { PRACTICE_STEP } from '@utils/onboardingPractice';
+import { PRACTICE_STEP, getRunningPracticeStep } from '@utils/onboardingPractice';
 
 type ProgressUpdater = (current: OnboardingLocalProgress) => Partial<OnboardingLocalProgress>;
 
@@ -31,11 +32,24 @@ function useOnboardingProgress() {
     });
   };
 
-  const startPractice = (inUseSessionId: number | null) => {
+  const startPractice = () => {
     updateProgress(() => ({
       deferred: false,
-      practice: { status: PRACTICE_STATUS.RUNNING, step: PRACTICE_STEP.START, sessionId: null, inUseSessionId, handledOrderCount: 0 },
+      practice: {
+        status: PRACTICE_STATUS.RUNNING,
+        step: PRACTICE_STEP.START,
+        sessionId: null,
+        pendingSessionId: null,
+        handledOrderCount: 0,
+        updatedAt: Date.now(),
+      },
     }));
+  };
+
+  const markPracticeSessionStarted = (tableNumber: number, sessionId: number) => {
+    if (tableNumber !== PRACTICE_TABLE_NUMBER || getRunningPracticeStep(progress.practice) !== PRACTICE_STEP.START) return;
+
+    updatePractice({ pendingSessionId: sessionId, updatedAt: Date.now() });
   };
 
   const markStepsReported = (steps: string[]) => {
@@ -50,10 +64,13 @@ function useOnboardingProgress() {
     resumeOnboarding: () => updateProgress(() => ({ deferred: false })),
     markStepsReported,
     startPractice,
+    markPracticeSessionStarted,
     updatePractice,
     finishPractice: (handledOrderCount: number) => updatePractice({ status: PRACTICE_STATUS.DONE, handledOrderCount }),
     skipPractice: () =>
-      updateProgress(() => ({ practice: { status: PRACTICE_STATUS.SKIPPED, step: 0, sessionId: null, inUseSessionId: null, handledOrderCount: 0 } })),
+      updateProgress(() => ({
+        practice: { status: PRACTICE_STATUS.SKIPPED, step: 0, sessionId: null, pendingSessionId: null, handledOrderCount: 0, updatedAt: Date.now() },
+      })),
     clearPractice: () => updateProgress(() => ({ practice: null })),
   };
 }

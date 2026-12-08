@@ -20,7 +20,7 @@ import { adminTablesAtom, adminUserAtom, adminWorkspaceAtom } from '@jotai/admin
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { notifyActionFailure } from '@utils/actionFailure';
-import { isOnboardingStepCompleted } from '@utils/onboarding';
+import { isOnboardingActive, isOnboardingStepCompleted } from '@utils/onboarding';
 import { getAdminWorkspacePath } from '@constants/routes';
 
 const Content = styled.div`
@@ -94,7 +94,7 @@ function AdminPaymentMode() {
   const savedPostpaid = Boolean(workspace.workspaceSetting?.usePostpaid);
   const [pickedPostpaid, setPickedPostpaid] = useState<boolean | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const isChoosingForOnboarding = workspace.isOnboarding && !isOnboardingStepCompleted(workspace, ONBOARDING_STEP.PAYMENT, progress, tables);
+  const isChoosingForOnboarding = isOnboardingActive(workspace, progress) && !isOnboardingStepCompleted(workspace, ONBOARDING_STEP.PAYMENT, progress, tables);
   const usePostpaid = pickedPostpaid ?? savedPostpaid;
   const isChanged = match(isChoosingForOnboarding)
     .with(true, () => pickedPostpaid !== null)
@@ -149,6 +149,8 @@ function AdminPaymentMode() {
     updateWorkspacePostpaidSetting(Number(workspaceId), usePostpaid)
       .then(() => {
         setPickedPostpaid(null);
+        // 온보딩을 미뤄 둔 채 바꿔도 이어서 할 때 계산 방식 단계가 끝난 것으로 보이게 남긴다
+        if (workspace.isOnboarding) markPaymentSaved();
         toast.success('계산 방식을 저장했어요');
       })
       .catch((error) => notifyActionFailure(error, '계산 방식을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'))
