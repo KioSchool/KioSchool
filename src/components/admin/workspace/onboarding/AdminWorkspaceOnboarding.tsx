@@ -2,12 +2,12 @@ import styled from '@emotion/styled';
 import { match } from 'ts-pattern';
 import { OnboardingLocalProgress, Table, Workspace } from '@@types/index';
 import OnboardingHeader from '@components/onboarding/OnboardingHeader';
-import { OnboardingColor } from '@resources/colors';
-import { colFlex } from '@styles/flexStyles';
+import { colFlex, rowFlex } from '@styles/flexStyles';
 import { getInitialOnboardingStep } from '@utils/onboarding';
 import OnboardingDoneCard from './OnboardingDoneCard';
 import OnboardingProgress from './OnboardingProgress';
 import OnboardingStepList from './OnboardingStepList';
+import OnboardingTextButton from './OnboardingTextButton';
 import { ONBOARDING_HEADER_COPY } from './onboardingData';
 
 const Container = styled.div`
@@ -19,15 +19,9 @@ const Container = styled.div`
   ${colFlex({ align: 'center' })}
 `;
 
-const LaterButton = styled.button`
+const HeaderActions = styled.div`
   flex-shrink: 0;
-  border: none;
-  background: none;
-  padding: 4px 8px;
-  font-size: 13px;
-  color: ${OnboardingColor.EYEBROW_TEXT};
-  cursor: pointer;
-  text-decoration: underline;
+  ${rowFlex({ align: 'center' })}
 `;
 
 interface AdminWorkspaceOnboardingProps {
@@ -36,10 +30,11 @@ interface AdminWorkspaceOnboardingProps {
   progress: OnboardingLocalProgress;
   isDone: boolean;
   onDeferOnboarding: () => void;
+  onEndOnboarding: () => void;
   onMoveDashboard: () => void;
 }
 
-function AdminWorkspaceOnboarding({ workspace, tables, progress, isDone, onDeferOnboarding, onMoveDashboard }: AdminWorkspaceOnboardingProps) {
+function AdminWorkspaceOnboarding({ workspace, tables, progress, isDone, onDeferOnboarding, onEndOnboarding, onMoveDashboard }: AdminWorkspaceOnboardingProps) {
   const currentStep = getInitialOnboardingStep(workspace, progress, tables);
   const headerCopy = match(isDone)
     .with(true, () => ONBOARDING_HEADER_COPY.done)
@@ -52,9 +47,10 @@ function AdminWorkspaceOnboarding({ workspace, tables, progress, isDone, onDefer
         description={headerCopy.description}
         action={
           !isDone && (
-            <LaterButton type="button" onClick={onDeferOnboarding}>
-              나중에 하기
-            </LaterButton>
+            <HeaderActions>
+              <OnboardingTextButton onClick={onDeferOnboarding}>나중에 하기</OnboardingTextButton>
+              <OnboardingTextButton onClick={onEndOnboarding}>오픈 준비 끝내기</OnboardingTextButton>
+            </HeaderActions>
           )
         }
       />

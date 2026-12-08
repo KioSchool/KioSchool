@@ -77,8 +77,10 @@ function useOnboardingPractice(workspaceId: string | undefined) {
     setBusy(true);
     try {
       await task();
+      return true;
     } catch (error) {
       if (!isPracticeCancelFailure(error)) notifyActionFailure(error, failureMessage);
+      return false;
     } finally {
       setBusy(false);
     }
@@ -133,10 +135,11 @@ function useOnboardingPractice(workspaceId: string | undefined) {
     }, '연습 테이블 사용을 종료하지 못했습니다. 잠시 후 다시 시도해 주세요.');
   };
 
-  const handleQuitPractice = () => {
+  const quitPractice = () => {
     const sessionId = practice?.sessionId;
+    if (practiceStep === 0) return Promise.resolve(true);
 
-    runBusy(async () => {
+    return runBusy(async () => {
       if (sessionId) {
         await cancelLiveOrders(sessionId);
         await finishTableSession(sessionId, PRACTICE_TABLE_NUMBER, true);
@@ -144,8 +147,13 @@ function useOnboardingPractice(workspaceId: string | undefined) {
 
       trackPractice(PRACTICE_RESULT.QUIT);
       clearPractice();
-      navigate(getAdminWorkspacePath(practiceWorkspaceId));
     }, '연습을 그만두지 못했습니다. 잠시 후 다시 시도해 주세요.');
+  };
+
+  const handleQuitPractice = () => {
+    quitPractice().then((isQuit) => {
+      if (isQuit) navigate(getAdminWorkspacePath(practiceWorkspaceId));
+    });
   };
 
   const applyEvaluation = (evaluation: PracticeEvaluation) => {
@@ -173,6 +181,7 @@ function useOnboardingPractice(workspaceId: string | undefined) {
     isPracticeSession,
     handleStartPractice,
     handleSkipPractice,
+    quitPractice,
     handleQuitPractice,
     endPracticeSession,
     applyEvaluation,

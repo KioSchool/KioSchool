@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { match } from 'ts-pattern';
 import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
+import useEndOnboarding from '@hooks/admin/useEndOnboarding';
 import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
 import AppContainer from '@components/common/container/AppContainer';
 import { colFlex, rowFlex } from '@styles/flexStyles';
@@ -73,6 +74,7 @@ function AdminWorkspace() {
   const isWorkspaceReady = hasWorkspaceAccess && !isWorkspaceLoading && workspace.id !== 0;
   const isOnboardingCompleted = isWorkspaceOnboardingCompleted(workspace, progress, tables);
   const currentStep = getInitialOnboardingStep(workspace, progress, tables);
+  const { EndOnboardingConfirmModal, handleEndOnboarding } = useEndOnboarding(workspaceId, currentStep);
 
   useEffect(() => {
     if (!isWorkspaceReady || !workspace.isOnboarding || !isOnboardingCompleted || isAutoCompletingOnboardingRef.current) {
@@ -134,12 +136,15 @@ function AdminWorkspace() {
         progress={progress}
         isDone={isDoneSummaryVisible}
         onDeferOnboarding={handleDeferOnboarding}
+        onEndOnboarding={handleEndOnboarding}
         onMoveDashboard={() => setIsDoneSummaryVisible(false)}
       />
     ))
     .otherwise(() => (
       <>
-        {isResumeBarVisible && <OnboardingResumeBar workspace={workspace} tables={tables} progress={progress} onResume={handleResumeOnboarding} />}
+        {isResumeBarVisible && (
+          <OnboardingResumeBar workspace={workspace} tables={tables} progress={progress} onResume={handleResumeOnboarding} onEnd={handleEndOnboarding} />
+        )}
         <ContentContainer>
           <AdminDashboard />
           <PreviewContainer width={300} height={640} />
@@ -152,6 +157,7 @@ function AdminWorkspace() {
   return (
     <AppContainer useFlex={colFlex({ justify: 'center', align: 'center' })} label={pageLabel}>
       {pageContent}
+      <EndOnboardingConfirmModal />
     </AppContainer>
   );
 }

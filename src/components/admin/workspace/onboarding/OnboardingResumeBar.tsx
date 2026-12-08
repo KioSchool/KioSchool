@@ -4,6 +4,7 @@ import NewCommonButton from '@components/common/button/NewCommonButton';
 import { Color, OnboardingColor } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { getCompletedOnboardingSteps, getInitialOnboardingStep } from '@utils/onboarding';
+import OnboardingTextButton from './OnboardingTextButton';
 import { ONBOARDING_STEP_CARDS } from './onboardingData';
 
 const DASHBOARD_ROW_WIDTH_PX = 1140;
@@ -39,6 +40,12 @@ const Description = styled.span`
   color: ${OnboardingColor.BODY_TEXT};
 `;
 
+const Actions = styled.div`
+  flex-shrink: 0;
+  gap: 12px;
+  ${rowFlex({ align: 'center' })}
+`;
+
 const ProgressTrack = styled.div`
   width: 240px;
   height: 6px;
@@ -58,9 +65,10 @@ interface OnboardingResumeBarProps {
   tables: Table[];
   progress: OnboardingLocalProgress;
   onResume: () => void;
+  onEnd: () => void;
 }
 
-function OnboardingResumeBar({ workspace, tables, progress, onResume }: OnboardingResumeBarProps) {
+function OnboardingResumeBar({ workspace, tables, progress, onResume, onEnd }: OnboardingResumeBarProps) {
   const total = ONBOARDING_STEP_CARDS.length;
   const doneCount = getCompletedOnboardingSteps(workspace, progress, tables).length;
   const currentStep = getInitialOnboardingStep(workspace, progress, tables);
@@ -75,9 +83,12 @@ function OnboardingResumeBar({ workspace, tables, progress, onResume }: Onboardi
         </ProgressTrack>
         <Description>{`다음 단계는 ‘${nextTitle}’입니다. ‘이어서 하기’ 버튼을 누르면 오픈 준비 화면으로 돌아갑니다.`}</Description>
       </TextColumn>
-      <NewCommonButton type="button" size="xs" onClick={onResume}>
-        이어서 하기
-      </NewCommonButton>
+      <Actions>
+        <OnboardingTextButton onClick={onEnd}>오픈 준비 끝내기</OnboardingTextButton>
+        <NewCommonButton type="button" size="xs" onClick={onResume}>
+          이어서 하기
+        </NewCommonButton>
+      </Actions>
     </Banner>
   );
 }
