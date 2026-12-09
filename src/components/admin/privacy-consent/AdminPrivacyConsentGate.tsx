@@ -8,12 +8,10 @@ import AdminPrivacyConsent from './AdminPrivacyConsent';
 function AdminPrivacyConsentGate() {
   const { fetchAdminUser } = useAdminUser();
   const user = useAtomValue(adminUserAtom);
-  const [isUserLoaded, setIsUserLoaded] = useState(user.id !== 0);
+  const [isUserLoaded, setIsUserLoaded] = useState(false);
 
-  // 주점 화면은 사용자 정보를 따로 부르지 않아 주소로 바로 들어오면 여기서 한 번 불러야 동의 여부를 안다
+  // 이미 불러 둔 사용자 정보는 믿지 않는다. 같은 탭에서 세션이 끊긴 뒤 다른 운영진이 로그인해도 앞 사람 값이 남아 있다
   useEffect(() => {
-    if (isUserLoaded) return;
-
     fetchAdminUser().finally(() => setIsUserLoaded(true));
   }, []);
 
