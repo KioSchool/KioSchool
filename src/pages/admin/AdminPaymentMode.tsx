@@ -12,6 +12,7 @@ import PaymentModeSaveNotice from '@components/admin/payment/PaymentModeSaveNoti
 import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
 import useConfirm from '@hooks/useConfirm';
 import { adminTablesAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
+import { POSTPAID_LABEL, PREPAID_LABEL } from '@constants/data/paymentMethod';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { notifyActionFailure } from '@utils/actionFailure';
@@ -49,9 +50,6 @@ const Options = styled.div`
   gap: 16px;
   ${rowFlex({ align: 'stretch' })}
 `;
-
-const PREPAID_LABEL = '선불';
-const POSTPAID_LABEL = '후불';
 
 const getToPrepaidDescription = (inUseTableCount: number) => {
   if (inUseTableCount === 0) return '새 주문부터 송금을 받아요.';

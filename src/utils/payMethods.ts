@@ -1,7 +1,7 @@
 import { match } from 'ts-pattern';
 import { Account, OrderPaymentMethod, PaymentMethod, POSTPAID_PAYMENT_METHOD, Workspace } from '@@types/index';
 
-const PAY_APPS = [PaymentMethod.TOSS, PaymentMethod.KAKAOPAY] as const;
+export const PAY_APPS = [PaymentMethod.TOSS, PaymentMethod.KAKAOPAY] as const;
 
 export const isPayApp = (method: PaymentMethod | null): method is PaymentMethod.TOSS | PaymentMethod.KAKAOPAY =>
   method === PaymentMethod.TOSS || method === PaymentMethod.KAKAOPAY;

@@ -15,7 +15,7 @@ import { colFlex, rowFlex } from '@styles/flexStyles';
 import { expandButtonStyle } from '@styles/buttonStyles';
 import { calculateDuration, formatKoreanTime } from '@utils/formatDate';
 import { formatCurrency } from '@utils/formatNumber';
-import { getAvailablePayMethods, getWorkspaceOwnerAccount, isPayApp } from '@utils/payMethods';
+import { getAvailablePayMethods, getWorkspaceOwnerAccount } from '@utils/payMethods';
 import { getBillMenuLines, getBillOrders, getBillPayUrl, getOrdersTotal, ORDER_VIEW, OrderView } from '@utils/tableBill';
 import { Account, Order, OrderSession } from '@@types/index';
 import TableBillMenuList from './TableBillMenuList';
@@ -24,7 +24,6 @@ import TableBillQrBox from './TableBillQrBox';
 import TableBillQrModal from './TableBillQrModal';
 
 const ORDER_LIST_HEIGHT_PX = 256;
-const BANK_COPY_LABEL = '계좌 복사';
 
 const Layer = styled.div``;
 
@@ -119,7 +118,7 @@ const Footer = styled.div`
 
 const getPayMethodsText = (account: Account | null) =>
   getAvailablePayMethods(account)
-    .map((method) => (isPayApp(method) ? PAY_METHOD_STYLE[method].label : BANK_COPY_LABEL))
+    .map((method) => PAY_METHOD_STYLE[method].label)
     .join(' · ');
 
 interface TableBillModalProps {
