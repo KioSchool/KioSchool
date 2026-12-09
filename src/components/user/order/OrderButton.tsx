@@ -1,10 +1,8 @@
 import styled from '@emotion/styled';
-import { AnimatePresence, LazyMotion, m } from 'framer-motion';
+import { AnimatePresence, domAnimation, LazyMotion, m } from 'framer-motion';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import { rowFlex } from '@styles/flexStyles';
 import { Color } from '@resources/colors';
-
-const loadMotionFeatures = () => import('@utils/motionFeatures').then((module) => module.default);
 
 const MotionContainer = styled(m.div)`
   position: fixed;
@@ -30,7 +28,8 @@ interface OrderButtonProps {
 
 function OrderButton({ showButton, buttonLabel, onClick, disabled }: OrderButtonProps) {
   return (
-    <LazyMotion features={loadMotionFeatures}>
+    // 기능을 따로 받다 실패하면 버튼이 initial(투명)에 멈춰 장바구니·주문으로 갈 수 없다
+    <LazyMotion features={domAnimation}>
       <AnimatePresence>
         {showButton && (
           <MotionContainer
