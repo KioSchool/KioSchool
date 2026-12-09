@@ -26,7 +26,9 @@ function usePayOrderWithUndo(workspaceId: string | undefined) {
     const isPaid = await payOrder(order.id);
     if (!isPaid) return;
 
-    trackEvent(GA_EVENT.ORDER_PAY_CONFIRM, { workspace_id: workspaceId, location: ORDER_EVENT_LOCATION.CARD_BUTTON });
+    // 후불 주문의 '주문 받기'도 같은 이벤트로 잡히므로, 결제 확인 데이터와 나눠 볼 수 있게 후불 여부를 싣는다
+    const isPostpaid = isPostpaidOrder(order);
+    trackEvent(GA_EVENT.ORDER_PAY_CONFIRM, { workspace_id: workspaceId, location: ORDER_EVENT_LOCATION.CARD_BUTTON, is_postpaid: isPostpaid });
     const confirmedAt = Date.now();
 
     if (currentPayUndoToastId !== null) toast.dismiss(currentPayUndoToastId);
@@ -38,7 +40,11 @@ function usePayOrderWithUndo(workspaceId: string | undefined) {
       const isRefunded = await refundOrder(order.id);
       if (!isRefunded) return;
 
-      trackEvent(GA_EVENT.ORDER_PAY_UNDO, { workspace_id: workspaceId, seconds_since_confirm: Math.round((Date.now() - confirmedAt) / MS_PER_SECOND) });
+      trackEvent(GA_EVENT.ORDER_PAY_UNDO, {
+        workspace_id: workspaceId,
+        seconds_since_confirm: Math.round((Date.now() - confirmedAt) / MS_PER_SECOND),
+        is_postpaid: isPostpaid,
+      });
     };
 
     toast.success(<PayUndoToast message={getConfirmMessage(order)} onUndo={handleUndo} />, {

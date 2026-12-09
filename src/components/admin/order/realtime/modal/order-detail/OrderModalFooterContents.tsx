@@ -68,7 +68,7 @@ function OrderModalFooterContents({ orderStatus, id, isPostpaid, closeModal }: O
     confirmPayment: async () => {
       closeModal();
       const isPaid = await payOrder(id);
-      if (isPaid) trackEvent(GA_EVENT.ORDER_PAY_CONFIRM, { workspace_id: workspaceId, location: ORDER_EVENT_LOCATION.DETAIL_MODAL });
+      if (isPaid) trackEvent(GA_EVENT.ORDER_PAY_CONFIRM, { workspace_id: workspaceId, location: ORDER_EVENT_LOCATION.DETAIL_MODAL, is_postpaid: isPostpaid });
     },
     payOrder: () => {
       closeModal();
