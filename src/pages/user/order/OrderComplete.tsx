@@ -13,7 +13,7 @@ import OrderButton from '@components/user/order/OrderButton';
 import { userOrderBasketAtom, userWorkspaceAtom } from '@jotai/user/atoms';
 import useBlockPopState from '@hooks/useBlockPopState';
 import { defaultUserOrderValue } from '@@types/defaultValues';
-import { Order, OrderStatus } from '@@types/index';
+import { Order, OrderStatus, POSTPAID_PAYMENT_METHOD } from '@@types/index';
 import { ORDER_ROUTES } from '@constants/routes';
 import { isOverOneDay } from '@utils/formatDate';
 import useWorkspace from '@hooks/user/useWorkspace';
@@ -135,6 +135,7 @@ function OrderComplete() {
     return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${ampm} ${hour}시 ${date.getMinutes()}분`;
   };
 
+  const isPostpaid = order.paymentMethod === POSTPAID_PAYMENT_METHOD;
   const isDonationEligible = order.id !== defaultUserOrderValue.id && order.id === Number(orderId) && order.status !== OrderStatus.CANCELLED;
 
   useBlockPopState();
@@ -227,15 +228,23 @@ function OrderComplete() {
               <ContentText>주문번호</ContentText>
               <ValueText>{order.orderNumber}</ValueText>
             </InfoRow>
-            <InfoRow>
-              <ContentText>입금자명</ContentText>
-              <ValueText>{order.customerName}</ValueText>
-            </InfoRow>
+            {isPostpaid && (
+              <InfoRow>
+                <ContentText>계산</ContentText>
+                <ValueText>나가실 때 한 번에</ValueText>
+              </InfoRow>
+            )}
+            {!isPostpaid && (
+              <InfoRow>
+                <ContentText>입금자명</ContentText>
+                <ValueText>{order.customerName}</ValueText>
+              </InfoRow>
+            )}
           </InfoContainer>
           <OrderCardDivider />
           <OrderStatusContainer>
             <OrderCardTitle>주문 상태</OrderCardTitle>
-            <OrderStatusBar status={order.status} />
+            <OrderStatusBar status={order.status} paymentMethod={order.paymentMethod} />
           </OrderStatusContainer>
           <OrderCardDivider />
           <OrderProductContainer>

@@ -5,7 +5,9 @@ import useApi from '@hooks/useApi';
 import { PaymentMethod, User, Workspace } from '@@types/index';
 import { trackEvent } from '@utils/analytics';
 import { notifyActionFailure } from '@utils/actionFailure';
+import { isApiErrorCode } from '@utils/apiError';
 import { GA_EVENT } from '@constants/analytics';
+import { API_ERROR_CODES } from '@constants/errorCodes';
 import { adminUserAtom, adminBanksAtom, adminWorkspacesAtom } from '@jotai/admin/atoms';
 import { USER_ROUTES } from '@constants/routes';
 import { PRIVACY_POLICY_EFFECTIVE_DATE } from '@constants/data/privacyPolicy';
@@ -73,8 +75,8 @@ function useAdminUser() {
       });
   };
 
-  const registerAccount = async (bankId: number, accountNumber: string) => {
-    const body = { bankId, accountNumber };
+  const registerAccount = async (bankId: number, accountNumber: string, accountHolder: string | undefined, onHolderLookupUnavailable: () => void) => {
+    const body = { bankId, accountNumber, accountHolder };
 
     return adminApi
       .post<User>('/account', body)
@@ -83,6 +85,11 @@ function useAdminUser() {
         return res.data;
       })
       .catch((error) => {
+        if (isApiErrorCode(error, API_ERROR_CODES.ACCOUNT_HOLDER_LOOKUP_UNAVAILABLE)) {
+          onHolderLookupUnavailable();
+          return;
+        }
+
         notifyActionFailure(error, '계좌를 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.');
       });
   };

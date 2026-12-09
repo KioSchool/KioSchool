@@ -69,8 +69,8 @@ function InfoOrderProcessSection() {
         <Cards>
           <DetailCard
             order={0}
-            title="결제 확인은 체크 한 번"
-            description="입금자명을 확인하고 체크를 누르면 결제 완료로 처리됩니다. 잘못 눌렀을 때는 바로 되돌릴 수 있습니다."
+            title="결제 확인은 버튼 한 번"
+            description="입금자명을 확인하고 '결제 확인'을 누르면 결제 완료로 처리됩니다. 잘못 눌렀을 때는 바로 되돌릴 수 있습니다."
           >
             <UndoToastImage src={payUndoToast} alt="결제 확인 되돌리기 알림" loading="lazy" />
           </DetailCard>
