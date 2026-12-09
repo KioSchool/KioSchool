@@ -1,5 +1,6 @@
 import lazyWithPreload, { PreloadablePage } from '@utils/lazyWithPreload';
 import { ADMIN_ROUTES, SUPER_ADMIN_ROUTES, USER_ROUTES } from '@constants/routes';
+import { PRERENDER_ROUTES, PrerenderRoute } from '@constants/prerenderRoutes';
 
 export const Home = lazyWithPreload(() => import('@pages/user/home/Home'));
 export const Info = lazyWithPreload(() => import('@pages/user/info/Info'));
@@ -49,8 +50,7 @@ export const SuperAdminMailCampaignDetail = lazyWithPreload(() => import('@pages
 export const SuperAdminAcquisitionSurvey = lazyWithPreload(() => import('@pages/super-admin/SuperAdminAcquisitionSurvey'));
 export const SuperAdminDonationClicks = lazyWithPreload(() => import('@pages/super-admin/SuperAdminDonationClicks'));
 
-// vite.config.ts의 프리렌더 경로와 같아야 한다
-const PRERENDERED_PAGES: Record<string, PreloadablePage> = {
+const PRERENDERED_PAGES: Record<PrerenderRoute, PreloadablePage> = {
   [USER_ROUTES.HOME]: Home,
   [USER_ROUTES.INFO]: Info,
   [USER_ROUTES.PRIVACY]: Privacy,
@@ -105,8 +105,14 @@ function normalizePathname(pathname: string) {
   return pathname.replace(/\/+$/, '') || USER_ROUTES.HOME;
 }
 
+function isPrerenderRoute(path: string): path is PrerenderRoute {
+  return (PRERENDER_ROUTES as readonly string[]).includes(path);
+}
+
 export function getPrerenderedPage(pathname: string): PreloadablePage | undefined {
-  return PRERENDERED_PAGES[normalizePathname(pathname)];
+  const path = normalizePathname(pathname);
+  if (!isPrerenderRoute(path)) return undefined;
+  return PRERENDERED_PAGES[path];
 }
 
 // 손님 주문 화면에서는 아무것도 미리 받지 않는다(축제 현장 모바일 데이터)

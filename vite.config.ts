@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { vitePrerenderPlugin } from 'vite-prerender-plugin';
 import tsconfigPaths from 'vite-tsconfig-paths';
+import { PRERENDER_ROUTES } from './src/constants/prerenderRoutes';
 
 const EMOTION_SERVER_ALIASES = [
   { find: /^@emotion\/react$/, replacement: path.resolve(__dirname, 'node_modules/@emotion/react/dist/emotion-react.esm.js') },
@@ -59,7 +60,7 @@ export default defineConfig({
     ...vitePrerenderPlugin({
       renderTarget: '#root',
       prerenderScript: path.resolve(__dirname, 'src/prerender.tsx'),
-      additionalPrerenderRoutes: ['/info', '/privacy', '/demo'],
+      additionalPrerenderRoutes: [...PRERENDER_ROUTES],
     }),
     restorePreviewProxyUrl(),
     sentryVitePlugin({
