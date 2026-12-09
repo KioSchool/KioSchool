@@ -1,6 +1,6 @@
 import { createSearchParams, useNavigate, useSearchParams } from 'react-router-dom';
 import styled from '@emotion/styled';
-import _ from 'lodash';
+import keyBy from 'lodash/keyBy';
 import { useAtom, useAtomValue } from 'jotai';
 import { useEffect, useMemo, useRef } from 'react';
 import ProductCounterBadge from '@components/user/product/ProductCounterBadge';
@@ -69,7 +69,7 @@ function OrderBasket() {
   const products = useAtomValue(userProductsAtom);
   const [orderBasket, setOrderBasket] = useAtom(userOrderBasketAtom);
   const productsMap = useMemo(() => {
-    return _.keyBy(products, 'id');
+    return keyBy(products, 'id');
   }, [products]);
 
   const basketItems = useMemo(() => getBasketItemsWithProduct(orderBasket, productsMap), [orderBasket, productsMap]);

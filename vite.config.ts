@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { vitePrerenderPlugin } from 'vite-prerender-plugin';
 import tsconfigPaths from 'vite-tsconfig-paths';
+import { PRERENDER_ROUTES } from './src/constants/prerenderRoutes';
 
 const EMOTION_SERVER_ALIASES = [
   { find: /^@emotion\/react$/, replacement: path.resolve(__dirname, 'node_modules/@emotion/react/dist/emotion-react.esm.js') },
@@ -59,7 +60,7 @@ export default defineConfig({
     ...vitePrerenderPlugin({
       renderTarget: '#root',
       prerenderScript: path.resolve(__dirname, 'src/prerender.tsx'),
-      additionalPrerenderRoutes: ['/info', '/privacy', '/demo'],
+      additionalPrerenderRoutes: [...PRERENDER_ROUTES],
     }),
     restorePreviewProxyUrl(),
     sentryVitePlugin({
@@ -97,5 +98,15 @@ export default defineConfig({
   build: {
     outDir: 'build',
     sourcemap: true,
+    rollupOptions: {
+      output: {
+        // 직접 둬야 vite-prerender-plugin 기본 묶음(react-dom/server+랜딩을 진입점이 import)이 꺼지고, react를 안 빼면 server 청크로 끌려가 앱이 다시 받는다
+        manualChunks(id) {
+          if (/node_modules\/react-dom\/.*server/.test(id)) return 'prerender-server';
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
+          return undefined;
+        },
+      },
+    },
   },
 });
