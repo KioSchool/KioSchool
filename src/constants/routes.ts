@@ -67,6 +67,9 @@ export const TEST_ROUTES = {
   SENTRY_TEST: '/sentry-test',
 } as const;
 
+// 열 때 API를 부르지 않는 화면이라 서버가 내려가도 그대로 보여 주고 서버 상태도 확인하지 않는다
+export const SERVER_INDEPENDENT_ROUTES: readonly string[] = [USER_ROUTES.HOME, USER_ROUTES.INFO, USER_ROUTES.CONTACT, USER_ROUTES.PRIVACY, USER_ROUTES.DEMO];
+
 export const DEMO_STEP_PARAM = 'step';
 
 export const DEMO_ENTRY_PARAM = 'from';
