@@ -3,46 +3,37 @@ import { RiInformationLine } from '@remixicon/react';
 import { useAtomValue } from 'jotai';
 import { adminTablesAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
 import { Color } from '@resources/colors';
-import { colFlex, rowFlex } from '@styles/flexStyles';
+import { rowFlex } from '@styles/flexStyles';
 import { getTableStatus, TABLE_STATUS } from '@utils/tableStatus';
 
-const ICON_SIZE_PX = 20;
+const ICON_SIZE_PX = 18;
 
+// 실시간 주문 화면의 TableUsageSummary 경고 상태와 같은 모양이어야 한다
 const Banner = styled.div`
   box-sizing: border-box;
   width: 95%;
-  padding: 12px 16px;
+  padding: 10px 14px;
   margin-bottom: 12px;
-  border: 1px solid ${Color.BLUE_ICON_BG};
+  border: 1px solid ${Color.KIO_ORANGE_ICON_BG};
   border-radius: 10px;
-  background: ${Color.BLUE_FAINT};
-  gap: 10px;
+  background: ${Color.KIO_ORANGE_FAINT};
+  gap: 8px;
+  font-size: 13px;
+  word-break: keep-all;
+  color: ${Color.TEXT_SUBTLE};
   ${rowFlex({ justify: 'start', align: 'center' })}
 `;
 
-const Icon = styled(RiInformationLine)`
+const WarningIcon = styled(RiInformationLine)`
   flex-shrink: 0;
   width: ${ICON_SIZE_PX}px;
   height: ${ICON_SIZE_PX}px;
-  color: ${Color.BLUE};
+  color: ${Color.KIO_ORANGE_DARK};
 `;
 
-const TextColumn = styled.div`
-  min-width: 0;
-  gap: 2px;
-  word-break: keep-all;
-  ${colFlex({ align: 'start' })}
-`;
-
-const Title = styled.span`
-  font-size: 14px;
+const Strong = styled.strong`
   font-weight: 700;
   color: ${Color.TEXT_STRONG};
-`;
-
-const Description = styled.span`
-  font-size: 13px;
-  color: ${Color.TEXT_SUBTLE};
 `;
 
 function TableSessionGuideBanner() {
@@ -55,11 +46,10 @@ function TableSessionGuideBanner() {
 
   return (
     <Banner role="status">
-      <Icon />
-      <TextColumn>
-        <Title>사용 중인 테이블이 없습니다</Title>
-        <Description>테이블을 선택해 ‘사용 시작’을 눌러야 손님이 그 테이블에서 주문할 수 있습니다.</Description>
-      </TextColumn>
+      <WarningIcon />
+      <span>
+        <Strong>사용 중인 테이블이 없습니다.</Strong> 테이블을 선택해 ‘사용 시작’을 눌러야 손님이 그 테이블에서 주문할 수 있습니다.
+      </span>
     </Banner>
   );
 }
