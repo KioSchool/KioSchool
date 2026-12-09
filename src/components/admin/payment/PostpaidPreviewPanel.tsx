@@ -6,10 +6,11 @@ import PreviewNavBar from '@components/admin/account/preview/PreviewNavBar';
 import { LABEL_ROW_HEIGHT, PHONE_COLUMN_HEIGHT } from '@components/admin/account/preview/previewConstants';
 import OrderPayContent from '@components/user/order/pay/OrderPayContent';
 import OrderPayFooter from '@components/user/order/pay/OrderPayFooter';
+import BankAccountCard from '@components/user/order/wait/BankAccountCard';
 import { getBillPayButtonCaption, getBillPayButtonLabel } from '@constants/data/payMethods';
 import { Account, PaymentMethod } from '@@types/index';
 import { getBillSummaryText } from '@utils/tableBill';
-import { getAvailablePayMethods, getDefaultPayMethod } from '@utils/payMethods';
+import { getAvailablePayMethods, getDefaultPayMethod, isPayApp } from '@utils/payMethods';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import PostpaidOrderPreview from './PostpaidOrderPreview';
@@ -48,6 +49,13 @@ const LabelHint = styled.span`
 
 const ScreenTop = styled.div`
   ${colFlex()}
+`;
+
+const AccountArea = styled.div`
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px 20px 0;
+  ${colFlex({ align: 'stretch' })}
 `;
 
 const Middle = styled.div`
@@ -102,8 +110,15 @@ function PostpaidPreviewPanel({ account }: PostpaidPreviewPanelProps) {
               isPreview
               hideCustomerName
             />
+            {selected === PaymentMethod.BANK_TRANSFER && account && (
+              <AccountArea>
+                <BankAccountCard account={account} />
+              </AccountArea>
+            )}
           </ScreenTop>
-          <OrderPayFooter fixed={false} label={getBillPayButtonLabel(selected, SAMPLE_BILL_AMOUNT)} caption={getBillPayButtonCaption(selected)} />
+          {isPayApp(selected) && (
+            <OrderPayFooter fixed={false} label={getBillPayButtonLabel(selected, SAMPLE_BILL_AMOUNT)} caption={getBillPayButtonCaption(selected)} />
+          )}
         </ScaledPhone>
       </Column>
     </Panel>
