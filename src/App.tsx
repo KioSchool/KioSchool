@@ -21,6 +21,7 @@ import useAnalytics from '@hooks/common/useAnalytics';
 import usePreloadNearbyPages from '@hooks/common/usePreloadNearbyPages';
 import ServerErrorFallback from '@components/common/fallback/ServerErrorFallback';
 import AppShellReveal from '@components/common/AppShellReveal';
+import PageLoadingFallback from '@components/common/PageLoadingFallback';
 import OrderWait from '@pages/user/order/OrderWait';
 import { ADMIN_ROUTES, ORDER_ROUTES, SUPER_ADMIN_ROUTES, TEST_ROUTES, USER_ROUTES } from '@constants/routes';
 import {
@@ -102,7 +103,7 @@ function App() {
         pauseOnHover
         theme="light"
       />
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageLoadingFallback />}>
         <AppShellReveal />
         <SentryRoutes>
           <Route path={USER_ROUTES.HOME} element={<Home />} />
