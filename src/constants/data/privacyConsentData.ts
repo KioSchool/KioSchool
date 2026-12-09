@@ -5,6 +5,13 @@ export interface PrivacyConsentSummaryRow {
 
 export type PrivacyConsentVariant = 'register' | 'admin';
 
+export interface PrivacyConsentValue {
+  ageOver14: boolean;
+  privacyConsent: boolean;
+}
+
+export const EMPTY_PRIVACY_CONSENT: PrivacyConsentValue = { ageOver14: false, privacyConsent: false };
+
 // 개인정보 보호법 제15조 2항이 정한 고지 항목(목적·항목·보유 기간·거부 시 불이익). 처리방침 2번 표의 '주점 운영진 회원' 행과 맞춰야 한다
 export const PRIVACY_CONSENT_SUMMARY: PrivacyConsentSummaryRow[] = [
   { label: '수집 목적', value: '회원 관리, 주점 운영 기능 제공, 서비스 공지' },

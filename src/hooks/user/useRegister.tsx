@@ -4,6 +4,7 @@ import { GA_EVENT } from '@constants/analytics';
 import { getApiErrorMessage, isApiErrorCode } from '@utils/apiError';
 import { API_ERROR_CODES } from '@constants/errorCodes';
 import { PRIVACY_POLICY_EFFECTIVE_DATE } from '@constants/data/privacyPolicy';
+import type { PrivacyConsentValue } from '@constants/data/privacyConsentData';
 
 const NOT_ALLOWED_EMAIL_DOMAIN_MESSAGE = '가입할 수 있는 학교 메일이 아닙니다. 가입 가능한 학교를 확인해 주세요.';
 
@@ -19,14 +20,14 @@ function useRegister() {
       .then((res) => res.data);
   };
 
-  const registerUser = async (id: string, password: string, name: string, email: string): Promise<void> => {
+  const registerUser = async (id: string, password: string, name: string, email: string, consent: PrivacyConsentValue): Promise<void> => {
     await userApi.post('/register', {
       id,
       password,
       name,
       email,
-      ageOver14: true,
-      privacyConsent: true,
+      ageOver14: consent.ageOver14,
+      privacyConsent: consent.privacyConsent,
       privacyPolicyVersion: PRIVACY_POLICY_EFFECTIVE_DATE,
     });
     trackEvent(GA_EVENT.SIGN_UP, {});

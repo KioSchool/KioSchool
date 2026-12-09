@@ -1,9 +1,10 @@
 import { useId, useState } from 'react';
 import styled from '@emotion/styled';
 import { RiArrowDownSLine, RiArrowUpSLine } from '@remixicon/react';
-import { AGE_CONFIRM_LABEL, PRIVACY_CONSENT_LABEL, PrivacyConsentVariant } from '@constants/data/privacyConsentData';
+import { AGE_CONFIRM_LABEL, PRIVACY_CONSENT_LABEL, PrivacyConsentValue, PrivacyConsentVariant } from '@constants/data/privacyConsentData';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
+import { isPrivacyConsentComplete } from '@utils/privacyConsent';
 import PrivacyConsentAllAgree from './PrivacyConsentAllAgree';
 import PrivacyConsentDetails from './PrivacyConsentDetails';
 import PrivacyConsentItem from './PrivacyConsentItem';
@@ -45,28 +46,25 @@ const DetailToggle = styled.button`
 
 interface PrivacyConsentFieldsProps {
   variant: PrivacyConsentVariant;
-  isAgeConfirmed: boolean;
-  onAgeConfirmedChange: (checked: boolean) => void;
-  isPrivacyConsented: boolean;
-  onPrivacyConsentedChange: (checked: boolean) => void;
+  value: PrivacyConsentValue;
+  onChange: (value: PrivacyConsentValue) => void;
   refusalNotice: string;
 }
 
-function PrivacyConsentFields({
-  variant,
-  isAgeConfirmed,
-  onAgeConfirmedChange,
-  isPrivacyConsented,
-  onPrivacyConsentedChange,
-  refusalNotice,
-}: PrivacyConsentFieldsProps) {
+function PrivacyConsentFields({ variant, value, onChange, refusalNotice }: PrivacyConsentFieldsProps) {
   const detailsId = useId();
   const [isDetailOpen, setIsDetailOpen] = useState(false);
-  const isAllAgreed = isAgeConfirmed && isPrivacyConsented;
 
   const handleAllAgreeChange = (checked: boolean) => {
-    onAgeConfirmedChange(checked);
-    onPrivacyConsentedChange(checked);
+    onChange({ ageOver14: checked, privacyConsent: checked });
+  };
+
+  const handleAgeOver14Change = (checked: boolean) => {
+    onChange({ ...value, ageOver14: checked });
+  };
+
+  const handlePrivacyConsentChange = (checked: boolean) => {
+    onChange({ ...value, privacyConsent: checked });
   };
 
   const handleDetailToggle = () => {
@@ -83,14 +81,14 @@ function PrivacyConsentFields({
 
   return (
     <Container variant={variant}>
-      <PrivacyConsentAllAgree variant={variant} checked={isAllAgreed} onChange={handleAllAgreeChange} />
+      <PrivacyConsentAllAgree variant={variant} checked={isPrivacyConsentComplete(value)} onChange={handleAllAgreeChange} />
       {variant === 'register' && <Divider />}
       <Items variant={variant}>
-        <PrivacyConsentItem variant={variant} checked={isAgeConfirmed} onChange={onAgeConfirmedChange} label={AGE_CONFIRM_LABEL} />
+        <PrivacyConsentItem variant={variant} checked={value.ageOver14} onChange={handleAgeOver14Change} label={AGE_CONFIRM_LABEL} />
         <PrivacyConsentItem
           variant={variant}
-          checked={isPrivacyConsented}
-          onChange={onPrivacyConsentedChange}
+          checked={value.privacyConsent}
+          onChange={handlePrivacyConsentChange}
           label={PRIVACY_CONSENT_LABEL}
           aside={detailToggle}
         />

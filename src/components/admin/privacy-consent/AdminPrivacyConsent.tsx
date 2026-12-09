@@ -4,10 +4,11 @@ import AppContainer from '@components/common/container/AppContainer';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import PrivacyConsentFields from '@components/common/privacy/PrivacyConsentFields';
 import useAdminUser from '@hooks/admin/useAdminUser';
-import { ADMIN_PRIVACY_REFUSAL_NOTICE } from '@constants/data/privacyConsentData';
+import { ADMIN_PRIVACY_REFUSAL_NOTICE, EMPTY_PRIVACY_CONSENT } from '@constants/data/privacyConsentData';
 import { Color, OnboardingColor } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';
 import { getApiErrorMessage } from '@utils/apiError';
+import { isPrivacyConsentComplete } from '@utils/privacyConsent';
 import AdminWithdrawalNotice from './AdminWithdrawalNotice';
 
 const Container = styled.div`
@@ -62,12 +63,11 @@ const CONSENT_DESCRIPTION =
 
 function AdminPrivacyConsent() {
   const { recordPrivacyConsent } = useAdminUser();
-  const [isAgeConfirmed, setIsAgeConfirmed] = useState(false);
-  const [isPrivacyConsented, setIsPrivacyConsented] = useState(false);
+  const [consent, setConsent] = useState(EMPTY_PRIVACY_CONSENT);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const isConsentChecked = isAgeConfirmed && isPrivacyConsented;
+  const isConsentChecked = isPrivacyConsentComplete(consent);
 
   const handleSubmit = async () => {
     if (!isConsentChecked || isSubmitting) return;
@@ -76,7 +76,7 @@ function AdminPrivacyConsent() {
     setErrorMessage('');
 
     try {
-      await recordPrivacyConsent();
+      await recordPrivacyConsent(consent);
     } catch (error) {
       setErrorMessage(getApiErrorMessage(error, SUBMIT_FAILURE_MESSAGE));
       setIsSubmitting(false);
@@ -91,14 +91,7 @@ function AdminPrivacyConsent() {
           <Title>계속하기 전에 동의가 필요합니다</Title>
           <Description>{CONSENT_DESCRIPTION}</Description>
         </Header>
-        <PrivacyConsentFields
-          variant="admin"
-          isAgeConfirmed={isAgeConfirmed}
-          onAgeConfirmedChange={setIsAgeConfirmed}
-          isPrivacyConsented={isPrivacyConsented}
-          onPrivacyConsentedChange={setIsPrivacyConsented}
-          refusalNotice={ADMIN_PRIVACY_REFUSAL_NOTICE}
-        />
+        <PrivacyConsentFields variant="admin" value={consent} onChange={setConsent} refusalNotice={ADMIN_PRIVACY_REFUSAL_NOTICE} />
         <AdminWithdrawalNotice />
         <ErrorMessage role="alert">{errorMessage}</ErrorMessage>
         <NewCommonButton type="button" size={'sm'} disabled={!isConsentChecked || isSubmitting} onClick={handleSubmit}>

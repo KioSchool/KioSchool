@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import useRegister from '@hooks/user/useRegister';
 import { getApiErrorMessage, isApiErrorCode } from '@utils/apiError';
 import { PASSWORD_MISMATCH_MESSAGE, PASSWORD_RULE_HELP, getPasswordRuleError, hasAuthErrors, pickAuthNote } from '@utils/authValidation';
+import { isPrivacyConsentComplete } from '@utils/privacyConsent';
 import { USER_ROUTES } from '@constants/routes';
 import { API_ERROR_CODES } from '@constants/errorCodes';
+import { EMPTY_PRIVACY_CONSENT } from '@constants/data/privacyConsentData';
 
 type RegisterValueKey = 'name' | 'loginId' | 'password' | 'passwordConfirm' | 'email' | 'code';
 type RegisterErrorKey = RegisterValueKey | 'form';
@@ -48,11 +50,10 @@ function useRegisterForm() {
   const [isCodeSent, setIsCodeSent] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isAgeConfirmed, setIsAgeConfirmed] = useState(false);
-  const [isPrivacyConsented, setIsPrivacyConsented] = useState(false);
-  const isConsentChecked = isAgeConfirmed && isPrivacyConsented;
+  const [consent, setConsent] = useState(EMPTY_PRIVACY_CONSENT);
 
   const isAbleId = checkedLoginId !== '' && checkedLoginId === values.loginId;
+  const isConsentChecked = isPrivacyConsentComplete(consent);
 
   const passwordRuleError = getPasswordRuleError(values.password);
   const isPasswordMismatch = values.passwordConfirm !== '' && values.password !== values.passwordConfirm;
@@ -193,7 +194,7 @@ function useRegisterForm() {
 
     setIsSubmitting(true);
     try {
-      await registerUser(values.loginId, values.password, values.name, values.email);
+      await registerUser(values.loginId, values.password, values.name, values.email, consent);
     } catch (error) {
       setIsSubmitting(false);
       showRegisterFailure(error);
@@ -249,10 +250,8 @@ function useRegisterForm() {
     isCodeSent,
     isVerified,
     isSubmitting,
-    isAgeConfirmed,
-    setIsAgeConfirmed,
-    isPrivacyConsented,
-    setIsPrivacyConsented,
+    consent,
+    changeConsent: setConsent,
     isConsentChecked,
   };
 }

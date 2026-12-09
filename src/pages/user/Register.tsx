@@ -72,10 +72,8 @@ function Register() {
     isCodeSent,
     isVerified,
     isSubmitting,
-    isAgeConfirmed,
-    setIsAgeConfirmed,
-    isPrivacyConsented,
-    setIsPrivacyConsented,
+    consent,
+    changeConsent,
     isConsentChecked,
   } = useRegisterForm();
 
@@ -184,14 +182,7 @@ function Register() {
         )}
 
         <ConsentField label="가입 동의">
-          <PrivacyConsentFields
-            variant="register"
-            isAgeConfirmed={isAgeConfirmed}
-            onAgeConfirmedChange={setIsAgeConfirmed}
-            isPrivacyConsented={isPrivacyConsented}
-            onPrivacyConsentedChange={setIsPrivacyConsented}
-            refusalNotice={REGISTER_PRIVACY_REFUSAL_NOTICE}
-          />
+          <PrivacyConsentFields variant="register" value={consent} onChange={changeConsent} refusalNotice={REGISTER_PRIVACY_REFUSAL_NOTICE} />
         </ConsentField>
 
         <SubmitArea>
