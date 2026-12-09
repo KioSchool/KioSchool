@@ -16,14 +16,12 @@ import WorkspaceImageInput from '@components/admin/workspace/WorkspaceImageInput
 import WorkspaceImagePositionModal from '@components/admin/workspace/WorkspaceImagePositionModal';
 import { WORKSPACE_IMAGE_MAX_SIZE_BYTES, WORKSPACE_IMAGE_MAX_SIZE_MB } from '@constants/data/workspaceImageData';
 import { NAVBAR_HEIGHT } from '@constants/layout';
-import useAdminProducts from '@hooks/admin/useAdminProducts';
 import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
 import useImagePreviewUrls from '@hooks/admin/useImagePreviewUrls';
 import useModal from '@hooks/useModal';
-import { adminCategoriesAtom, adminProductsAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
+import { adminWorkspaceAtom } from '@jotai/admin/atoms';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import { tabletMediaQuery } from '@styles/globalStyles';
 import {
   validateWorkspaceInfoForm,
   WORKSPACE_DESCRIPTION_MAX_LENGTH,
@@ -53,10 +51,6 @@ const ContentLayout = styled.div`
   width: 95%;
   gap: 24px;
   align-items: start;
-
-  ${tabletMediaQuery} {
-    grid-template-columns: minmax(0, 1fr);
-  }
 `;
 
 const FormColumn = styled.div`
@@ -68,11 +62,6 @@ const FormColumn = styled.div`
 const PreviewColumn = styled.div`
   position: sticky;
   top: ${NAVBAR_HEIGHT + PREVIEW_STICKY_GAP_PX}px;
-
-  ${tabletMediaQuery} {
-    position: static;
-    justify-self: center;
-  }
 `;
 
 const Label = styled.label`
@@ -117,10 +106,7 @@ const ButtonContainer = styled.div`
 function AdminWorkspaceEdit() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const { updateWorkspaceInfoAndImage } = useAdminWorkspace();
-  const { fetchProducts, fetchCategories } = useAdminProducts(workspaceId);
   const workspace = useAtomValue(adminWorkspaceAtom);
-  const products = useAtomValue(adminProductsAtom);
-  const categories = useAtomValue(adminCategoriesAtom);
 
   const titleRef = useRef<HTMLInputElement>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
@@ -131,6 +117,7 @@ function AdminWorkspaceEdit() {
   const [focusedField, setFocusedField] = useState<WorkspaceInfoField | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const imageInputRef = useRef<HTMLDivElement>(null);
   const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
   const [editingSlotIndex, setEditingSlotIndex] = useState<number | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -149,16 +136,17 @@ function AdminWorkspaceEdit() {
 
     return [{ url, focalPoint: slot.focalPoint }];
   });
+  const visibleImageIndex = Math.min(activeImageIndex, Math.max(previewImages.length - 1, 0));
+  const savedInfo = useMemo(
+    () => validateWorkspaceInfoForm(workspace.name, workspace.description, workspace.notice),
+    [workspace.name, workspace.description, workspace.notice],
+  );
+  const editedInfo = validateWorkspaceInfoForm(name, description, notice);
   const isDirty =
-    name !== (workspace.name || '') ||
-    description !== (workspace.description || '') ||
-    notice !== (workspace.notice || '') ||
+    editedInfo.name !== savedInfo.name ||
+    editedInfo.description !== savedInfo.description ||
+    editedInfo.notice !== savedInfo.notice ||
     !isSameImageSlots(slots, savedSlots);
-
-  useEffect(() => {
-    fetchProducts();
-    fetchCategories();
-  }, []);
 
   const focusImage = (index: number) => {
     setActiveImageIndex(index);
@@ -168,6 +156,25 @@ function AdminWorkspaceEdit() {
   const clearFocusedField = () => {
     setFocusedField(null);
   };
+
+  useEffect(() => {
+    if (focusedField !== WORKSPACE_INFO_FIELD.IMAGE || isModalOpen) {
+      return undefined;
+    }
+
+    // 사진은 글 칸처럼 blur가 없어서, 사진 칸 밖을 누르면 강조를 푼다.
+    const handlePointerDown = (event: PointerEvent) => {
+      if (imageInputRef.current?.contains(event.target as Node)) {
+        return;
+      }
+
+      setFocusedField(null);
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [focusedField, isModalOpen]);
 
   const openPositionModal = (index: number) => {
     focusImage(index);
@@ -239,10 +246,10 @@ function AdminWorkspaceEdit() {
   };
 
   const handleSubmit = () => {
-    const { name: validName, description: validDescription, notice: validNotice, errorMessage } = validateWorkspaceInfoForm(name, description, notice);
+    const { errorMessage } = editedInfo;
 
     if (errorMessage) {
-      if (!validName) {
+      if (!editedInfo.name) {
         titleRef.current?.focus();
       } else {
         descriptionRef.current?.focus();
@@ -252,11 +259,11 @@ function AdminWorkspaceEdit() {
     }
 
     const { imageIds, imageFiles, focalPoints } = extractImageSlotPayload(slots);
-    updateWorkspaceInfoAndImage(Number(workspaceId), validName, validDescription, validNotice, imageIds, focalPoints, imageFiles);
+    updateWorkspaceInfoAndImage(Number(workspaceId), editedInfo.name, editedInfo.description, editedInfo.notice, imageIds, focalPoints, imageFiles);
   };
 
   return (
-    <AppContainer useFlex={colFlex({ justify: 'center' })}>
+    <AppContainer useFlex={colFlex({ justify: 'center' })} customWidth={'1000px'}>
       <ContentContainer>
         <OnboardingStepHint step={ONBOARDING_STEP.INFO} width="95%" />
         <ContentLayout>
@@ -277,11 +284,11 @@ function AdminWorkspaceEdit() {
             <ImageContainer>
               <Label>대표 사진</Label>
               <HintText>사진 아래 '위치 조정'으로 손님에게 보일 부분을 맞출 수 있어요.</HintText>
-              <ImageInputContainer>
+              <ImageInputContainer ref={imageInputRef}>
                 <WorkspaceImageInput
                   slots={slots}
                   previewUrls={previewUrls}
-                  activeIndex={activeImageIndex}
+                  activeIndex={visibleImageIndex}
                   isActiveHighlighted={focusedField === WORKSPACE_INFO_FIELD.IMAGE}
                   handleSelectImage={focusImage}
                   handleAdjustPosition={openPositionModal}
@@ -326,15 +333,13 @@ function AdminWorkspaceEdit() {
           </FormColumn>
           <PreviewColumn>
             <WorkspaceInfoPreview
-              name={name}
-              description={description}
-              notice={notice}
+              name={editedInfo.name}
+              description={editedInfo.description}
+              notice={editedInfo.notice}
               images={previewImages}
-              activeImageIndex={activeImageIndex}
+              activeImageIndex={visibleImageIndex}
               focusedField={focusedField}
               isDirty={isDirty}
-              categories={categories}
-              products={products}
             />
           </PreviewColumn>
         </ContentLayout>

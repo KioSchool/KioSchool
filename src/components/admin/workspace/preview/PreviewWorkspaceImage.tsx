@@ -46,16 +46,15 @@ interface PreviewWorkspaceImageProps {
 }
 
 function PreviewWorkspaceImage({ images, activeIndex, highlighted }: PreviewWorkspaceImageProps) {
-  const activeImage = images[Math.min(activeIndex, images.length - 1)];
+  const activeImage = images[activeIndex];
   const imageUrl = activeImage?.url || defaultWorkspaceImage;
   const focalPoint = activeImage?.focalPoint ?? DEFAULT_FOCAL_POINT;
   const snapCount = Math.max(images.length, 1);
-  const selectedSnap = Math.min(activeIndex, snapCount - 1);
 
   return (
     <Container highlighted={highlighted}>
       <Image src={imageUrl} alt="" objectPosition={toObjectPosition(focalPoint)} />
-      <SelectedSnapDisplay selectedSnap={selectedSnap} snapCount={snapCount} />
+      <SelectedSnapDisplay selectedSnap={activeIndex} snapCount={snapCount} />
     </Container>
   );
 }

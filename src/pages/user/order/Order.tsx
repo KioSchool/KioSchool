@@ -13,6 +13,7 @@ import { Color } from '@resources/colors';
 import OrderImageSlider from '@components/user/order/OrderImageSlider';
 import OrderStickyNavBar from '@components/user/order/OrderStickyNavBar';
 import WorkspaceNotice from '@components/user/order/WorkspaceNotice';
+import { OrderDescription, OrderHeader, OrderTitle } from '@components/user/order/orderMenuStyles';
 import { userCategoriesAtom, userOrderBasketAtom, userProductsAtom, userWorkspaceAtom } from '@jotai/user/atoms';
 import { calculateBasketTotalAmount, productsToGaItems } from '@utils/orderBasket';
 import { saveOrderPageHistoryIndex } from '@utils/orderPageHistory';
@@ -32,30 +33,6 @@ const StickyHeader = styled.div`
   top: 45px;
   background: ${Color.WHITE};
   z-index: 1000;
-`;
-
-const Header = styled.div`
-  width: 100%;
-  min-height: 120px;
-  word-break: keep-all;
-  gap: 7px;
-  ${colFlex({ justify: 'center', align: 'center' })}
-`;
-
-const Title = styled.div`
-  color: ${Color.TEXT_STRONG};
-  font-size: 24px;
-  font-weight: 700;
-  text-align: center;
-`;
-
-const Description = styled.div`
-  padding: 0 24px;
-  font-size: 15px;
-  line-height: 1.45;
-  color: ${Color.TEXT_SUBTLE};
-  text-align: center;
-  white-space: pre-wrap;
 `;
 
 function Order() {
@@ -118,10 +95,10 @@ function Order() {
     <Container className={'order-container'}>
       <OrderImageSlider images={workspace.images} />
 
-      <Header ref={headerRef}>
-        <Title>{workspace.name}</Title>
-        <Description>{workspace.description}</Description>
-      </Header>
+      <OrderHeader ref={headerRef}>
+        <OrderTitle>{workspace.name}</OrderTitle>
+        <OrderDescription>{workspace.description}</OrderDescription>
+      </OrderHeader>
 
       <OrderStickyNavBar showNavBar={showNavBar} workspaceName={workspace.name} />
 
