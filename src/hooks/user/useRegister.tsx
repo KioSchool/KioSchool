@@ -19,22 +19,17 @@ function useRegister() {
       .then((res) => res.data);
   };
 
-  const registerUser = async (id: string, password: string, name: string, email: string): Promise<true | string> => {
-    return userApi
-      .post('/register', {
-        id,
-        password,
-        name,
-        email,
-        ageOver14: true,
-        privacyConsent: true,
-        privacyPolicyVersion: PRIVACY_POLICY_EFFECTIVE_DATE,
-      })
-      .then(() => {
-        trackEvent(GA_EVENT.SIGN_UP, {});
-        return true as const;
-      })
-      .catch((error) => getApiErrorMessage(error, '회원가입 실패: 알 수 없는 오류가 발생했습니다.'));
+  const registerUser = async (id: string, password: string, name: string, email: string): Promise<void> => {
+    await userApi.post('/register', {
+      id,
+      password,
+      name,
+      email,
+      ageOver14: true,
+      privacyConsent: true,
+      privacyPolicyVersion: PRIVACY_POLICY_EFFECTIVE_DATE,
+    });
+    trackEvent(GA_EVENT.SIGN_UP, {});
   };
 
   // 응답이 없는 실패(status 0)는 error.response가 undefined라 직접 접근하면 TypeError로 죽고 화면에 아무 안내도 안 남는다.

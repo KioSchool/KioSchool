@@ -68,6 +68,7 @@ function Register() {
     submit,
     runOnEnter,
     emailButtonLabel,
+    isSendingCode,
     isCodeSent,
     isVerified,
     isSubmitting,
@@ -159,7 +160,7 @@ function Register() {
             isDone={isVerified}
             aria-describedby="register-email-note"
           />
-          <AuthSideButton type="button" onClick={sendCode} disabled={isVerified}>
+          <AuthSideButton type="button" onClick={sendCode} disabled={isVerified || isSendingCode}>
             {emailButtonLabel}
           </AuthSideButton>
         </AuthField>

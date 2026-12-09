@@ -36,7 +36,11 @@ function useNewPasswordForm(code: string | null) {
   const changeValue = (key: NewPasswordValueKey) => (event: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = event.target;
     setValues((prev) => ({ ...prev, [key]: value }));
-    setErrors((prev) => ({ ...prev, [key]: '', form: '' }));
+    setErrors((prev) => {
+      const next = { ...prev, [key]: '', form: '' };
+      if (key === 'password') next.passwordConfirm = '';
+      return next;
+    });
   };
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {

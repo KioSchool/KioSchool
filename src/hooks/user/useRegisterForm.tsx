@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useRegister from '@hooks/user/useRegister';
-import { getApiErrorMessage } from '@utils/apiError';
+import { getApiErrorMessage, isApiErrorCode } from '@utils/apiError';
 import { PASSWORD_MISMATCH_MESSAGE, PASSWORD_RULE_HELP, getPasswordRuleError, hasAuthErrors, pickAuthNote } from '@utils/authValidation';
 import { USER_ROUTES } from '@constants/routes';
+import { API_ERROR_CODES } from '@constants/errorCodes';
 
 type RegisterValueKey = 'name' | 'loginId' | 'password' | 'passwordConfirm' | 'email' | 'code';
 type RegisterErrorKey = RegisterValueKey | 'form';
@@ -19,11 +20,18 @@ const REGISTER_HELP = {
   CODE_SENT: '인증코드를 보냈습니다. 안 오면 스팸함을 확인해 주세요.',
 } as const;
 
+const DUPLICATE_LOGIN_ID_MESSAGE = '이미 쓰고 있는 아이디입니다.';
+
 function getLoginIdError(loginId: string): string {
   if (!loginId) return '아이디를 입력해 주세요.';
   if (loginId.includes(' ')) return '아이디에 띄어쓰기를 넣을 수 없습니다.';
   if (!LOGIN_ID_REGEX.test(loginId)) return '영문, 숫자를 섞어 4~20자로 입력해 주세요.';
   return '';
+}
+
+function getEmailFailureMessage(error: unknown): string {
+  if (isApiErrorCode(error, API_ERROR_CODES.DUPLICATE_EMAIL)) return '이미 가입된 이메일입니다.';
+  return '메일 인증을 다시 해 주세요.';
 }
 
 function useRegisterForm() {
@@ -34,13 +42,17 @@ function useRegisterForm() {
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [isPasswordTouched, setIsPasswordTouched] = useState(false);
   const [isPasswordConfirmTouched, setIsPasswordConfirmTouched] = useState(false);
-  const [isAbleId, setIsAbleId] = useState(false);
+  const [checkedLoginId, setCheckedLoginId] = useState('');
+  const latestLoginId = useRef('');
+  const [isSendingCode, setIsSendingCode] = useState(false);
   const [isCodeSent, setIsCodeSent] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAgeConfirmed, setIsAgeConfirmed] = useState(false);
   const [isPrivacyConsented, setIsPrivacyConsented] = useState(false);
   const isConsentChecked = isAgeConfirmed && isPrivacyConsented;
+
+  const isAbleId = checkedLoginId !== '' && checkedLoginId === values.loginId;
 
   const passwordRuleError = getPasswordRuleError(values.password);
   const isPasswordMismatch = values.passwordConfirm !== '' && values.password !== values.passwordConfirm;
@@ -52,8 +64,12 @@ function useRegisterForm() {
   const changeValue = (key: RegisterValueKey) => (event: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = event.target;
     setValues((prev) => ({ ...prev, [key]: value }));
-    setErrors((prev) => ({ ...prev, [key]: '', form: '' }));
-    if (key === 'loginId') setIsAbleId(false);
+    setErrors((prev) => {
+      const next = { ...prev, [key]: '', form: '' };
+      if (key === 'password') next.passwordConfirm = '';
+      return next;
+    });
+    if (key === 'loginId') latestLoginId.current = value;
   };
 
   const findFieldErrors = (): RegisterErrors => {
@@ -74,35 +90,37 @@ function useRegisterForm() {
   };
 
   const checkLoginId = async () => {
-    const loginIdError = getLoginIdError(values.loginId);
+    const { loginId } = values;
+    const loginIdError = getLoginIdError(loginId);
     if (loginIdError) {
       setError('loginId', loginIdError);
-      setIsAbleId(false);
       return;
     }
 
     let isDuplicated: boolean;
     try {
-      isDuplicated = await checkDuplicateId(values.loginId);
+      isDuplicated = await checkDuplicateId(loginId);
     } catch (error) {
+      if (latestLoginId.current !== loginId) return;
       // 확인 요청 실패를 "사용 가능"으로 오판하지 않는다. 실패는 실패로 보여주고 다음 단계로 못 가게 막는다.
       setError('loginId', getApiErrorMessage(error, '아이디를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
-      setIsAbleId(false);
       return;
     }
 
+    // 응답을 기다리는 동안 아이디를 고쳤으면 이전 값의 결과는 버린다
+    if (latestLoginId.current !== loginId) return;
+
     if (isDuplicated) {
-      setError('loginId', '이미 쓰고 있는 아이디입니다.');
-      setIsAbleId(false);
+      setError('loginId', DUPLICATE_LOGIN_ID_MESSAGE);
       return;
     }
 
     setError('loginId', '');
-    setIsAbleId(true);
+    setCheckedLoginId(loginId);
   };
 
   const sendCode = async () => {
-    if (isVerified) return;
+    if (isVerified || isSendingCode) return;
 
     const found = findFieldErrors();
     if (!values.email.trim()) found.email = '학교 이메일을 입력해 주세요.';
@@ -111,14 +129,18 @@ function useRegisterForm() {
       return;
     }
 
+    setIsSendingCode(true);
     const result = await sendVerifyMail(values.email);
+    setIsSendingCode(false);
     if (result !== true) {
       setError('email', result);
       setIsCodeSent(false);
       return;
     }
 
-    setError('email', '');
+    // 다시 보내면 서버가 코드를 새로 만들어 앞의 코드와 그 오류는 의미가 없다
+    setValues((prev) => ({ ...prev, code: '' }));
+    setErrors((prev) => ({ ...prev, email: '', code: '' }));
     setIsCodeSent(true);
   };
 
@@ -138,6 +160,25 @@ function useRegisterForm() {
     setIsVerified(true);
   };
 
+  const showRegisterFailure = (error: unknown) => {
+    // 서버는 아이디를 메일 인증보다 먼저 검사하고, 아이디 때문에 실패하면 메일 인증 기록은 그대로 둔다
+    if (isApiErrorCode(error, API_ERROR_CODES.DUPLICATE_LOGIN_ID)) {
+      setCheckedLoginId('');
+      setError('loginId', DUPLICATE_LOGIN_ID_MESSAGE);
+      return;
+    }
+
+    if (isApiErrorCode(error, API_ERROR_CODES.DUPLICATE_EMAIL, API_ERROR_CODES.EMAIL_NOT_VERIFIED)) {
+      // 인증된 이메일 칸은 읽기 전용이라, 이메일을 바꾸거나 다시 인증할 수 있게 인증 상태를 푼다
+      setIsVerified(false);
+      setIsCodeSent(false);
+      setError('email', getEmailFailureMessage(error));
+      return;
+    }
+
+    setError('form', getApiErrorMessage(error, '회원가입하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
+  };
+
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSubmitting) return;
@@ -151,13 +192,11 @@ function useRegisterForm() {
     }
 
     setIsSubmitting(true);
-    const result = await registerUser(values.loginId, values.password, values.name, values.email);
-    setIsSubmitting(false);
-    if (result !== true) {
-      // 이메일을 바꿔 다시 인증할 수 있게 인증 상태를 푼다. 인증된 이메일 칸은 읽기 전용이다
-      setIsVerified(false);
-      setIsCodeSent(false);
-      setError('form', result);
+    try {
+      await registerUser(values.loginId, values.password, values.name, values.email);
+    } catch (error) {
+      setIsSubmitting(false);
+      showRegisterFailure(error);
       return;
     }
 
@@ -173,6 +212,7 @@ function useRegisterForm() {
 
   const getEmailButtonLabel = () => {
     if (isVerified) return '인증 완료';
+    if (isSendingCode) return '보내는 중…';
     if (isCodeSent) return '다시 받기';
     return '인증코드 받기';
   };
@@ -205,6 +245,7 @@ function useRegisterForm() {
     submit,
     runOnEnter,
     emailButtonLabel: getEmailButtonLabel(),
+    isSendingCode,
     isCodeSent,
     isVerified,
     isSubmitting,
