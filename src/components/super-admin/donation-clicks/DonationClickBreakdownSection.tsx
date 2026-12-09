@@ -32,13 +32,18 @@ interface DonationClickBreakdownSectionProps {
   stats: CustomerDonationClickStats;
 }
 
+function toDepositDetail(depositedClicks: number | undefined) {
+  if (depositedClicks === undefined) return undefined;
+  return `입금 ${formatNumber(depositedClicks)}`;
+}
+
 function toItems(axis: DonationClickAxis, buckets: DonationClickBucket[]) {
   return buckets.map((bucket) => ({
     key: bucket.key ?? NULL_KEY,
     label: resolveDonationClickBucketLabel(axis, bucket.key),
     count: bucket.clicks,
     ratio: bucket.ratio,
-    detail: `입금 ${formatNumber(bucket.depositedClicks)}`,
+    detail: toDepositDetail(bucket.depositedClicks),
   }));
 }
 
@@ -54,8 +59,8 @@ function DonationClickBreakdownSection({ stats }: DonationClickBreakdownSectionP
   const axes: { axis: DonationClickAxis; buckets: DonationClickBucket[] }[] = [
     { axis: 'amount', buckets: stats.byAmount },
     { axis: 'method', buckets: stats.byMethod },
-    { axis: 'variant', buckets: stats.byVariant },
   ];
+  if (stats.byVariant) axes.push({ axis: 'variant', buckets: stats.byVariant });
   if (noteBuckets.length > 0) axes.push({ axis: 'noteIndex', buckets: noteBuckets });
 
   return (
