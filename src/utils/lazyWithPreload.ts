@@ -1,5 +1,5 @@
 import { ComponentType, createElement, lazy, LazyExoticComponent, useState } from 'react';
-import { reloadForStaleChunk } from '@utils/chunkReload';
+import { reloadForStaleChunk } from './chunkReload';
 
 interface PageModule {
   default: ComponentType;
@@ -34,7 +34,7 @@ function lazyWithPreload(factory: () => Promise<PageModule>): PreloadablePage {
   // 그릴 때 실패하면 배포로 지워진 옛 청크일 수 있어 새로고침한다. 새로고침하는 동안은 대체 화면(스플래시)을 유지한다
   const LazyPage = lazy(() =>
     preload().catch((error) => {
-      if (reloadForStaleChunk()) return NEVER_SETTLES;
+      if (reloadForStaleChunk(error)) return NEVER_SETTLES;
       throw error;
     }),
   );
