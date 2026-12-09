@@ -138,7 +138,7 @@ function TableBillModal({ workspaceId, tableNumber, session, orders, onClose, on
   const [isQrExpanded, setIsQrExpanded] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
 
-  const billOrders = getBillOrders(orders);
+  const billOrders = getBillOrders(orders, session.id);
   const total = getOrdersTotal(billOrders);
   const totalText = formatCurrency(total);
   const payUrl = getBillPayUrl(workspaceId, tableNumber, total);
