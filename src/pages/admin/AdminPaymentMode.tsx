@@ -9,13 +9,13 @@ import PaymentModeOptionCard from '@components/admin/payment/PaymentModeOptionCa
 import PostpaidPreviewPanel from '@components/admin/payment/PostpaidPreviewPanel';
 import PaymentAccountSummary from '@components/admin/payment/PaymentAccountSummary';
 import PaymentModeSaveNotice from '@components/admin/payment/PaymentModeSaveNotice';
-import useAdminUser from '@hooks/admin/useAdminUser';
 import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
 import useConfirm from '@hooks/useConfirm';
-import { adminTablesAtom, adminUserAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
+import { adminTablesAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { notifyActionFailure } from '@utils/actionFailure';
+import { getWorkspaceOwnerAccount } from '@utils/payMethods';
 
 const Content = styled.div`
   width: 95%;
@@ -78,11 +78,10 @@ const getSwitchConfirmText = (toPostpaid: boolean, inUseTableCount: number) => {
 
 function AdminPaymentMode() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
-  const { fetchAdminUser } = useAdminUser();
   const { fetchWorkspace, fetchWorkspaceTables, updateWorkspacePostpaidSetting } = useAdminWorkspace();
   const workspace = useAtomValue(adminWorkspaceAtom);
   const tables = useAtomValue(adminTablesAtom);
-  const account = useAtomValue(adminUserAtom).account;
+  const account = getWorkspaceOwnerAccount(workspace, workspaceId);
   const savedPostpaid = Boolean(workspace.workspaceSetting?.usePostpaid);
   const [pickedPostpaid, setPickedPostpaid] = useState<boolean | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -93,7 +92,6 @@ function AdminPaymentMode() {
   const { ConfirmModal: SwitchConfirmModal, confirm: confirmSwitch } = useConfirm(getSwitchConfirmText(usePostpaid, inUseTableCount));
 
   useEffect(() => {
-    fetchAdminUser();
     fetchWorkspace(workspaceId).catch(() => undefined);
     fetchWorkspaceTables(workspaceId).catch(() => undefined);
   }, []);

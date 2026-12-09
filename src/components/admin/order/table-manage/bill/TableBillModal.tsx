@@ -6,16 +6,16 @@ import { RiCloseLargeLine } from '@remixicon/react';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import OrderViewTabs from '@components/admin/order/table-manage/detail/OrderViewTabs';
 import { PAY_METHOD_STYLE } from '@constants/data/payMethods';
-import useAdminUser from '@hooks/admin/useAdminUser';
+import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
 import useConfirm from '@hooks/useConfirm';
 import { MODAL_ROOT_KEY } from '@hooks/useModal';
-import { adminUserAtom } from '@jotai/admin/atoms';
+import { adminWorkspaceAtom } from '@jotai/admin/atoms';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { expandButtonStyle } from '@styles/buttonStyles';
 import { calculateDuration, formatKoreanTime } from '@utils/formatDate';
 import { formatCurrency } from '@utils/formatNumber';
-import { getAvailablePayMethods, isPayApp } from '@utils/payMethods';
+import { getAvailablePayMethods, getWorkspaceOwnerAccount, isPayApp } from '@utils/payMethods';
 import { getBillMenuLines, getBillOrders, getBillPayUrl, getOrdersTotal, ORDER_VIEW, OrderView } from '@utils/tableBill';
 import { Account, Order, OrderSession } from '@@types/index';
 import TableBillMenuList from './TableBillMenuList';
@@ -132,8 +132,8 @@ interface TableBillModalProps {
 }
 
 function TableBillModal({ workspaceId, tableNumber, session, orders, onClose, onSettle }: TableBillModalProps) {
-  const { fetchAdminUser } = useAdminUser();
-  const account = useAtomValue(adminUserAtom).account;
+  const { fetchWorkspace } = useAdminWorkspace();
+  const account = getWorkspaceOwnerAccount(useAtomValue(adminWorkspaceAtom), workspaceId);
   const [view, setView] = useState<OrderView>(ORDER_VIEW.MENU);
   const [isQrExpanded, setIsQrExpanded] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
@@ -156,7 +156,7 @@ function TableBillModal({ workspaceId, tableNumber, session, orders, onClose, on
   });
 
   useEffect(() => {
-    fetchAdminUser();
+    fetchWorkspace(workspaceId).catch(() => undefined);
   }, []);
 
   // 공용 확인창이 계산서보다 아래 층에 떠서, 확인하는 동안 계산서를 숨겨 두고 취소하면 그대로 다시 보여 준다

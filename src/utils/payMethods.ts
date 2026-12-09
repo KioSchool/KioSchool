@@ -1,5 +1,5 @@
 import { match } from 'ts-pattern';
-import { Account, OrderPaymentMethod, PaymentMethod, POSTPAID_PAYMENT_METHOD } from '@@types/index';
+import { Account, OrderPaymentMethod, PaymentMethod, POSTPAID_PAYMENT_METHOD, Workspace } from '@@types/index';
 
 const PAY_APPS = [PaymentMethod.TOSS, PaymentMethod.KAKAOPAY] as const;
 
@@ -13,6 +13,12 @@ export const getRemittanceMethod = (paymentMethod: OrderPaymentMethod | null): P
 };
 
 export const hasRegisteredAccount = (account: Account | null | undefined) => Boolean(account?.accountNumber);
+
+// 손님 송금 화면(/workspace/account)처럼 주점 주인 계좌를 쓴다. 저장소에 다른 주점 정보가 남아 있으면 아직 모르는 것으로 본다
+export const getWorkspaceOwnerAccount = (workspace: Workspace, workspaceId: string | undefined): Account | null => {
+  if (String(workspace.id) !== workspaceId) return null;
+  return workspace.owner.account;
+};
 
 // 옛 API 응답에는 kakaoPayAccountUrl이 없다(undefined = 꺼짐)
 export const getPayAppUrl = (account: Account | null | undefined, method: PaymentMethod): string | null =>
