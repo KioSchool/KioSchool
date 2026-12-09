@@ -1,4 +1,7 @@
 import { PaymentMethod } from '@@types/index';
+import c7KWater from '@resources/image/donation/c7-k-water.webp';
+import c8KRiceBall from '@resources/image/donation/c8-k-rice-ball.webp';
+import c9KCoffee from '@resources/image/donation/c9-k-coffee.webp';
 
 export interface DonationCopy {
   id: string;
@@ -9,6 +12,7 @@ export interface DonationCopy {
   impact: string;
   amountAnchors: Readonly<Record<number, string>>;
   amountDurations: Readonly<Record<number, string>>;
+  amountCharacters: Readonly<Record<number, string>>;
 }
 
 const AMOUNT_PLACEHOLDER = /\{amount\}/g;
@@ -39,6 +43,7 @@ export const CUSTOMER_DONATION_COPIES: readonly DonationCopy[] = [
     impact: '이면 서버가 {duration} 버텨요.',
     amountAnchors: { 1000: '편의점 생수 한 병', 2000: '삼각김밥 한 개', 5000: '커피 한 잔' },
     amountDurations: { 1000: '하루', 2000: '사흘', 5000: '한 주' },
+    amountCharacters: { 1000: c7KWater, 2000: c8KRiceBall, 5000: c9KCoffee },
   },
 ];
 
