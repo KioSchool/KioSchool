@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { useParams } from 'react-router-dom';
 import { useAtomValue } from 'jotai';
-import _ from 'lodash';
+import keyBy from 'lodash/keyBy';
 import { Order, OrderProduct, OrderStatus, Product } from '@@types/index';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { Color } from '@resources/colors';
@@ -58,7 +58,7 @@ function OrderModalMainContents({ order }: OrderModalMainContentsProps) {
   const readOnly = useAtomValue(orderModalReadOnlyAtom);
 
   const products = useAtomValue(adminProductsAtom);
-  const productMap: Record<number, Product | undefined> = _.keyBy(products, 'id');
+  const productMap: Record<number, Product | undefined> = keyBy(products, 'id');
 
   const isPaidStatus = order.status === OrderStatus.PAID;
   const isAllServed = order.orderProducts.every((orderProduct) => orderProduct.isServed);

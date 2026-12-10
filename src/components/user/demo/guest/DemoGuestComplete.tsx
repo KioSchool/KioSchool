@@ -131,7 +131,7 @@ function DemoGuestComplete() {
             <OrderCardDivider />
             <OrderStatusContainer>
               <OrderCardTitle>주문 상태</OrderCardTitle>
-              <OrderStatusBar status={order.status} />
+              <OrderStatusBar status={order.status} paymentMethod={order.paymentMethod} />
             </OrderStatusContainer>
             <OrderCardDivider />
             <OrderProductContainer>
