@@ -1,5 +1,6 @@
 import { RiRefreshLine, RiServerLine, RiWifiOffLine } from '@remixicon/react';
 import { Color } from '@resources/colors';
+import useAppShellReveal from '@hooks/common/useAppShellReveal';
 import {
   FallbackActionRow,
   FallbackContactLink,
@@ -22,6 +23,9 @@ interface ServerErrorFallbackProps {
 }
 
 function ServerErrorFallback({ error, onRetry, isRetrying = false }: ServerErrorFallbackProps) {
+  // App의 리빌은 라우트 Suspense 안에서 일어나므로, 라우트 대신 이 화면을 그릴 때는 여기서 스플래시를 걷는다.
+  useAppShellReveal();
+
   const getErrorIcon = () => {
     if (error?.includes('네트워크')) {
       return <RiWifiOffLine size={32} color={Color.KIO_ORANGE} />;

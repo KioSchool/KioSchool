@@ -1,4 +1,4 @@
-import { OrderStatus } from '@@types/index';
+import { OrderPaymentMethod, OrderStatus, POSTPAID_PAYMENT_METHOD } from '@@types/index';
 import { Color } from '@resources/colors';
 
 export const STATUS_LABELS: Record<OrderStatus, string> = {
@@ -13,6 +13,17 @@ export const USER_STATUS_LABELS: Record<OrderStatus, string> = {
   PAID: '조리중',
   SERVED: '서빙완료',
   CANCELLED: '주문 취소',
+};
+
+// 후불 주문은 운영진이 '결제 완료'를 주문 접수로 누르므로 손님에게 입금 안내를 보이지 않는다
+export const POSTPAID_USER_STATUS_LABELS: Record<OrderStatus, string> = {
+  ...USER_STATUS_LABELS,
+  NOT_PAID: '주문 확인중',
+};
+
+export const getUserStatusLabels = (paymentMethod: OrderPaymentMethod | null) => {
+  if (paymentMethod === POSTPAID_PAYMENT_METHOD) return POSTPAID_USER_STATUS_LABELS;
+  return USER_STATUS_LABELS;
 };
 
 export const STATUS_PALETTE: Record<OrderStatus, { bg: string; text: string; lineThrough?: boolean }> = {

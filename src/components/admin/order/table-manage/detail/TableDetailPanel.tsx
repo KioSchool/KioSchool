@@ -1,17 +1,23 @@
+import { useState } from 'react';
 import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
 import { Color } from '@resources/colors';
-import { colFlex, rowFlex } from '@styles/flexStyles';
+import { colFlex } from '@styles/flexStyles';
 import { TABLE_VIEW_HEIGHT_PX } from '@constants/layout';
 import { adminWorkspaceAtom, TableView } from '@jotai/admin/atoms';
 import { useTableSession } from '@hooks/admin/useTableSession';
+import useConfirm from '@hooks/useConfirm';
+import TableBillModal from '@components/admin/order/table-manage/bill/TableBillModal';
 import { getTableStatus } from '@utils/tableStatus';
+import { formatCurrency } from '@utils/formatNumber';
+import { getBillOrders, getOrdersTotal } from '@utils/tableBill';
 import { Order, Table } from '@@types/index';
 import TableDetailHeader from './TableDetailHeader';
 import TableUsageSummary from './TableUsageSummary';
 import TableSessionStepper from './TableSessionStepper';
 import TableOrderCardList from './TableOrderCardList';
 import TableInactivePanel from './TableInactivePanel';
+import TableDetailFooter from './TableDetailFooter';
 
 const FALLBACK_SESSION_LIMIT_MINUTES = 60;
 
@@ -42,27 +48,6 @@ const Divider = styled.div`
   height: 1px;
   flex-shrink: 0;
   background-color: ${Color.BORDER_GREY};
-`;
-
-const FooterButton = styled.button<{ variant: 'start' | 'end' }>`
-  width: 100%;
-  height: 52px;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  border: none;
-  border-top: ${({ variant }) => (variant === 'end' ? `1px solid ${Color.BORDER_GREY}` : 'none')};
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  background-color: ${({ variant }) => (variant === 'end' ? Color.WHITE : Color.KIO_ORANGE)};
-  color: ${({ variant }) => (variant === 'end' ? Color.TEXT_DEFAULT : Color.WHITE)};
-  transition: background-color 0.15s ease-in-out;
-  ${rowFlex({ justify: 'center', align: 'center' })};
-
-  &:hover {
-    background-color: ${({ variant }) => (variant === 'end' ? '#fcfcfc' : '#ffaf70')};
-  }
 `;
 
 const Wrapper = styled.div`
@@ -98,6 +83,9 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
   const session = table.orderSession;
   const workspace = useAtomValue(adminWorkspaceAtom);
   const setting = workspace?.workspaceSetting;
+  const [isBillOpen, setIsBillOpen] = useState(false);
+  const billOrders = session ? getBillOrders(orders, session.id) : [];
+  const hasBill = billOrders.length > 0;
 
   const {
     selectedTimeLimit,
@@ -106,6 +94,7 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
     handleDecrement,
     handleDecreaseTime,
     handleIncreaseTime,
+    endSession,
     handleEndSession,
     handleStartSession,
     EndSessionConfirmModal,
@@ -118,6 +107,27 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
     refetchTable,
     viewMode,
   });
+
+  const { ConfirmModal: EndWithBillConfirmModal, confirm: confirmEndWithBill } = useConfirm({
+    title: '사용을 종료할까요?',
+    description: `이 테이블 주문은 ${formatCurrency(getOrdersTotal(billOrders))}이에요. 다시 사용을 시작할 때까지 주문을 받지 않아요.`,
+    okText: '사용 종료',
+    cancelText: '취소',
+  });
+
+  const handleEnd = async () => {
+    if (!hasBill) {
+      handleEndSession();
+      return;
+    }
+
+    const confirmed = await confirmEndWithBill();
+    if (confirmed) endSession();
+  };
+
+  const handleSettle = () => {
+    endSession(() => setIsBillOpen(false));
+  };
 
   const isStepperDisabled = !session || !setting?.useOrderSessionTimeLimit;
   const stepperMinutes = getStepperMinutes({
@@ -150,18 +160,27 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
             <TableInactivePanel />
           )}
         </ScrollBody>
-        {session ? (
-          <FooterButton type="button" variant="end" onClick={handleEndSession}>
-            사용 종료
-          </FooterButton>
-        ) : (
-          <FooterButton type="button" variant="start" onClick={handleStartSession}>
-            사용 시작
-          </FooterButton>
-        )}
+        <TableDetailFooter
+          hasSession={Boolean(session)}
+          hasBill={hasBill}
+          onStart={handleStartSession}
+          onEnd={handleEnd}
+          onOpenBill={() => setIsBillOpen(true)}
+        />
       </Panel>
       <EndSessionConfirmModal />
       <EmptySessionConfirmModal />
+      <EndWithBillConfirmModal />
+      {isBillOpen && workspaceId && session && (
+        <TableBillModal
+          workspaceId={workspaceId}
+          tableNumber={table.tableNumber}
+          session={session}
+          orders={orders}
+          onClose={() => setIsBillOpen(false)}
+          onSettle={handleSettle}
+        />
+      )}
     </Wrapper>
   );
 }

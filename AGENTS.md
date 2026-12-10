@@ -19,6 +19,7 @@ yarn start          # 개발 서버
 yarn build          # 프로덕션 빌드 (tsc -b && vite build)
 yarn build:dev      # 개발 모드 빌드
 yarn storybook      # Storybook (port 6006)
+yarn e2e            # E2E 테스트 (Docker 필요, README 참고)
 ```
 
 ## Directory Structure

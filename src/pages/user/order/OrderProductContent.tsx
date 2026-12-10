@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
-import _ from 'lodash';
+import groupBy from 'lodash/groupBy';
 import { Element } from 'react-scroll';
 import { Product, ProductStatus } from '@@types/index';
 import OrderFooter from '@components/user/order/OrderFooter';
@@ -51,7 +51,7 @@ function OrderProductContent() {
   const rawProductCategories = useAtomValue(userCategoriesAtom);
   const rawProducts = useAtomValue(userProductsAtom);
   const productsToShow = rawProducts.filter((it) => it.status !== ProductStatus.HIDDEN);
-  const productsByCategoryId = _.groupBy<Product>(productsToShow, (product) => product.productCategory?.id);
+  const productsByCategoryId = groupBy<Product>(productsToShow, (product) => product.productCategory?.id);
 
   const productsWithCategory = rawProductCategories
     .map((category) => ({

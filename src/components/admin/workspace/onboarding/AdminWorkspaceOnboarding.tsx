@@ -3,6 +3,7 @@ import { RiRefreshLine } from '@remixicon/react';
 import { Table, Workspace } from '@@types/index';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import OnboardingHeader from '@components/onboarding/OnboardingHeader';
+import { OnboardingColor } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { getInitialOnboardingStep } from '@utils/onboarding';
 import OnboardingProgress from './OnboardingProgress';
@@ -27,6 +28,19 @@ const ProgressContainer = styled.div`
   flex: 1;
 `;
 
+const SkipButton = styled.button`
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  padding: 4px 8px;
+  font-family: inherit;
+  font-size: 13px;
+  color: ${OnboardingColor.EYEBROW_TEXT};
+  cursor: pointer;
+  text-decoration: underline;
+  ${rowFlex({ justify: 'center', align: 'center' })}
+`;
+
 interface AdminWorkspaceOnboardingProps {
   workspace: Workspace;
   tables: Table[];
@@ -44,9 +58,9 @@ function AdminWorkspaceOnboarding({ workspace, tables, onRefreshStatus, onSkipOn
         title="온보딩이 완료될 때까지 이 화면에서 진행 상황을 안내합니다"
         description="온보딩이 완료되면 주점 상황을 한 눈에 파악할 수 있는 대시보드 화면을 확인할 수 있습니다."
         action={
-          <NewCommonButton type="button" size="xs" onClick={onSkipOnboarding}>
+          <SkipButton type="button" onClick={onSkipOnboarding}>
             건너뛰기
-          </NewCommonButton>
+          </SkipButton>
         }
       />
 

@@ -121,6 +121,8 @@ export interface OrderPayContentProps {
   isLoading?: boolean;
   customerNameRef?: RefObject<HTMLInputElement>;
   isPreview?: boolean;
+  // 계산서 송금은 주문을 만들지 않아 송금자명을 받지 않는다
+  hideCustomerName?: boolean;
 }
 
 const getPreviewTabIndex = (isPreview: boolean) =>
@@ -138,6 +140,7 @@ function OrderPayContent({
   isLoading = false,
   customerNameRef,
   isPreview = false,
+  hideCustomerName = false,
 }: OrderPayContentProps) {
   const apps = methods.filter(isPayApp);
   const hasBankTransfer = methods.includes(PaymentMethod.BANK_TRANSFER);
@@ -172,16 +175,18 @@ function OrderPayContent({
         )}
         {!isLoading && hasBankTransfer && <BankTransferRow selected={selected === PaymentMethod.BANK_TRANSFER} onSelect={onSelect} />}
       </Section>
-      <Section>
-        <SectionTitle>송금자명</SectionTitle>
-        <NameInput ref={customerNameRef} placeholder="예: 홍길동" readOnly={isPreview} tabIndex={tabIndex} />
-        <NameCaption>
-          <Hint>실제로 보내는 분 이름을 적어 주세요</Hint>
-          <PrivacyLink to={USER_ROUTES.PRIVACY} target="_blank" rel="noopener noreferrer" tabIndex={tabIndex}>
-            개인정보처리방침
-          </PrivacyLink>
-        </NameCaption>
-      </Section>
+      {!hideCustomerName && (
+        <Section>
+          <SectionTitle>송금자명</SectionTitle>
+          <NameInput ref={customerNameRef} placeholder="예: 홍길동" readOnly={isPreview} tabIndex={tabIndex} />
+          <NameCaption>
+            <Hint>실제로 보내는 분 이름을 적어 주세요</Hint>
+            <PrivacyLink to={USER_ROUTES.PRIVACY} target="_blank" rel="noopener noreferrer" tabIndex={tabIndex}>
+              개인정보처리방침
+            </PrivacyLink>
+          </NameCaption>
+        </Section>
+      )}
     </Body>
   );
 }

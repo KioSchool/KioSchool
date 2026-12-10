@@ -3,7 +3,7 @@ import styled from '@emotion/styled';
 import { match } from 'ts-pattern';
 import { RiArrowDownSLine } from '@remixicon/react';
 import { Order, OrderStatus } from '@@types/index';
-import { USER_STATUS_LABELS } from '@constants/data/orderStatus';
+import { getUserStatusLabels } from '@constants/data/orderStatus';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { formatKoreanTime } from '@utils/formatDate';
@@ -108,7 +108,7 @@ function SessionOrderCard({ order, isCurrent }: SessionOrderCardProps) {
   return (
     <Container isCurrent={isCurrent} onClick={handleCardClick}>
       <SummaryRow>
-        <StatusText isCancelled={isCancelled}>{USER_STATUS_LABELS[order.status]}</StatusText>
+        <StatusText isCancelled={isCancelled}>{getUserStatusLabels(order.paymentMethod)[order.status]}</StatusText>
         <PriceContainer>
           <PriceText isCancelled={isCancelled}>{order.totalPrice.toLocaleString()}원</PriceText>
           <ToggleIcon expanded={expanded} />

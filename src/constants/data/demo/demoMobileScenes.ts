@@ -168,8 +168,8 @@ export const DEMO_PLAY_SCENES: DemoPlayScene[] = [
         atMs: 4000,
         device: 'admin',
         stripTitle: ORDERS_STRIP,
-        caption: '입금이 들어오면 ✓ 한 번으로 확인합니다.',
-        tip: { target: CHECK_BUTTON, label: '✓ 한 번이면 입금 확인', side: 'bottom', dot: 'center' },
+        caption: "입금이 들어오면 '결제 확인' 버튼 한 번으로 끝납니다.",
+        tip: { target: CHECK_BUTTON, label: '한 번 누르면 입금 확인', side: 'bottom', dot: 'edge' },
       },
       {
         atMs: 6500,
