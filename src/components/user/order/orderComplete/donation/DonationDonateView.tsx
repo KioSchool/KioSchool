@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { RiCloseLine } from '@remixicon/react';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import { resolveDonationCountText } from '@utils/donation';
+import { DONATION_ACCOUNT_HOLDER, resolveDonationCountText } from '@utils/donation';
 import { getPayButtonLabel, PAY_METHOD_STYLE } from '@constants/data/payMethods';
 import { DONATION_AMOUNT_OPTIONS, DONATION_METHOD_OPTIONS, DONATION_PAY_METHOD, DonationCopy, DonationMethod } from '@constants/data/customerDonationCopy';
 import DonationSegment, { DonationSegmentOption } from './DonationSegment';
@@ -62,6 +62,20 @@ const CountLine = styled.div`
   text-align: center;
 `;
 
+const RecipientLine = styled.div`
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: ${Color.TEXT_SUBTLE};
+  text-align: center;
+  word-break: keep-all;
+
+  strong {
+    font-weight: 700;
+    color: ${Color.TEXT_DEFAULT};
+  }
+`;
+
 interface DonationDonateViewProps {
   copy: DonationCopy;
   amount: number;
@@ -100,6 +114,9 @@ function DonationDonateView({
       {errorMessage && <ActionError role="alert">{errorMessage}</ActionError>}
       <ButtonGroup>
         {countText && <CountLine>{countText}</CountLine>}
+        <RecipientLine>
+          <strong>{DONATION_ACCOUNT_HOLDER.name}</strong>({DONATION_ACCOUNT_HOLDER.team}) 통장으로 보내요
+        </RecipientLine>
         <DonationSheetButton onClick={onDonate}>{getPayButtonLabel(DONATION_PAY_METHOD[method], amount)}</DonationSheetButton>
       </ButtonGroup>
     </Container>

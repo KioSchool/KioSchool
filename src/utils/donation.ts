@@ -37,6 +37,8 @@ export function resolveThanksCount({ justDonated, rank, todayCount }: ThanksCoun
 const DONATION_BANK_NAME = '토스뱅크';
 const DONATION_BANK_CODE = '092';
 const DONATION_ACCOUNT_NO = '100127738116';
+// 송금 앱 확인 화면에는 예금주 개인 이름이 뜬다. 통장을 바꾸면 계좌번호와 같이 고친다.
+export const DONATION_ACCOUNT_HOLDER = { name: '박지인', team: '키오스쿨 운영팀' } as const;
 const KAKAOPAY_SEND_TO_BANK_URL = 'https://link.kakaopay.com/t/money/to/bank';
 
 export function buildDonationTossUrl(amount?: number): string {
