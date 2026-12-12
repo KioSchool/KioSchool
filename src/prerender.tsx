@@ -1,3 +1,4 @@
+import { ComponentType } from 'react';
 import createCache from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
 import { renderToString } from 'react-dom/server';
@@ -8,10 +9,20 @@ import type { PrerenderArguments, PrerenderResult } from 'vite-prerender-plugin'
 import Home from '@pages/user/home/Home';
 import Info from '@pages/user/info/Info';
 import Privacy from '@pages/user/privacy/Privacy';
+import Demo from '@pages/user/demo/Demo';
 import { getMarketingHeadElements, getMarketingSeoByPathname } from '@constants/marketingSeo';
 import { PRERENDERED_PATH_META_NAME } from '@constants/appShell';
+import { PRERENDER_ROUTES, PrerenderRoute } from '@constants/prerenderRoutes';
+import { USER_ROUTES } from '@constants/routes';
 
 const EMOTION_CACHE_KEY = 'css';
+
+const PRERENDER_PAGES: Record<PrerenderRoute, ComponentType> = {
+  [USER_ROUTES.HOME]: Home,
+  [USER_ROUTES.INFO]: Info,
+  [USER_ROUTES.PRIVACY]: Privacy,
+  [USER_ROUTES.DEMO]: Demo,
+};
 
 interface FakeNode {
   parentNode: FakeElement | null;
@@ -119,9 +130,10 @@ export async function prerender({ url }: PrerenderArguments): Promise<PrerenderR
       <HelmetProvider>
         <StaticRouter location={pathname}>
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/info" element={<Info />} />
-            <Route path="/privacy" element={<Privacy />} />
+            {PRERENDER_ROUTES.map((route) => {
+              const Page = PRERENDER_PAGES[route];
+              return <Route key={route} path={route} element={<Page />} />;
+            })}
           </Routes>
         </StaticRouter>
       </HelmetProvider>

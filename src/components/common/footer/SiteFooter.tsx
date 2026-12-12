@@ -52,6 +52,10 @@ const Tagline = styled.span`
 const SocialLinks = styled.div`
   gap: 14px;
   ${rowFlex({ align: 'center' })};
+
+  ${mobileMediaQuery} {
+    gap: 20px;
+  }
 `;
 
 const SocialLink = styled.a`
@@ -61,6 +65,11 @@ const SocialLink = styled.a`
 
   &:hover {
     color: #4e5968;
+  }
+
+  ${mobileMediaQuery} {
+    padding: 10px;
+    margin: -10px;
   }
 `;
 
@@ -95,6 +104,7 @@ const LinkList = styled.ul`
   }
 
   ${mobileMediaQuery} {
+    row-gap: 0;
     column-gap: 16px;
 
     li + li::before {
@@ -111,6 +121,11 @@ const linkStyle = css`
   &:hover {
     color: #333d4b;
     text-decoration: underline;
+  }
+
+  ${mobileMediaQuery} {
+    display: inline-block;
+    padding: 8px 0;
   }
 `;
 
@@ -142,7 +157,7 @@ function SiteFooter() {
         <TopRow>
           <Brand>
             <LogoImage src={kioLogo} alt="키오스쿨" />
-            <Tagline>대학 주점을 위한 주문 서비스</Tagline>
+            <Tagline>대학 축제 주점 주문 서비스</Tagline>
           </Brand>
           <SocialLinks>
             <SocialLink href={URLS.EXTERNAL.INSTAGRAM} target="_blank" rel="noopener noreferrer" aria-label="키오스쿨 인스타그램">

@@ -5,6 +5,9 @@ import { colFlex, rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import { Color } from '@resources/colors';
 import { USER_ROUTES, ADMIN_ROUTES } from '@constants/routes';
+import { SEND_TO_PC_COPY } from '@constants/data/landingContent';
+import useMarketingLoginStatus from '@hooks/useMarketingLoginStatus';
+import { sendLandingLinkToPc } from '@utils/sendLinkToPc';
 
 const Overlay = styled.div<{ isOpen: boolean }>`
   display: none;
@@ -51,7 +54,8 @@ const CloseButton = styled.button`
   background: none;
   border: none;
   cursor: pointer;
-  padding: 4px;
+  padding: 8px;
+  margin: -4px;
   color: #3c3530;
   ${rowFlex({ justify: 'center', align: 'center' })};
 `;
@@ -69,17 +73,47 @@ const NavLink = styled(Link)`
   }
 `;
 
+const NavButton = styled.button`
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid #f2f4f6;
+  background: none;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: #3c3530;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: ${Color.KIO_ORANGE};
+  }
+`;
+
+const MOBILE_NAV_LOCATION = 'mobile_nav';
+
+const Wrapper = styled.div`
+  display: contents;
+`;
+
 interface MobileNavProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
 function MobileNav({ isOpen, onClose }: MobileNavProps) {
+  const isLoggedIn = useMarketingLoginStatus();
+
+  const handleSendToPc = () => {
+    sendLandingLinkToPc(MOBILE_NAV_LOCATION);
+    onClose();
+  };
+
   return (
-    <>
+    <Wrapper>
       <Menu isOpen={isOpen}>
         <MenuHeader>
-          <CloseButton onClick={onClose}>
+          <CloseButton type="button" aria-label="메뉴 닫기" onClick={onClose}>
             <RiCloseLine size={24} />
           </CloseButton>
         </MenuHeader>
@@ -89,18 +123,29 @@ function MobileNav({ isOpen, onClose }: MobileNavProps) {
         <NavLink to={USER_ROUTES.CONTACT} onClick={onClose}>
           문의하기
         </NavLink>
-        <NavLink to={USER_ROUTES.LOGIN} onClick={onClose}>
-          로그인
-        </NavLink>
-        <NavLink to={USER_ROUTES.REGISTER} onClick={onClose}>
-          회원가입
-        </NavLink>
-        <NavLink to={ADMIN_ROUTES.MY_INFO} onClick={onClose}>
-          마이페이지
-        </NavLink>
+        {isLoggedIn && (
+          <>
+            <NavLink to={ADMIN_ROUTES.HOME} onClick={onClose}>
+              내 주점
+            </NavLink>
+            <NavLink to={ADMIN_ROUTES.MY_INFO} onClick={onClose}>
+              마이페이지
+            </NavLink>
+          </>
+        )}
+        {!isLoggedIn && (
+          <>
+            <NavLink to={USER_ROUTES.LOGIN} onClick={onClose}>
+              로그인
+            </NavLink>
+            <NavButton type="button" onClick={handleSendToPc}>
+              {SEND_TO_PC_COPY.button}
+            </NavButton>
+          </>
+        )}
       </Menu>
       <Overlay isOpen={isOpen} onClick={onClose} />
-    </>
+    </Wrapper>
   );
 }
 

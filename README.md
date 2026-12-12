@@ -128,13 +128,41 @@ Sentry 소스맵 업로드에는 Sentry 인증 토큰(`SENTRY_AUTH_TOKEN` 또는
 | `yarn preview` | 빌드 결과 띄우기 (3000) |
 | `yarn storybook` | Storybook (6006) |
 | `yarn build-storybook` | Storybook 정적 빌드 |
+| `yarn e2e` | E2E 테스트 (아래 참고) |
 | `yarn lint`, `yarn lint:fix` | ESLint 검사, 자동 수정 |
 
 커밋할 때 husky가 lint-staged를 실행해, 바뀐 `.ts`·`.tsx` 파일에 `eslint --fix`와 `prettier --write`를 적용한다.
 
+## E2E 테스트
+
+필요한 것: 켜져 있는 Docker, Chrome
+
+```bash
+yarn e2e
+```
+
+빈 DB·Redis·API를 Docker로, 프론트를 3180번 포트로 띄워 Chrome으로 주문과 테이블 사용 흐름을 돌리고 끝나면 모두 내린다. 로컬에 떠 있는 API(8080)·프론트(3000)·DB는 쓰지 않는다. 실패하면 `e2e/report`에 화면 기록이 남는다.
+
+API는 기본으로 `development` 이미지(개발 서버에 올라간 코드)를 받아 쓴다. 아직 배포하지 않은 API 코드로 돌리려면 API 저장소에서 이미지를 만들어 이름을 넘긴다.
+
+```bash
+./gradlew bootJar -x test && docker build -t kioschool-server:local .
+```
+
+```bash
+E2E_API_IMAGE=kioschool-server:local yarn e2e
+```
+
+API 로그는 다음 실행 전까지 남아 있다.
+
+```bash
+docker compose -f e2e/docker-compose.yml logs api
+```
+
 ## 폴더 구조
 
 ```
+e2e/              E2E 테스트 (Playwright)
 src/
 ├── apis/         역할별 API 클라이언트
 ├── components/   공통·역할별 컴포넌트
@@ -155,7 +183,7 @@ src/
 
 | 브랜치 | 역할 |
 |---|---|
-| `master` | 기본 브랜치. 기능 브랜치를 여기서 따서 여기로 PR을 보낸다 |
+| `master` | 기본 브랜치. 기능 브랜치를 여기서 따서 여기로 PR을 보낸다. 머지되면 Actions(`deploy-dev.yml`)가 개발 서버(dev.kio-school.com)에 바로 올린다 |
 | `release` | 운영 서버(kio-school.com) 배포용. `master`에서 `release`로 PR(`DEPLOY - ...`)을 보내 올린다 |
 
 ## PR 규칙

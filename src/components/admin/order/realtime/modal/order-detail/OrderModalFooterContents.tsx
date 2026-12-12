@@ -1,20 +1,21 @@
-import { OrderStatus } from '@@types/index';
 import styled from '@emotion/styled';
+import { useParams } from 'react-router-dom';
+import { useAtomValue } from 'jotai';
+import { OrderStatus } from '@@types/index';
 import useAdminOrder from '@hooks/admin/useAdminOrder';
 import { rowFlex } from '@styles/flexStyles';
-import { useParams } from 'react-router-dom';
 import { orderModalReadOnlyAtom } from '@jotai/atoms';
-import { useAtomValue } from 'jotai';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import { GA_EVENT, ORDER_EVENT_LOCATION } from '@constants/analytics';
 import { trackEvent } from '@utils/analytics';
+import { getAcceptButtonLabel } from '@utils/tableBill';
 
 const ModalFooter = styled.div`
   padding: 0 20px 30px 20px;
   ${rowFlex({ justify: 'space-between', align: 'center' })}
 `;
 
-const generateOrderActionElements = (orderStatus: OrderStatus, actionHandlers: Record<string, () => void>) => {
+const generateOrderActionElements = (orderStatus: OrderStatus, actionHandlers: Record<string, () => void>, payButtonLabel: string) => {
   switch (orderStatus) {
     case OrderStatus.NOT_PAID:
       return [
@@ -22,7 +23,7 @@ const generateOrderActionElements = (orderStatus: OrderStatus, actionHandlers: R
           주문 취소
         </NewCommonButton>,
         <NewCommonButton key="pay" size="sm" onClick={actionHandlers.confirmPayment}>
-          결제 완료
+          {payButtonLabel}
         </NewCommonButton>,
       ];
     case OrderStatus.PAID:
@@ -48,10 +49,11 @@ const generateOrderActionElements = (orderStatus: OrderStatus, actionHandlers: R
 interface OrderModalFooterContentsProps {
   orderStatus: OrderStatus;
   id: number;
+  isPostpaid: boolean;
   closeModal: () => void;
 }
 
-function OrderModalFooterContents({ orderStatus, id, closeModal }: OrderModalFooterContentsProps) {
+function OrderModalFooterContents({ orderStatus, id, isPostpaid, closeModal }: OrderModalFooterContentsProps) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const { payOrder, cancelOrder, serveOrder, refundOrder } = useAdminOrder(workspaceId);
 
@@ -66,7 +68,7 @@ function OrderModalFooterContents({ orderStatus, id, closeModal }: OrderModalFoo
     confirmPayment: async () => {
       closeModal();
       const isPaid = await payOrder(id);
-      if (isPaid) trackEvent(GA_EVENT.ORDER_PAY_CONFIRM, { workspace_id: workspaceId, location: ORDER_EVENT_LOCATION.DETAIL_MODAL });
+      if (isPaid) trackEvent(GA_EVENT.ORDER_PAY_CONFIRM, { workspace_id: workspaceId, location: ORDER_EVENT_LOCATION.DETAIL_MODAL, is_postpaid: isPostpaid });
     },
     payOrder: () => {
       closeModal();
@@ -86,7 +88,7 @@ function OrderModalFooterContents({ orderStatus, id, closeModal }: OrderModalFoo
     },
   };
 
-  const elements = generateOrderActionElements(orderStatus, actionHandlers);
+  const elements = generateOrderActionElements(orderStatus, actionHandlers, getAcceptButtonLabel(isPostpaid));
 
   return <ModalFooter>{elements}</ModalFooter>;
 }

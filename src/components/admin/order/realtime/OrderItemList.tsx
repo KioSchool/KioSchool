@@ -1,7 +1,8 @@
-import { Order } from '@@types/index';
 import styled from '@emotion/styled';
+import { Order } from '@@types/index';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { getDisplayedQuantity } from '@utils/orderProduct';
+import { Color } from '@resources/colors';
 
 const ListContainer = styled.div`
   width: 100%;
@@ -16,15 +17,15 @@ const ItemContainer = styled.div`
   ${rowFlex({ justify: 'space-between', align: 'start' })}
 `;
 
-const StyledText = styled.div<{ $isServed: boolean }>`
+const ItemText = styled.div<{ $isServed: boolean }>`
   height: 24px;
   font-size: 12px;
   font-weight: 400;
-  color: ${({ $isServed }) => ($isServed ? '#D1D5D8' : '#464A4D')};
+  color: ${({ $isServed }) => ($isServed ? Color.DISABLED_GREY : Color.TEXT_DEFAULT)};
   text-decoration: ${({ $isServed }) => ($isServed ? 'line-through' : 'none')};
 `;
 
-const QuantityText = styled(StyledText)`
+const QuantityText = styled(ItemText)`
   font-weight: 800;
 `;
 
@@ -37,7 +38,7 @@ function OrderItemList({ order }: OrderItemListProps) {
     <ListContainer>
       {order.orderProducts.map((orderProduct) => (
         <ItemContainer key={orderProduct.id}>
-          <StyledText $isServed={orderProduct.isServed}>{orderProduct.productName}</StyledText>
+          <ItemText $isServed={orderProduct.isServed}>{orderProduct.productName}</ItemText>
           <QuantityText $isServed={orderProduct.isServed}>{getDisplayedQuantity(orderProduct)}</QuantityText>
         </ItemContainer>
       ))}

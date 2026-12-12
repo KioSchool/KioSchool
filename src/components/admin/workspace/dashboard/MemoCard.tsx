@@ -1,9 +1,14 @@
 import styled from '@emotion/styled';
-import ContentCard from '@components/common/card/ContentCard';
 import { useState, useEffect, useMemo, ChangeEvent, useRef } from 'react';
-import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
 import { useParams } from 'react-router-dom';
-import _ from 'lodash';
+import debounce from 'lodash/debounce';
+import isNaN from 'lodash/isNaN';
+import isNumber from 'lodash/isNumber';
+import toNumber from 'lodash/toNumber';
+import ContentCard from '@components/common/card/ContentCard';
+import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
+import { Color } from '@resources/colors';
+import { notifyActionFailure } from '@utils/actionFailure';
 
 const MemoTextArea = styled.textarea`
   width: 100%;
@@ -11,7 +16,7 @@ const MemoTextArea = styled.textarea`
   border: none;
   resize: none;
   font-size: 12px;
-  color: #464a4d;
+  color: ${Color.TEXT_DEFAULT};
   line-height: 20px;
   font-family: inherit;
   background: transparent;
@@ -32,17 +37,17 @@ interface MemoCardProps {
 
 function MemoCard({ initialMemo }: MemoCardProps) {
   const { workspaceId: workspaceIdStr } = useParams<{ workspaceId: string }>();
-  const workspaceId = useMemo(() => (workspaceIdStr ? _.toNumber(workspaceIdStr) : undefined), [workspaceIdStr]);
+  const workspaceId = useMemo(() => (workspaceIdStr ? toNumber(workspaceIdStr) : undefined), [workspaceIdStr]);
 
   const { updateWorkspaceMemo } = useAdminWorkspace();
   const [memo, setMemo] = useState(initialMemo);
 
   const debouncedSave = useRef(
-    _.debounce(async (id: number, newMemo: string) => {
+    debounce(async (id: number, newMemo: string) => {
       try {
         await updateWorkspaceMemo(id, newMemo);
       } catch (error) {
-        console.error('Error saving memos', error);
+        notifyActionFailure(error, '메모를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.');
       }
     }, 1000),
   );
@@ -55,7 +60,7 @@ function MemoCard({ initialMemo }: MemoCardProps) {
     const newValue = e.target.value;
     setMemo(newValue);
 
-    if (_.isNumber(workspaceId) && !_.isNaN(workspaceId)) {
+    if (isNumber(workspaceId) && !isNaN(workspaceId)) {
       debouncedSave.current(workspaceId, newValue);
     }
   };

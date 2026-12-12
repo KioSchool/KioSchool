@@ -36,14 +36,27 @@ async function isApiHostReachable(): Promise<boolean> {
   }
 }
 
+let pendingProbe: Promise<NetworkProbeResult> | null = null;
+
+async function runProbe(): Promise<NetworkProbeResult> {
+  const at = Date.now();
+  const result: NetworkProbeResult = (await isApiHostReachable()) ? 'blocked_request' : 'host_unreachable';
+  cachedProbe = { at, result };
+
+  return result;
+}
+
 export async function probeNetwork(): Promise<NetworkProbeResult> {
   if (!navigator.onLine) return 'offline';
 
-  const now = Date.now();
-  if (cachedProbe && now - cachedProbe.at < NETWORK_PROBE_CACHE_MS) return cachedProbe.result;
+  if (cachedProbe && Date.now() - cachedProbe.at < NETWORK_PROBE_CACHE_MS) return cachedProbe.result;
 
-  const result: NetworkProbeResult = (await isApiHostReachable()) ? 'blocked_request' : 'host_unreachable';
-  cachedProbe = { at: now, result };
+  // 화면이 동시에 보낸 요청들이 한꺼번에 실패해도 캐시가 차기 전이라 프로브가 겹치므로 진행 중인 것을 같이 기다린다
+  if (!pendingProbe) {
+    pendingProbe = runProbe().finally(() => {
+      pendingProbe = null;
+    });
+  }
 
-  return result;
+  return pendingProbe;
 }

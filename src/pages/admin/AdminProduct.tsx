@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
+import styled from '@emotion/styled';
+import { useSetAtom } from 'jotai';
+import { closestCenter, DndContext, DragOverlay } from '@dnd-kit/core';
 import useAdminProducts from '@hooks/admin/useAdminProducts';
 import useAdminProductDnd from '@hooks/admin/useAdminProductDnd';
-import styled from '@emotion/styled';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import { useSetAtom } from 'jotai';
 import { externalSidebarAtom } from '@jotai/atoms';
 import { RIGHT_SIDEBAR_ACTION } from '@@types/index';
 import useConfirm from '@hooks/useConfirm';
@@ -13,7 +14,6 @@ import NewCommonButton from '@components/common/button/NewCommonButton';
 import RightSidebarModal from '@components/common/modal/RightSidebarModal';
 import ProductAdd from '@components/admin/product/ProductAdd';
 import ProductEdit from '@components/admin/product/ProductEdit';
-import { closestCenter, DndContext, DragOverlay } from '@dnd-kit/core';
 import ProductDroppableContainer from '@components/admin/product/ProductDroppableContainer';
 import ProductCard from '@components/admin/product/ProductCard';
 import { Color } from '@resources/colors';
@@ -22,7 +22,7 @@ import { ONBOARDING_STEP } from '@components/admin/workspace/onboarding/onboardi
 
 const Container = styled.div`
   width: 100%;
-  color: #464a4d;
+  color: ${Color.TEXT_DEFAULT};
   gap: 10px;
   ${colFlex({ align: 'center' })}
 `;
@@ -84,7 +84,9 @@ function AdminProduct() {
     const userInput = await confirm();
     if (!userInput) return;
 
-    await deleteProduct(productId);
+    const isDeleted = await deleteProduct(productId);
+    if (!isDeleted) return;
+
     await fetchProducts();
     alert('상품이 삭제되었습니다.');
     setExternalSidebar({ action: RIGHT_SIDEBAR_ACTION.CLOSE });

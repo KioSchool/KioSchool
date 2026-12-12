@@ -1,9 +1,9 @@
 ﻿import React, { ReactNode } from 'react';
 import styled from '@emotion/styled';
+import { RiShareBoxLine } from '@remixicon/react';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
-import { RiShareBoxLine } from '@remixicon/react';
 import NewCommonButton, { CustomButtonSize } from '@components/common/button/NewCommonButton';
 import { ButtonColor, ButtonSize } from '@@types/index';
 
@@ -35,6 +35,15 @@ const InputLabel = styled.span`
   padding-left: 10px;
 `;
 
+const InputHint = styled.span`
+  width: 100%;
+  padding-left: 10px;
+  box-sizing: border-box;
+  color: ${Color.GREY};
+  font-size: 13px;
+  word-break: keep-all;
+`;
+
 const LinkContainer = styled.a`
   gap: 3px;
   max-width: 250px;
@@ -58,6 +67,11 @@ const LinkText = styled.span`
   font-weight: 500;
 `;
 
+const HeaderButton = styled(NewCommonButton)`
+  margin-left: auto;
+  margin-right: 10px;
+`;
+
 export interface InputButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize;
   color?: ButtonColor;
@@ -68,6 +82,7 @@ export interface InputButtonProps extends React.ButtonHTMLAttributes<HTMLButtonE
 export interface BaseInputLayoutProps {
   width?: number | string;
   label?: string;
+  hint?: string;
   buttonProps?: InputButtonProps;
   linkProps?: {
     text: string;
@@ -82,7 +97,7 @@ interface ContainerProps {
   width?: number | string;
 }
 
-function NewAppInputLayout({ width, label, buttonProps, linkProps, enterHandler, children, className }: BaseInputLayoutProps) {
+function NewAppInputLayout({ width, label, hint, buttonProps, linkProps, enterHandler, children, className }: BaseInputLayoutProps) {
   return (
     <Container width={width} className={className}>
       <HeaderContainer>
@@ -94,18 +109,12 @@ function NewAppInputLayout({ width, label, buttonProps, linkProps, enterHandler,
           </LinkContainer>
         )}
         {buttonProps && (
-          <NewCommonButton
-            {...buttonProps}
-            size={buttonProps.size || 'xs'}
-            color={buttonProps.color}
-            customSize={buttonProps.customSize}
-            onClick={enterHandler}
-            style={{ marginLeft: 'auto', marginRight: '10px' }}
-          >
+          <HeaderButton {...buttonProps} size={buttonProps.size || 'xs'} color={buttonProps.color} customSize={buttonProps.customSize} onClick={enterHandler}>
             {buttonProps.text}
-          </NewCommonButton>
+          </HeaderButton>
         )}
       </HeaderContainer>
+      {hint && <InputHint>{hint}</InputHint>}
       {children}
     </Container>
   );

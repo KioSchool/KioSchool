@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { css } from '@emotion/react';
 import styled from '@emotion/styled';
+import { RiArrowDownSLine } from '@remixicon/react';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import { RiArrowDownSLine } from '@remixicon/react';
 
 const Container = styled.div<{ expanded: boolean }>`
   box-sizing: border-box;
@@ -13,13 +14,20 @@ const Container = styled.div<{ expanded: boolean }>`
   ${colFlex({ align: 'center' })}
 `;
 
-const NoticeContent = styled.div<{ expanded: boolean }>`
+const NoticeContent = styled.div<{ expanded: boolean; highlighted: boolean }>`
   width: 100%;
   height: ${({ expanded }) => (expanded ? 'auto' : '100%')};
+  box-sizing: border-box;
   background: ${Color.LIGHT_GREY};
-  border-radius: 8px;
+  border-radius: 12px;
   overflow: hidden;
-  padding: 0 10px;
+  padding: 2px 12px 2px 16px;
+  ${({ highlighted }) =>
+    highlighted &&
+    css`
+      outline: 2px solid ${Color.KIO_ORANGE};
+      outline-offset: -2px;
+    `}
   ${({ expanded }) => rowFlex({ justify: 'space-between', align: expanded ? 'end' : 'center' })}
 `;
 
@@ -32,16 +40,20 @@ const unExpandedStyle = `
 
 const Notice = styled.p<{ expanded: boolean }>`
   width: 80%;
+  color: ${Color.TEXT_DEFAULT};
   font-size: 13px;
+  line-height: 1.45;
   white-space: pre-wrap;
+  word-break: keep-all;
   ${({ expanded }) => !expanded && unExpandedStyle}
 `;
 
 const ToggleIcon = styled(RiArrowDownSLine, {
   shouldForwardProp: (prop) => prop !== 'expanded',
 })<{ expanded: boolean }>`
-  width: 25px;
-  height: 25px;
+  width: 22px;
+  height: 22px;
+  color: ${Color.TEXT_HINT};
   transition: transform 0.3s;
   transform: rotate(${({ expanded }) => (expanded ? '180deg' : '0deg')});
   padding-top: ${({ expanded }) => (expanded ? '8px' : '')};
@@ -49,9 +61,10 @@ const ToggleIcon = styled(RiArrowDownSLine, {
 
 interface WorkspaceNoticeProps {
   notice: string;
+  highlighted?: boolean;
 }
 
-function WorkspaceNotice({ notice }: WorkspaceNoticeProps) {
+function WorkspaceNotice({ notice, highlighted = false }: WorkspaceNoticeProps) {
   const [expanded, setExpanded] = useState(false);
 
   const toggleExpand = () => {
@@ -60,7 +73,7 @@ function WorkspaceNotice({ notice }: WorkspaceNoticeProps) {
 
   return (
     <Container expanded={expanded}>
-      <NoticeContent expanded={expanded}>
+      <NoticeContent expanded={expanded} highlighted={highlighted}>
         <Notice expanded={expanded}>{notice}</Notice>
         <ToggleIcon expanded={expanded} onClick={toggleExpand} />
       </NoticeContent>

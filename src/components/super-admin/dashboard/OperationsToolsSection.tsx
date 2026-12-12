@@ -13,7 +13,7 @@ const Card = styled.div`
   box-sizing: border-box;
   padding: 16px;
   background: ${Color.WHITE};
-  border: 1px solid #e8eef2;
+  border: 1px solid ${Color.BORDER_GREY};
   border-radius: 12px;
   gap: 12px;
   ${colFlex({ align: 'stretch' })};
@@ -22,7 +22,7 @@ const Card = styled.div`
 const ToolLabel = styled.div`
   font-size: 13px;
   font-weight: 600;
-  color: #464a4d;
+  color: ${Color.TEXT_DEFAULT};
 `;
 
 const ToolDescription = styled.div`
@@ -46,10 +46,10 @@ const DateInput = styled.input`
   height: 36px;
   padding: 0 10px;
   font-size: 13px;
-  border: 1px solid #e8eef2;
+  border: 1px solid ${Color.BORDER_GREY};
   border-radius: 8px;
   background: ${Color.WHITE};
-  color: #464a4d;
+  color: ${Color.TEXT_DEFAULT};
 `;
 
 const RegenerateButton = styled.button`
@@ -73,6 +73,8 @@ const RegenerateButton = styled.button`
     cursor: not-allowed;
   }
 `;
+
+const Section = styled.div``;
 
 function getYesterdayString(): string {
   return format(subDays(new Date(), 1), 'yyyy-MM-dd');
@@ -102,7 +104,7 @@ function OperationsToolsSection() {
   };
 
   return (
-    <div>
+    <Section>
       <SectionTitle>운영 도구</SectionTitle>
       <Card>
         <ToolLabel>인사이트 카드 수동 재생성</ToolLabel>
@@ -114,7 +116,7 @@ function OperationsToolsSection() {
           </RegenerateButton>
         </ControlRow>
       </Card>
-    </div>
+    </Section>
   );
 }
 

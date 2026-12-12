@@ -1,11 +1,11 @@
 ﻿import { useState, useRef, useEffect } from 'react';
 import styled from '@emotion/styled';
+import { createPortal } from 'react-dom';
 import { ItemBaseStyle } from '@styles/selectItemStyles';
 import { colFlex } from '@styles/flexStyles';
 import { Color } from '@resources/colors';
 import { DROPDOWN_EVENT_KEY, STATUS_OPTIONS } from '@constants/data/productData';
 import { ProductStatus } from '@@types/index';
-import { createPortal } from 'react-dom';
 
 const Container = styled.div`
   position: relative;
@@ -16,21 +16,24 @@ const Container = styled.div`
 const SelectorButton = styled.button<{ isOpen: boolean }>`
   width: 100%;
   background-color: ${Color.WHITE};
-  border: 1px solid #e8eef2;
+  border: 1px solid ${Color.BORDER_GREY};
   border-radius: 6px;
   ${ItemBaseStyle};
 `;
 
-const DropdownList = styled.div`
+const DropdownList = styled.div<{ coords: { top: number; left: number; width: number } }>`
   position: absolute;
+  top: ${({ coords }) => coords.top}px;
+  left: ${({ coords }) => coords.left}px;
+  width: ${({ coords }) => coords.width}px;
   background-color: ${Color.WHITE};
-  border: 1px solid #e8eef2;
+  border: 1px solid ${Color.BORDER_GREY};
   border-radius: 6px;
   box-sizing: border-box;
   z-index: 9999;
   overflow: hidden;
   font-size: 12px;
-  color: #464a4d;
+  color: ${Color.TEXT_DEFAULT};
   box-shadow: 0 4px 20px 0 rgba(92, 92, 92, 0.1);
   ${colFlex({ justify: 'center', align: 'center' })};
 `;
@@ -41,7 +44,7 @@ const OptionItem = styled.div`
   ${ItemBaseStyle};
 
   &:not(:first-of-type) {
-    border-top: 1px solid #e8eef2;
+    border-top: 1px solid ${Color.BORDER_GREY};
   }
 
   &:hover {
@@ -145,7 +148,7 @@ function SelectWithProductStatus({ currentStatus, onStatusChange }: SelectWithPr
 
       {isOpen &&
         createPortal(
-          <DropdownList ref={dropdownRef} style={{ top: coords.top, left: coords.left, width: coords.width }}>
+          <DropdownList ref={dropdownRef} coords={coords}>
             {STATUS_OPTIONS.map((option) => (
               <OptionItem key={option.value} onMouseDown={(e) => e.stopPropagation()} onClick={() => handleSelect(option.value)}>
                 <Dot color={option.color} />

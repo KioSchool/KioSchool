@@ -7,7 +7,7 @@ export interface Order {
   orderProducts: Array<OrderProduct>;
   totalPrice: number;
   status: OrderStatus;
-  paymentMethod: PaymentMethod | null;
+  paymentMethod: OrderPaymentMethod | null;
   cancelReason: string;
   orderNumber: number;
   orderSession: OrderSession | null;
@@ -145,6 +145,7 @@ export interface WorkspaceImageSlot {
 export interface WorkspaceSetting {
   useOrderSessionTimeLimit: boolean;
   orderSessionTimeLimitMinutes: number;
+  usePostpaid: boolean;
   id: number;
   createdAt: string;
   updatedAt: string;
@@ -188,8 +189,13 @@ export enum OrderStatus {
 
 export enum PaymentMethod {
   TOSS = 'TOSS',
+  KAKAOPAY = 'KAKAOPAY',
   BANK_TRANSFER = 'BANK_TRANSFER',
 }
+
+// 송금수단이 아니라 후불 주점에서 송금 화면 없이 넣은 주문이라는 기록이라 PaymentMethod와 따로 둔다
+export const POSTPAID_PAYMENT_METHOD = 'POSTPAID';
+export type OrderPaymentMethod = PaymentMethod | typeof POSTPAID_PAYMENT_METHOD;
 
 export enum UserRole {
   ADMIN = 'ADMIN',
@@ -205,13 +211,18 @@ export interface User {
   id: number;
   createdAt: string;
   updatedAt: string;
+  // 동의 기능 전에 가입해 개인정보 동의 기록이 없는 계정. 이 값을 모르는 예전 API는 보내지 않는다
+  privacyConsentRequired?: boolean;
 }
 
 export interface Account {
   bank: Bank;
   accountNumber: string;
   accountHolder: string;
-  tossAccountUrl: string;
+  // 금액 없이 저장돼 있어 손님 화면이 &amount=를 붙인다(null = 꺼짐)
+  tossAccountUrl: string | null;
+  // 옛 API 응답에는 이 칸이 없다(undefined = 꺼짐)
+  kakaoPayAccountUrl?: string | null;
   id: number;
   createdAt: string;
   updatedAt: string;
@@ -458,7 +469,7 @@ export interface SuperAdminOrder {
   orderProducts: Array<OrderProduct>;
   totalPrice: number;
   status: OrderStatus;
-  paymentMethod: PaymentMethod | null;
+  paymentMethod: OrderPaymentMethod | null;
   orderNumber: number;
   createdAt: string;
   updatedAt: string;

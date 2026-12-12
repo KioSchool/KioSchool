@@ -23,7 +23,7 @@ const Card = styled.div`
 const Row = styled.div`
   width: 100%;
   padding: 10px 0;
-  border-bottom: 1px solid #f7f7f7;
+  border-bottom: 1px solid ${Color.LIGHT_GREY};
   gap: 8px;
   &:last-of-type {
     border-bottom: none;
@@ -71,6 +71,8 @@ const Revenue = styled.div`
   flex-shrink: 0;
 `;
 
+const Section = styled.div``;
+
 interface TopWorkspacesSectionProps {
   items: WorkspaceRankItem[];
 }
@@ -79,7 +81,7 @@ function TopWorkspacesSection({ items }: TopWorkspacesSectionProps) {
   if (items.length === 0) return null;
 
   return (
-    <div>
+    <Section>
       <SectionTitle>매출 상위 워크스페이스 (최근 30일)</SectionTitle>
       <Card>
         {items.map((item, idx) => (
@@ -94,7 +96,7 @@ function TopWorkspacesSection({ items }: TopWorkspacesSectionProps) {
           </Row>
         ))}
       </Card>
-    </div>
+    </Section>
   );
 }
 
