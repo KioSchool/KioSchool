@@ -35,6 +35,15 @@ const InputLabel = styled.span`
   padding-left: 10px;
 `;
 
+const InputHint = styled.span`
+  width: 100%;
+  padding-left: 10px;
+  box-sizing: border-box;
+  color: ${Color.GREY};
+  font-size: 13px;
+  word-break: keep-all;
+`;
+
 const LinkContainer = styled.a`
   gap: 3px;
   max-width: 250px;
@@ -73,6 +82,7 @@ export interface InputButtonProps extends React.ButtonHTMLAttributes<HTMLButtonE
 export interface BaseInputLayoutProps {
   width?: number | string;
   label?: string;
+  hint?: string;
   buttonProps?: InputButtonProps;
   linkProps?: {
     text: string;
@@ -87,7 +97,7 @@ interface ContainerProps {
   width?: number | string;
 }
 
-function NewAppInputLayout({ width, label, buttonProps, linkProps, enterHandler, children, className }: BaseInputLayoutProps) {
+function NewAppInputLayout({ width, label, hint, buttonProps, linkProps, enterHandler, children, className }: BaseInputLayoutProps) {
   return (
     <Container width={width} className={className}>
       <HeaderContainer>
@@ -104,6 +114,7 @@ function NewAppInputLayout({ width, label, buttonProps, linkProps, enterHandler,
           </HeaderButton>
         )}
       </HeaderContainer>
+      {hint && <InputHint>{hint}</InputHint>}
       {children}
     </Container>
   );

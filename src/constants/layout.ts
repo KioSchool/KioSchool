@@ -5,6 +5,8 @@ export const ORDER_STATISTICS_SUMMARY_CARD_HEIGHT = 100;
 export const NAVBAR_HEIGHT = 65;
 export const NAVBAR_HEIGHT_MOBILE = 56;
 
+export const CUSTOMER_SCREEN_WIDTH_PX = 390;
+
 export const TABLE_GRID_SIZE = 15;
 export const TABLE_GRID_CELL_PX = 72;
 export const TABLE_GRID_GAP_PX = 8;
