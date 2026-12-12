@@ -9,8 +9,6 @@ import { isReportableError } from './sentryErrorFilter';
 import { isNetworkFailure, NetworkProbeResult, probeNetwork } from './networkProbe';
 import { refreshSession } from './sessionRefresh';
 
-const TIMEOUT_BEFORE_SHOW_LOADING = 500;
-
 type ErrorCategory = 'cancel' | 'ignored-url' | 'expected' | 'normal';
 
 function categorize(error: AxiosError): ErrorCategory {
@@ -68,34 +66,16 @@ export function setupApiInterceptors(
     onAuthError?: () => void;
   } = {},
 ) {
-  const pendingTimers = new Map<InternalAxiosRequestConfig, NodeJS.Timeout>();
-
   const handleRequestStart = (config: InternalAxiosRequestConfig) => {
     if (config.data instanceof FormData) config.timeout = UPLOAD_TIMEOUT_MS;
 
-    if (config.skipGlobalLoading) return config;
-
-    const timerId = setTimeout(() => {
-      loadingManager.increment();
-      pendingTimers.delete(config);
-    }, TIMEOUT_BEFORE_SHOW_LOADING);
-
-    pendingTimers.set(config, timerId);
+    if (!config.skipGlobalLoading) loadingManager.increment();
 
     return config;
   };
 
   const cleanupRequest = (config: InternalAxiosRequestConfig) => {
-    if (config.skipGlobalLoading) return;
-
-    const timerId = pendingTimers.get(config);
-
-    if (timerId) {
-      clearTimeout(timerId);
-      pendingTimers.delete(config);
-    } else {
-      loadingManager.decrement();
-    }
+    if (!config.skipGlobalLoading) loadingManager.decrement();
   };
 
   const handleAuthError = () => {
