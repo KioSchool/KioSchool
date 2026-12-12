@@ -1,11 +1,12 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import styled from '@emotion/styled';
-import { Product } from '@@types/index';
+import { Product, ProductStatus } from '@@types/index';
 import ProductCard from './ProductCard';
 
 const DraggableContainer = styled.div<{ transform?: string; transition?: string; isDragging?: boolean }>`
   position: relative;
+  width: 100%;
   transform: ${({ transform }) => transform};
   transition: ${({ transition }) => transition || 'box-shadow 0.2s ease'};
   z-index: ${({ isDragging }) => (isDragging ? 999 : 'auto')};
@@ -26,10 +27,12 @@ const DraggableContainer = styled.div<{ transform?: string; transition?: string;
 
 interface ProductSortableItemProps {
   product: Product;
-  onClick?: () => void;
+  onStatusChange: (status: ProductStatus) => void;
+  onEdit: () => void;
+  onDelete: () => void;
 }
 
-function ProductSortableItem({ product, onClick }: ProductSortableItemProps) {
+function ProductSortableItem({ product, onStatusChange, onEdit, onDelete }: ProductSortableItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: `product-${product.id}`,
     data: {
@@ -47,7 +50,7 @@ function ProductSortableItem({ product, onClick }: ProductSortableItemProps) {
       {...attributes}
       {...listeners}
     >
-      <ProductCard product={product} onClick={onClick} />
+      <ProductCard product={product} onStatusChange={onStatusChange} onEdit={onEdit} onDelete={onDelete} />
     </DraggableContainer>
   );
 }
