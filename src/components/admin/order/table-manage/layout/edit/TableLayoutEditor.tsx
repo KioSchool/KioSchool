@@ -97,6 +97,7 @@ interface TableLayoutEditorProps {
   onPositionChange: () => void;
   isSaving: boolean;
   conflictedPosition: TablePosition | null;
+  needsLayoutOnboarding: boolean;
 }
 
 /**
@@ -105,7 +106,7 @@ interface TableLayoutEditorProps {
  * - 저장 전까지 서버에는 아무것도 반영되지 않는다. 나가기는 미저장 변경이 있으면 확인을 받는다.
  * - 저장이 409(칸 충돌)로 실패하면 서버가 알려준 항목의 칸을 표시하고 드래프트는 유지한다.
  */
-function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving, conflictedPosition }: TableLayoutEditorProps) {
+function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving, conflictedPosition, needsLayoutOnboarding }: TableLayoutEditorProps) {
   const { positionOf, place, resetAll, changes, isDirty } = useTableLayoutDraft(tables);
   const [activeTableId, setActiveTableId] = useState<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -132,6 +133,12 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
   const placedTables = tables.filter((table) => positionOf(table) !== null);
   const unplacedTables = tables.filter((table) => positionOf(table) === null);
   const activeTable = tables.find((table) => table.id === activeTableId) ?? null;
+
+  // 온보딩은 1개만 배치해도 완료된다 — 놓기 전엔 첫 미배치 테이블을, 놓은 뒤엔 저장 버튼을 유도한다
+  const hasPlacedTable = placedTables.length > 0;
+  const shouldHighlightTable = needsLayoutOnboarding && !hasPlacedTable && activeTableId === null;
+  const highlightTableId = shouldHighlightTable ? unplacedTables[0]?.id : undefined;
+  const highlightSave = needsLayoutOnboarding && hasPlacedTable && isDirty;
 
   const tableByCell = new Map(
     placedTables.map((table) => {
@@ -200,10 +207,10 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
 
   return (
     <Frame>
-      <EditorToolbar changeCount={changes.length} isSaving={isSaving} onSave={handleSave} onExit={handleExit} />
+      <EditorToolbar changeCount={changes.length} isSaving={isSaving} highlightSave={highlightSave} onSave={handleSave} onExit={handleExit} />
       <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <Container isSaving={isSaving}>
-          <UnplacedTableTray tables={unplacedTables} onResetAll={handleResetAll} />
+          <UnplacedTableTray tables={unplacedTables} highlightTableId={highlightTableId} onResetAll={handleResetAll} />
           <CanvasArea>
             <TableLayoutCanvas renderCell={renderCell} scrollRef={scrollRef} />
           </CanvasArea>

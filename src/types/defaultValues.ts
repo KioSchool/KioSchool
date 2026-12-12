@@ -175,6 +175,7 @@ export const defaultUserValue: User = {
 export const defaultWorkspaceSetting: WorkspaceSetting = {
   useOrderSessionTimeLimit: false,
   orderSessionTimeLimitMinutes: 0,
+  usePostpaid: false,
   id: 0,
   createdAt: '',
   updatedAt: '',

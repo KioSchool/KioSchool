@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import NewCommonButton from '@components/common/button/NewCommonButton';
+import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 
@@ -34,11 +35,12 @@ const Actions = styled.div`
 interface EditorToolbarProps {
   changeCount: number;
   isSaving: boolean;
+  highlightSave: boolean;
   onSave: () => void;
   onExit: () => void;
 }
 
-function EditorToolbar({ changeCount, isSaving, onSave, onExit }: EditorToolbarProps) {
+function EditorToolbar({ changeCount, isSaving, highlightSave, onSave, onExit }: EditorToolbarProps) {
   return (
     <Container>
       <TitleBlock>
@@ -49,9 +51,11 @@ function EditorToolbar({ changeCount, isSaving, onSave, onExit }: EditorToolbarP
         <NewCommonButton size="sm" color="blue_gray" disabled={isSaving} onClick={onExit}>
           나가기
         </NewCommonButton>
-        <NewCommonButton size="sm" color="kio_orange" disabled={changeCount === 0 || isSaving} onClick={onSave}>
-          {changeCount > 0 ? `저장 (${changeCount})` : '저장'}
-        </NewCommonButton>
+        <OnboardingActionHighlight active={highlightSave && !isSaving}>
+          <NewCommonButton size="sm" color="kio_orange" disabled={changeCount === 0 || isSaving} onClick={onSave}>
+            {changeCount > 0 ? `저장 (${changeCount})` : '저장'}
+          </NewCommonButton>
+        </OnboardingActionHighlight>
       </Actions>
     </Container>
   );

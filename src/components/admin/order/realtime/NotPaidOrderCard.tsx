@@ -9,7 +9,8 @@ import useFormattedTime from '@hooks/useFormattedTime';
 import useModal from '@hooks/useModal';
 import usePayOrderWithUndo from '@hooks/admin/usePayOrderWithUndo';
 import { extractMinFromDate } from '@utils/formatDate';
-import { CardContainer, OrderInfoContainer, DescriptionContainer, CardFooter, CheckIcon, CardText, TableNumberBadge } from '@styles/orderCardStyles';
+import { getAcceptButtonLabel, isPostpaidOrder } from '@utils/tableBill';
+import { CardContainer, OrderInfoContainer, DescriptionContainer, CardFooter, CardText, TableNumberBadge, OrderAcceptButton } from '@styles/orderCardStyles';
 
 interface OrderCardProps {
   order: Order;
@@ -48,7 +49,9 @@ function NotPaidOrderCard({ order }: OrderCardProps) {
       <OrderDetailModal order={order} isModalOpen={isModalOpen} closeModal={closeModal} />
       <CardFooter>
         <TableNumberBadge>{`테이블 ${order.tableNumber}`}</TableNumberBadge>
-        <CheckIcon onClick={checkClickHandler} />
+        <OrderAcceptButton type="button" onClick={checkClickHandler}>
+          {getAcceptButtonLabel(isPostpaidOrder(order))}
+        </OrderAcceptButton>
       </CardFooter>
     </CardContainer>
   );

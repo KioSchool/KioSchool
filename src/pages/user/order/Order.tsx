@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createSearchParams, useNavigate, useSearchParams } from 'react-router-dom';
 import styled from '@emotion/styled';
-import _ from 'lodash';
+import groupBy from 'lodash/groupBy';
+import keyBy from 'lodash/keyBy';
 import { useAtomValue } from 'jotai';
 import CategoryBadgesContainer from '@components/user/order/CategoryBadgesContainer';
 import useWorkspace from '@hooks/user/useWorkspace';
@@ -42,9 +43,9 @@ function Order() {
   const rawProducts = useAtomValue(userProductsAtom);
   const sellableProducts = rawProducts.filter((it) => it.status === ProductStatus.SELLING);
 
-  const productsByCategoryId = _.groupBy<Product>(sellableProducts, (product) => product.productCategory?.id);
+  const productsByCategoryId = groupBy<Product>(sellableProducts, (product) => product.productCategory?.id);
 
-  const productsMap = _.keyBy(rawProducts, 'id');
+  const productsMap = keyBy(rawProducts, 'id');
 
   const [searchParams] = useSearchParams();
   const workspaceId = searchParams.get('workspaceId');

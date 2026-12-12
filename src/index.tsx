@@ -12,6 +12,7 @@ import { isReportableError } from '@utils/sentryErrorFilter';
 import { initAnalytics } from '@utils/analytics';
 import { captureAcquisitionContext } from '@utils/acquisitionContext';
 import EnvironmentIndicator from '@components/common/EnvironmentIndicator';
+import { getPrerenderedPage } from '@pages/lazyPages';
 import SentryErrorFallback from './components/common/fallback/SentryErrorFallback';
 import App from './App';
 
@@ -35,7 +36,6 @@ Sentry.init({
       matchRoutes,
     }),
     Sentry.consoleLoggingIntegration({ levels: [...SENTRY_CONFIG.CONSOLE_LEVELS] }),
-    Sentry.replayIntegration(),
   ],
   enableLogs: true,
   sendDefaultPii: true,
@@ -50,18 +50,44 @@ Sentry.init({
     return event;
   },
 });
+// 화면 녹화 코드(약 120KB)는 첫 화면을 받은 뒤 붙인다. 붙기 전에 난 오류에는 녹화가 없다
+const SENTRY_REPLAY_DELAY_MS = 3000;
+window.addEventListener(
+  'load',
+  () => {
+    window.setTimeout(() => {
+      import('@utils/sentryReplay').then(({ default: replayIntegration }) => Sentry.addIntegration(replayIntegration())).catch(() => undefined);
+    }, SENTRY_REPLAY_DELAY_MS);
+  },
+  { once: true },
+);
+
 export const SentryRoutes = Sentry.withSentryReactRouterV6Routing(Routes);
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
-root.render(
-  <Sentry.ErrorBoundary fallback={() => <SentryErrorFallback />}>
-    <HelmetProvider>
-      <EnvironmentIndicator />
-      <BrowserRouter>
-        <CookiesProvider>
-          <App />
-        </CookiesProvider>
-      </BrowserRouter>
-    </HelmetProvider>
-  </Sentry.ErrorBoundary>,
-);
+
+function renderApp() {
+  root.render(
+    <Sentry.ErrorBoundary fallback={() => <SentryErrorFallback />}>
+      <HelmetProvider>
+        <EnvironmentIndicator />
+        <BrowserRouter>
+          <CookiesProvider>
+            <App />
+          </CookiesProvider>
+        </BrowserRouter>
+      </HelmetProvider>
+    </Sentry.ErrorBoundary>,
+  );
+}
+
+// 미리 그린 HTML이 있는 화면은 그 화면 코드를 받은 뒤 그린다. 먼저 그리면 Suspense 대체 화면이 HTML을 지워 빈 화면이 깜빡인다
+const prerenderedPage = getPrerenderedPage(window.location.pathname);
+if (prerenderedPage) {
+  prerenderedPage
+    .preload()
+    .catch(() => undefined)
+    .then(renderApp);
+} else {
+  renderApp();
+}
