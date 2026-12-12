@@ -38,6 +38,14 @@ const syntaxFor = (file, exempt = []) => {
 
 const LEGACY_VIOLATIONS = {};
 
+const restrictedImportPaths = {
+  lodashWhole: {
+    name: 'lodash',
+    allowTypeImports: true,
+    message: "lodash 전체를 부르지 않는다. 손님 화면 첫 묶음에 lodash 전체가 들어간다. import groupBy from 'lodash/groupBy'처럼 함수 하나씩 부른다.",
+  },
+};
+
 const restrictedImportPatterns = {
   srcPath: { group: ['src/*'], message: 'src/ 경로로 부르지 않는다. @components, @utils 같은 @ 별칭을 쓴다.' },
   parentPath: {
@@ -46,16 +54,21 @@ const restrictedImportPatterns = {
   },
 };
 
-const importPatternsFor = (exempt = []) =>
-  Object.entries(restrictedImportPatterns)
+const withoutExempt = (rules, exempt) =>
+  Object.entries(rules)
     .filter(([key]) => !exempt.includes(key))
-    .map(([, pattern]) => pattern);
+    .map(([, rule]) => rule);
+
+const restrictedImportsFor = (exempt = []) => [
+  'error',
+  { paths: withoutExempt(restrictedImportPaths, exempt), patterns: withoutExempt(restrictedImportPatterns, exempt) },
+];
 
 const legacyOverrides = Object.entries(LEGACY_VIOLATIONS).map(([file, exempt]) => ({
   files: [file],
   rules: {
     'no-restricted-syntax': ['error', ...syntaxFor(file, exempt)],
-    'no-restricted-imports': ['error', { patterns: importPatternsFor(exempt) }],
+    '@typescript-eslint/no-restricted-imports': restrictedImportsFor(exempt),
     ...Object.fromEntries(exempt.filter((key) => key.includes('/')).map((rule) => [rule, 'off'])),
   },
 }));
@@ -114,7 +127,8 @@ module.exports = {
         pathGroupsExcludedImportTypes: ['builtin'],
       },
     ],
-    'no-restricted-imports': ['error', { patterns: importPatternsFor() }],
+    'no-restricted-imports': 'off',
+    '@typescript-eslint/no-restricted-imports': restrictedImportsFor(),
     'no-restricted-syntax': ['error', ...syntaxFor('')],
   },
   overrides: [
