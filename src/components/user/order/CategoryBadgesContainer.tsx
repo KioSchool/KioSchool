@@ -2,37 +2,19 @@ import { useRef } from 'react';
 import styled from '@emotion/styled';
 import { Link } from 'react-scroll';
 import { Product, ProductCategory } from '@@types/index';
-import { rowFlex } from '@styles/flexStyles';
-import { Color } from '@resources/colors';
-
 import { scrollToCategoryBadge } from '@utils/categoryTracking';
+import { DEFAULT_CATEGORY_BADGE_LABEL, DEFAULT_CATEGORY_KEY } from '@utils/productCategoryGroups';
+import { categoryBadgeActiveStyle, categoryBadgeListStyle, categoryBadgeStyle } from './orderMenuStyles';
 
 const Container = styled.div`
-  width: 100%;
-  height: auto;
-  padding: 0 10px;
-  box-sizing: border-box;
-  gap: 8px;
-  overflow-x: auto;
-  white-space: nowrap;
-  border-top: 6px solid ${Color.LIGHT_GREY};
-  border-bottom: 1px solid ${Color.LIGHT_GREY};
-  ${rowFlex({ align: 'center' })}
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  ${categoryBadgeListStyle}
 `;
 
 const CategoryLink = styled(Link)`
-  width: auto;
-  padding: 10px 10px;
-  border-bottom: 3px solid transparent;
+  ${categoryBadgeStyle}
 
   &.active {
-    border-bottom: 3px solid ${Color.KIO_ORANGE};
-    color: ${Color.KIO_ORANGE};
-    font-weight: 600;
+    ${categoryBadgeActiveStyle}
   }
 `;
 
@@ -89,7 +71,7 @@ function CategoryBadgesContainer({ productCategories, productsByCategory }: Cate
           id={`categoryBadge_-1`}
           key="category_default"
           activeClass="active"
-          to="category_default"
+          to={DEFAULT_CATEGORY_KEY}
           spy={true}
           smooth={true}
           offset={offset}
@@ -99,7 +81,7 @@ function CategoryBadgesContainer({ productCategories, productsByCategory }: Cate
           }}
           onClick={() => blockSpy(-1)}
         >
-          기본 메뉴
+          {DEFAULT_CATEGORY_BADGE_LABEL}
         </CategoryLink>
       )}
     </Container>

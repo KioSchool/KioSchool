@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { DEMO_ACTION } from '@constants/analytics';
 import { DEMO_MOBILE_INTRO } from '@constants/data/demo/demoMobileScenes';
 import { DEMO_STEP } from '@constants/data/demo/demoSteps';
+import { CUSTOMER_SCREEN_WIDTH_PX } from '@constants/layout';
 import { USER_ROUTES } from '@constants/routes';
 import DemoGuestScreen from '@components/user/demo/guest/DemoGuestScreen';
 import { LandingColor } from '@resources/colors';
@@ -14,7 +15,6 @@ import { trackDemoAction } from '@utils/demo/demoAnalytics';
 import DemoMobileHeadline from './DemoMobileHeadline';
 
 const PREVIEW_SCALE = 0.5;
-const GUEST_SCREEN_WIDTH_PX = 390;
 const GUEST_SCREEN_HEIGHT_PX = 844;
 const PHONE_BORDER_PX = 6;
 
@@ -86,7 +86,7 @@ const Preview = styled.div`
 const Phone = styled.div`
   position: relative;
   flex: none;
-  width: ${GUEST_SCREEN_WIDTH_PX * PREVIEW_SCALE}px;
+  width: ${CUSTOMER_SCREEN_WIDTH_PX * PREVIEW_SCALE}px;
   height: ${GUEST_SCREEN_HEIGHT_PX * PREVIEW_SCALE}px;
   overflow: hidden;
   border: ${PHONE_BORDER_PX}px solid ${LandingColor.DARK};
@@ -96,7 +96,7 @@ const Phone = styled.div`
 `;
 
 const PhoneScreen = styled.div`
-  width: ${GUEST_SCREEN_WIDTH_PX}px;
+  width: ${CUSTOMER_SCREEN_WIDTH_PX}px;
   height: ${GUEST_SCREEN_HEIGHT_PX}px;
   transform: scale(${PREVIEW_SCALE});
   transform-origin: 0 0;
