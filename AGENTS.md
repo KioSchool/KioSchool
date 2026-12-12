@@ -87,6 +87,8 @@ src/
 
 `src/` 직접 참조는 사용하지 않는다.
 
+**lodash는 함수 하나씩 부른다** — `import groupBy from 'lodash/groupBy'`. `import _ from 'lodash'`나 `import { groupBy } from 'lodash'`는 손님 화면 첫 묶음에 lodash 전체를 넣는다. 타입만 쓸 때는 `import type`으로 불러도 된다.
+
 **Import 순서:**
 1. 서드파티 라이브러리 (`react`, `react-router-dom`, `@emotion/styled` 등)
 2. `@` path alias (`@hooks/`, `@components/`, `@utils/` 등)
@@ -212,6 +214,7 @@ ESLint (`.eslintrc.cjs`):
   - 컴포넌트가 반환하는 JSX의 맨 바깥 HTML 태그·Fragment (early return 포함, `src/resources/svg/`는 제외)
   - 중첩 삼항, 삼항 결과 자리의 `??`·`||` (`a || b ? x : y`처럼 조건 자리는 허용)
   - `src/`·`../` import, 공통 컴포넌트 밖의 `Styled` 접두사
+  - `lodash` 전체 import (`import type`은 허용)
   - import 순서(서드파티 → `@` 별칭 → 같은 폴더). `eslint --fix`와 커밋 때 lint-staged가 자동으로 맞춘다
   - 훅 호출 규칙 (early return 뒤에 훅을 부르는 것 등)
   - styled 안 배치 순서(일반 속성 → `colFlex`/`rowFlex` → mediaQuery)와 flex 믹스인 앞 빈 줄
