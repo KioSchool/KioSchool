@@ -1,4 +1,4 @@
-import _ from 'lodash';
+import groupBy from 'lodash/groupBy';
 import { Product, ProductCategory } from '@@types/index';
 
 export const DEFAULT_CATEGORY_KEY = 'category_default';
@@ -13,7 +13,7 @@ export interface ProductCategoryGroup {
 
 // key는 손님 화면에서 카테고리 배지가 스크롤해 갈 메뉴 묶음의 이름으로 쓴다.
 export const groupProductsByCategory = (categories: ProductCategory[], products: Product[]): ProductCategoryGroup[] => {
-  const productsByCategoryId = _.groupBy<Product>(products, (product) => product.productCategory?.id);
+  const productsByCategoryId = groupBy<Product>(products, (product) => product.productCategory?.id);
   const groups = categories
     .filter((category) => productsByCategoryId[category.id])
     .map((category) => ({ key: `category_${category.id}`, title: category.name, products: productsByCategoryId[category.id] }));
