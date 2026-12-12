@@ -44,6 +44,11 @@ const restrictedImportPaths = {
     allowTypeImports: true,
     message: "lodash 전체를 부르지 않는다. 손님 화면 첫 묶음에 lodash 전체가 들어간다. import groupBy from 'lodash/groupBy'처럼 함수 하나씩 부른다.",
   },
+  lodashFp: {
+    name: 'lodash/fp',
+    allowTypeImports: true,
+    message: "lodash/fp도 lodash 전체를 부른다. import groupBy from 'lodash/groupBy'처럼 함수 하나씩 부른다.",
+  },
 };
 
 const restrictedImportPatterns = {
