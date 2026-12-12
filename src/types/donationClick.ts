@@ -23,6 +23,8 @@ export interface DonationClickBucket {
   key: string | null;
   clicks: number;
   ratio: number;
+  // API #63에서 생겼다. 운영 API가 아직 없을 때도 화면이 뜨도록 없을 수 있게 둔다.
+  depositedClicks?: number;
 }
 
 export interface DonationClickWorkspaceItem {
@@ -41,6 +43,8 @@ export interface CustomerDonationClickStats {
   daily: DonationClickDailyPoint[];
   byAmount: DonationClickBucket[];
   byMethod: DonationClickBucket[];
+  // depositedClicks와 같이 API #63부터 내려온다.
+  byVariant?: DonationClickBucket[];
   byNoteIndex: DonationClickBucket[];
   topWorkspaces: DonationClickWorkspaceItem[];
 }

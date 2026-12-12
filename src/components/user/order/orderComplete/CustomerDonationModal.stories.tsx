@@ -45,7 +45,7 @@ const meta: Meta<typeof CustomerDonationModal> = {
 export default meta;
 type Story = StoryObj<typeof CustomerDonationModal>;
 
-// 자동으로 열린다. 캐릭터 + 앵커링 문구 + "오늘 12명이 응원해줬어요".
+// 자동으로 열린다. 아래에서 올라오는 창 + 금액·송금 방법 고르기 + "오늘 12명이 응원해줬어요".
 export const 기본: Story = {};
 
 // 오늘 후원자 0명 → DONATION_COUNT_EMPTY_TEXT를 카운터 자리에 노출.
@@ -53,40 +53,31 @@ export const 카운터_없음: Story = {
   args: { initialTodayCount: 0 },
 };
 
-// 계좌이체 경로: method는 훅 내부 상태라 args로 못 넣는다. play에서 세그먼트를 눌러 도달시킨다.
-export const 계좌이체: Story = {
+// 송금 방법은 훅 내부 상태라 args로 못 넣는다. play에서 카카오페이 칸을 눌러 버튼 글이 바뀌는 것을 본다.
+export const 카카오페이: Story = {
   play: async () => {
-    const segment = await screen.findByRole('button', { name: '계좌이체' });
-    await userEvent.click(segment);
+    await userEvent.click(await screen.findByRole('radio', { name: '카카오페이' }));
   },
 };
 
-// 후원 이력이 있으면 인라인 트리거가 "고마워요 ✓" 상태로 뜨고 모달은 자동으로 열리지 않는다.
+// 후원 이력이 있으면 아래 알약이 '응원해 주셔서 고마워요'로 뜨고 창은 자동으로 열리지 않는다.
 export const 후원_완료_트리거: Story = {
   decorators: [withStore({ donatedAt: 1_700_000_000_000 })],
 };
 
-// 토스로 보낸 직후 감사 화면 (축하 + 임팩트 + N번째).
-export const 감사_토스: Story = {
+// 보낸 직후 감사 화면 (엄지 캐릭터 + N번째 + 닫기).
+export const 감사: Story = {
   play: async () => {
     const send = await screen.findByRole('button', { name: /원 보내기$/ });
     await userEvent.click(send);
   },
 };
 
-// 계좌번호 복사 직후 감사 화면 (계좌 유지 + 안내, "고마워요!" 아님).
-export const 감사_계좌: Story = {
-  play: async () => {
-    await userEvent.click(await screen.findByRole('button', { name: '계좌이체' }));
-    await userEvent.click(await screen.findByRole('button', { name: '계좌번호 복사하기' }));
-  },
-};
-
-// 이미 후원한 사람이 ✓ 트리거를 눌렀을 때 → 폼이 아니라 recap 감사 화면.
+// 이미 후원한 사람이 알약을 눌렀을 때 → 고르기 화면이 아니라 감사 화면.
 export const 후원_완료_리캡: Story = {
   decorators: [withStore({ donatedAt: 1_700_000_000_000 })],
   play: async () => {
-    await userEvent.click(await screen.findByRole('button', { name: '✓ 응원해주셔서 고마워요' }));
+    await userEvent.click(await screen.findByRole('button', { name: '응원해 주셔서 고마워요' }));
   },
 };
 

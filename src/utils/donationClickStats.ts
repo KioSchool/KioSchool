@@ -1,34 +1,47 @@
 import { match } from 'ts-pattern';
-import { DONATION_NOTE_MESSAGES } from '@constants/data/customerDonationCopy';
 import { formatCurrency } from '@utils/formatNumber';
 
-export type DonationClickAxis = 'amount' | 'method' | 'noteIndex';
+export type DonationClickAxis = 'amount' | 'method' | 'variant' | 'noteIndex';
 
 export const DONATION_CLICK_AXIS_LABEL: Record<DonationClickAxis, string> = {
   amount: '금액',
   method: '송금 수단',
-  noteIndex: '안내 문구',
+  variant: '후원 창',
+  noteIndex: '안내 문구 (가운데 창)',
 };
 
 export const DONATION_METHOD_LABEL: Record<string, string> = {
   toss: '토스',
+  kakaopay: '카카오페이',
   account: '계좌이체',
 };
 
+// 클릭 기록의 variant. 창 모양을 바꿀 때 id를 바꿔 전후를 나눠 본다.
+const DONATION_VARIANT_LABEL: Record<string, string> = {
+  anchor: '가운데 창',
+  'anchor-sheet': '아래 창',
+};
+
 const UNRECORDED_LABEL = '미기록';
-// 계좌이체는 손님이 뱅킹 앱에서 금액을 직접 입력해 amount가 null로 기록된다.
+// 예전 계좌이체는 손님이 뱅킹 앱에서 금액을 직접 입력해 amount가 null로 기록됐다.
 const UNKNOWN_AMOUNT_LABEL = '계좌이체 (금액 알 수 없음)';
-const NOTE_LINE_BREAK = '\n';
+// 예전 창에서 orderId로 돌려 보이던 문구. 지난 클릭의 noteIndex 라벨로만 쓴다.
+const DONATION_NOTE_MESSAGES: readonly string[] = ['무료 주문 앱 키오스쿨이 멈추지 않고 돌아가도록', '대학 축제를 더 편하게!', '보내주신 마음은'];
 
 function resolveNoteLabel(key: string): string {
   const index = Number(key);
   const message = DONATION_NOTE_MESSAGES[index];
   if (!message) return `문구 ${index + 1}`;
-  return `문구 ${index + 1} · ${message.split(NOTE_LINE_BREAK)[0]}`;
+  return `문구 ${index + 1} · ${message}`;
 }
 
 function resolveMethodLabel(key: string): string {
   if (key in DONATION_METHOD_LABEL) return DONATION_METHOD_LABEL[key];
+  return key;
+}
+
+function resolveVariantLabel(key: string): string {
+  if (key in DONATION_VARIANT_LABEL) return DONATION_VARIANT_LABEL[key];
   return key;
 }
 
@@ -57,6 +70,7 @@ export function resolveDonationClickBucketLabel(axis: DonationClickAxis, key: st
   return match(axis)
     .with('amount', () => formatCurrency(Number(key)))
     .with('method', () => resolveMethodLabel(key))
+    .with('variant', () => resolveVariantLabel(key))
     .with('noteIndex', () => resolveNoteLabel(key))
     .exhaustive();
 }
