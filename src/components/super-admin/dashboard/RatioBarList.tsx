@@ -11,6 +11,7 @@ export interface RatioBarItem {
   label: string;
   count: number;
   ratio: number;
+  detail?: string;
 }
 
 const Card = styled.div`
@@ -55,6 +56,12 @@ const Figure = styled.div`
   flex-shrink: 0;
   gap: 6px;
   ${rowFlex({ align: 'center' })}
+`;
+
+const Detail = styled.span`
+  font-size: 12px;
+  font-weight: 600;
+  color: ${Color.GREEN};
 `;
 
 const Count = styled.span`
@@ -107,6 +114,7 @@ function RatioBarList({ items, unit }: RatioBarListProps) {
           <RowHeader>
             <Label title={item.label}>{item.label}</Label>
             <Figure>
+              {item.detail && <Detail>{item.detail}</Detail>}
               <Count>
                 {formatNumber(item.count)}
                 {unit}
