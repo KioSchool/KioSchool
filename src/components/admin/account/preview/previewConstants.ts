@@ -1,10 +1,10 @@
+import { CUSTOMER_SCREEN_WIDTH_PX } from '@constants/layout';
 import { OrderProduct } from '@@types/index';
 
-export const SCREEN_WIDTH = 390;
 export const SCREEN_HEIGHT = 844;
 export const PHONE_INNER_WIDTH = 207;
 export const PHONE_INNER_HEIGHT = 447;
-export const PREVIEW_SCALE = PHONE_INNER_WIDTH / SCREEN_WIDTH;
+export const PREVIEW_SCALE = PHONE_INNER_WIDTH / CUSTOMER_SCREEN_WIDTH_PX;
 
 export const LABEL_ROW_HEIGHT = 32;
 export const COLUMN_GAP = 10;

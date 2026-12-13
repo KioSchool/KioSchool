@@ -43,4 +43,14 @@ export const getPayButtonCaption = (method: PaymentMethod | null) => {
   return null;
 };
 
+export const getBillPayButtonLabel = (method: PaymentMethod | null, amount: number) => {
+  if (method === PaymentMethod.TOSS || method === PaymentMethod.KAKAOPAY) return `${PAY_METHOD_STYLE[method].label}로 ${amount.toLocaleString()}원 보내기`;
+  return PAY_METHOD_PROMPT;
+};
+
+export const getBillPayButtonCaption = (method: PaymentMethod | null) => {
+  if (method === PaymentMethod.TOSS || method === PaymentMethod.KAKAOPAY) return `누르면 ${PAY_METHOD_STYLE[method].label}가 열리고 금액이 채워져요`;
+  return null;
+};
+
 export const NO_ACCOUNT_MESSAGE = '주점이 아직 계좌를 등록하지 않았어요';

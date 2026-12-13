@@ -5,7 +5,11 @@ import { Table } from '@@types/index';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { TABLE_GRID_CELL_PX, TRAY_DROPPABLE_ID } from '@constants/layout';
+import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
 import DraggableTableCard from './DraggableTableCard';
+
+const TRAY_PADDING_PX = 12;
+const CARD_RADIUS_PX = 12;
 
 const Container = styled.div<{ isOver: boolean }>`
   width: 100%;
@@ -14,7 +18,7 @@ const Container = styled.div<{ isOver: boolean }>`
   border: 1px solid ${({ isOver }) => (isOver ? Color.KIO_ORANGE : Color.BORDER_GREY)};
   border-radius: 16px;
   background-color: ${({ isOver }) => (isOver ? Color.KIO_ORANGE_FAINT : Color.WHITE)};
-  padding: 12px;
+  padding: ${TRAY_PADDING_PX}px;
   gap: 10px;
   transition: border-color 0.15s ease-in-out, background-color 0.15s ease-in-out;
   ${colFlex()};
@@ -69,7 +73,10 @@ const ListArea = styled.div`
   ${colFlex({ justify: 'center' })};
 `;
 
+// 스크롤 영역은 카드 밖으로 퍼지는 온보딩 펄스 링을 자른다 — 트레이 안쪽 여백만큼 넓혀 링이 보이게 한다
 const CardList = styled.div`
+  margin: -${TRAY_PADDING_PX}px;
+  padding: ${TRAY_PADDING_PX}px;
   gap: ${TRAY_LIST_GAP_PX}px;
   flex-wrap: wrap;
   max-height: ${TRAY_MAX_ROWS * TABLE_GRID_CELL_PX + (TRAY_MAX_ROWS - 1) * TRAY_LIST_GAP_PX}px;
@@ -82,6 +89,11 @@ const CardSlot = styled.div`
   height: ${TABLE_GRID_CELL_PX}px;
 `;
 
+const CardHighlight = styled(OnboardingActionHighlight)`
+  width: 100%;
+  height: 100%;
+`;
+
 const EmptyText = styled.div`
   font-size: 13px;
   color: ${Color.GREY};
@@ -89,10 +101,11 @@ const EmptyText = styled.div`
 
 interface UnplacedTableTrayProps {
   tables: Table[];
+  highlightTableId: number | undefined;
   onResetAll: () => void;
 }
 
-function UnplacedTableTray({ tables, onResetAll }: UnplacedTableTrayProps) {
+function UnplacedTableTray({ tables, highlightTableId, onResetAll }: UnplacedTableTrayProps) {
   const { setNodeRef, isOver } = useDroppable({ id: TRAY_DROPPABLE_ID });
 
   return (
@@ -113,7 +126,9 @@ function UnplacedTableTray({ tables, onResetAll }: UnplacedTableTrayProps) {
           <CardList>
             {tables.map((table) => (
               <CardSlot key={table.id}>
-                <DraggableTableCard table={table} />
+                <CardHighlight active={table.id === highlightTableId} borderRadius={CARD_RADIUS_PX}>
+                  <DraggableTableCard table={table} />
+                </CardHighlight>
               </CardSlot>
             ))}
           </CardList>

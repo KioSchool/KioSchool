@@ -20,6 +20,7 @@ export const ORDER_ROUTES = {
   ORDER_WAIT: '/order-wait',
   ORDER_COMPLETE: '/order-complete',
   ORDER_HISTORY: '/order-history',
+  BILL_PAY: '/bill-pay',
 } as const;
 
 export const ADMIN_ROUTES = {
@@ -29,6 +30,7 @@ export const ADMIN_ROUTES = {
 
   WORKSPACE: '/admin/workspace/:workspaceId',
   WORKSPACE_EDIT: '/admin/workspace/:workspaceId/edit',
+  WORKSPACE_PAYMENT_MODE: '/admin/workspace/:workspaceId/payment',
 
   ORDER_REALTIME: '/admin/workspace/:workspaceId/order/realtime',
   TABLE_REALTIME: '/admin/workspace/:workspaceId/table/realtime',
@@ -66,6 +68,9 @@ export const SUPER_ADMIN_ROUTES = {
 export const TEST_ROUTES = {
   SENTRY_TEST: '/sentry-test',
 } as const;
+
+// 열 때 API를 부르지 않는 화면이라 서버가 내려가도 그대로 보여 주고 서버 상태도 확인하지 않는다
+export const SERVER_INDEPENDENT_ROUTES: readonly string[] = [USER_ROUTES.HOME, USER_ROUTES.INFO, USER_ROUTES.CONTACT, USER_ROUTES.PRIVACY, USER_ROUTES.DEMO];
 
 export const DEMO_STEP_PARAM = 'step';
 

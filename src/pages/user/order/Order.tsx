@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createSearchParams, useNavigate, useSearchParams } from 'react-router-dom';
 import styled from '@emotion/styled';
-import _ from 'lodash';
+import groupBy from 'lodash/groupBy';
+import keyBy from 'lodash/keyBy';
 import { useAtomValue } from 'jotai';
 import CategoryBadgesContainer from '@components/user/order/CategoryBadgesContainer';
 import useWorkspace from '@hooks/user/useWorkspace';
@@ -13,6 +14,7 @@ import { Color } from '@resources/colors';
 import OrderImageSlider from '@components/user/order/OrderImageSlider';
 import OrderStickyNavBar from '@components/user/order/OrderStickyNavBar';
 import WorkspaceNotice from '@components/user/order/WorkspaceNotice';
+import { OrderDescription, OrderHeader, OrderTitle } from '@components/user/order/orderMenuStyles';
 import { userCategoriesAtom, userOrderBasketAtom, userProductsAtom, userWorkspaceAtom } from '@jotai/user/atoms';
 import { calculateBasketTotalAmount, productsToGaItems } from '@utils/orderBasket';
 import { saveOrderPageHistoryIndex } from '@utils/orderPageHistory';
@@ -34,30 +36,6 @@ const StickyHeader = styled.div`
   z-index: 1000;
 `;
 
-const Header = styled.div`
-  width: 100%;
-  min-height: 120px;
-  word-break: keep-all;
-  gap: 7px;
-  ${colFlex({ justify: 'center', align: 'center' })}
-`;
-
-const Title = styled.div`
-  color: ${Color.TEXT_STRONG};
-  font-size: 24px;
-  font-weight: 700;
-  text-align: center;
-`;
-
-const Description = styled.div`
-  padding: 0 24px;
-  font-size: 15px;
-  line-height: 1.45;
-  color: ${Color.TEXT_SUBTLE};
-  text-align: center;
-  white-space: pre-wrap;
-`;
-
 function Order() {
   const workspace = useAtomValue(userWorkspaceAtom);
   const isShowNotice = workspace.notice.length > 0;
@@ -65,9 +43,9 @@ function Order() {
   const rawProducts = useAtomValue(userProductsAtom);
   const sellableProducts = rawProducts.filter((it) => it.status === ProductStatus.SELLING);
 
-  const productsByCategoryId = _.groupBy<Product>(sellableProducts, (product) => product.productCategory?.id);
+  const productsByCategoryId = groupBy<Product>(sellableProducts, (product) => product.productCategory?.id);
 
-  const productsMap = _.keyBy(rawProducts, 'id');
+  const productsMap = keyBy(rawProducts, 'id');
 
   const [searchParams] = useSearchParams();
   const workspaceId = searchParams.get('workspaceId');
@@ -118,10 +96,10 @@ function Order() {
     <Container className={'order-container'}>
       <OrderImageSlider images={workspace.images} />
 
-      <Header ref={headerRef}>
-        <Title>{workspace.name}</Title>
-        <Description>{workspace.description}</Description>
-      </Header>
+      <OrderHeader ref={headerRef}>
+        <OrderTitle>{workspace.name}</OrderTitle>
+        <OrderDescription>{workspace.description}</OrderDescription>
+      </OrderHeader>
 
       <OrderStickyNavBar showNavBar={showNavBar} workspaceName={workspace.name} />
 

@@ -1,12 +1,12 @@
 import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
-import { PaymentMethod } from '@@types/index';
 import { DEMO_TABLE_NUMBER, DEMO_WORKSPACE } from '@constants/data/demo/demoSeed';
 import OrderItemsCard from '@components/user/order/wait/OrderItemsCard';
 import OrderWaitHeader from '@components/user/order/wait/OrderWaitHeader';
 import { demoStateAtom } from '@jotai/user/demoAtoms';
 import { Color } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';
+import { getRemittanceMethod } from '@utils/payMethods';
 import DemoGuestNavBar from './DemoGuestNavBar';
 
 const Container = styled.div`
@@ -42,7 +42,7 @@ function DemoGuestWait() {
       <DemoGuestNavBar showNavBar={true} workspaceName={DEMO_WORKSPACE.name} tableNo={DEMO_TABLE_NUMBER} />
       {order && (
         <SubContainer>
-          <OrderWaitHeader method={order.paymentMethod ?? PaymentMethod.BANK_TRANSFER} amount={order.totalPrice} />
+          <OrderWaitHeader method={getRemittanceMethod(order.paymentMethod)} amount={order.totalPrice} />
           <OrderItemsCard orderProducts={order.orderProducts} totalPrice={order.totalPrice} />
         </SubContainer>
       )}

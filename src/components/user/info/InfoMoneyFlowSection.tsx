@@ -9,7 +9,7 @@ import { LandingInner, LandingSection } from '@styles/landingStyles';
 
 const MONEY_NOTES = [
   { title: '키오스쿨은 돈을 받지 않아요', description: '중간에 보관하는 돈이 없고, 키오스쿨에 내는 수수료도 없습니다.' },
-  { title: '운영진은 확인만 하면 돼요', description: '입금자명을 확인하고 체크를 누르면 손님 화면도 주문 완료로 바뀝니다.' },
+  { title: '운영진은 확인만 하면 돼요', description: "입금자명을 확인하고 '결제 확인'을 누르면 손님 화면도 주문 완료로 바뀝니다." },
 ];
 
 const Flow = styled.div`

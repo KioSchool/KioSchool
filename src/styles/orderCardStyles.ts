@@ -71,6 +71,26 @@ export const CardFooter = styled.div`
   ${rowFlex({ justify: 'space-between', align: 'end' })}
 `;
 
+// 카드에 마우스를 올리면 CardContainer가 안쪽 요소를 전부 주황으로 칠하므로 버튼만 흰 바탕으로 뒤집는다
+export const OrderAcceptButton = styled.button`
+  height: 24px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: ${Color.WHITE};
+  background-color: ${Color.KIO_ORANGE};
+  cursor: pointer;
+
+  div:hover > div > && {
+    color: ${Color.KIO_ORANGE};
+    background-color: ${Color.WHITE};
+  }
+`;
+
 export const CheckIcon = styled(RiCheckboxCircleFill)`
   width: 20px;
   height: 20px;

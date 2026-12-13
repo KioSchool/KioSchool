@@ -3,6 +3,8 @@
   <head>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@kfonts/line-seed-sans-kr@0.1.0/index.min.css">
     <meta charset="utf-8" />
+    <!-- API 요청이 withCredentials라서 자격 증명 연결로 열어야 그 연결을 재사용한다 -->
+    <link rel="preconnect" href="%VITE_API_BASE_URL%" crossorigin="use-credentials" />
     <meta name="naver-site-verification" content="1af88f1f8485f61824dd14cbf4759c9ce29d713d" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />

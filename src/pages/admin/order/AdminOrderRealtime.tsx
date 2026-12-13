@@ -9,7 +9,7 @@ import { colFlex, rowFlex } from '@styles/flexStyles';
 import AppContainer from '@components/common/container/AppContainer';
 import { OrderStatus, RIGHT_SIDEBAR_ACTION } from '@@types/index';
 import TitledOrderStatusList from '@components/admin/order/realtime/TitledOrderStatusList';
-import { adminOrdersAtom } from '@jotai/admin/atoms';
+import { adminOrdersAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
 import { externalSidebarAtom } from '@jotai/atoms';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import { GA_EVENT } from '@constants/analytics';
@@ -18,6 +18,23 @@ import RightSidebarModal from '@components/common/modal/RightSidebarModal';
 import OrderByProductList from '@components/admin/order/realtime/OrderByProductList';
 import TableUsageSummary from '@components/admin/order/realtime/TableUsageSummary';
 import { useWakeLock } from '@hooks/useWakeLock';
+
+const PREPAID_COLUMN_TEXT = {
+  notPaidTitle: '주문 완료',
+  notPaidDescription: '주문이 완료되었으나, 결제가 아직 확인되지 않은 상태입니다.',
+  paidTitle: '결제 완료',
+  paidDescription:
+    '결제가 확인되어 현재 조리 중인 주문입니다. 왼쪽부터 오래된 주문 순으로 표시됩니다. 주문 후 15분이 지나면 주황, 25분이 지나면 빨강으로 표시됩니다.',
+  productSummarySubtitle: '*결제 완료 주문만 표시됩니다.',
+};
+
+const POSTPAID_COLUMN_TEXT = {
+  notPaidTitle: '새 주문',
+  notPaidDescription: "손님이 넣은 주문입니다. '주문 받기'를 누르면 조리 중으로 넘어갑니다. 계산은 손님이 나갈 때 테이블 관리에서 합니다.",
+  paidTitle: '조리 중',
+  paidDescription: '받은 주문입니다. 왼쪽부터 오래된 주문 순으로 표시됩니다. 주문 후 15분이 지나면 주황, 25분이 지나면 빨강으로 표시됩니다.',
+  productSummarySubtitle: '*받은 주문만 표시됩니다.',
+};
 
 const ListContainer = styled.div`
   width: 95%;
@@ -46,6 +63,8 @@ function AdminOrderRealtime() {
   const { fetchProducts } = useAdminProducts(workspaceId);
 
   const orders = useAtomValue(adminOrdersAtom);
+  const workspace = useAtomValue(adminWorkspaceAtom);
+  const columnText = workspace.workspaceSetting?.usePostpaid ? POSTPAID_COLUMN_TEXT : PREPAID_COLUMN_TEXT;
   const notPaidOrders = orders.filter((order) => order.status === OrderStatus.NOT_PAID);
   const paidOrders = orders.filter((order) => order.status === OrderStatus.PAID);
   const servedOrders = orders.filter((order) => order.status === OrderStatus.SERVED);
@@ -62,7 +81,7 @@ function AdminOrderRealtime() {
     setExternalSidebar({
       location,
       title: '실시간 상품별 주문량',
-      subtitle: '*결제 완료 주문만 표시됩니다.',
+      subtitle: columnText.productSummarySubtitle,
       action: RIGHT_SIDEBAR_ACTION.OPEN,
       content: <OrderByProductList />,
     });
@@ -83,17 +102,10 @@ function AdminOrderRealtime() {
         <TitledOrderStatusList
           orders={notPaidOrders}
           orderStatus={OrderStatus.NOT_PAID}
-          title={'주문 완료'}
-          description={'주문이 완료되었으나, 결제가 아직 확인되지 않은 상태입니다.'}
+          title={columnText.notPaidTitle}
+          description={columnText.notPaidDescription}
         />
-        <TitledOrderStatusList
-          orders={paidOrders}
-          orderStatus={OrderStatus.PAID}
-          title={'결제 완료'}
-          description={
-            '결제가 확인되어 현재 조리 중인 주문입니다. 왼쪽부터 오래된 주문 순으로 표시됩니다. 주문 후 15분이 지나면 주황, 25분이 지나면 빨강으로 표시됩니다.'
-          }
-        />
+        <TitledOrderStatusList orders={paidOrders} orderStatus={OrderStatus.PAID} title={columnText.paidTitle} description={columnText.paidDescription} />
         <TitledOrderStatusList orders={servedOrders} orderStatus={OrderStatus.SERVED} title={'서빙 완료'} description={'서빙이 완료된 주문입니다.'} />
         <RightSidebarModal useExternalControl={{ location }} />
       </ListContainer>

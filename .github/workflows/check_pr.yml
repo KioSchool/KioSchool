@@ -31,6 +31,10 @@ jobs:
       - name: Check ESLint
         run: yarn eslint src
 
+      # Docker가 필요한 실행(yarn e2e)은 빼고, e2e 코드의 린트와 타입만 본다
+      - name: Check E2E code
+        run: yarn eslint e2e --ext .ts && yarn tsc -p e2e/tsconfig.json
+
   check-pr-title:
     name: Check PR title
     runs-on: ubuntu-latest

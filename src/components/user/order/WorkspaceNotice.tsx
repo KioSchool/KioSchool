@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { RiArrowDownSLine } from '@remixicon/react';
 import { Color } from '@resources/colors';
@@ -13,7 +14,7 @@ const Container = styled.div<{ expanded: boolean }>`
   ${colFlex({ align: 'center' })}
 `;
 
-const NoticeContent = styled.div<{ expanded: boolean }>`
+const NoticeContent = styled.div<{ expanded: boolean; highlighted: boolean }>`
   width: 100%;
   height: ${({ expanded }) => (expanded ? 'auto' : '100%')};
   box-sizing: border-box;
@@ -21,6 +22,12 @@ const NoticeContent = styled.div<{ expanded: boolean }>`
   border-radius: 12px;
   overflow: hidden;
   padding: 2px 12px 2px 16px;
+  ${({ highlighted }) =>
+    highlighted &&
+    css`
+      outline: 2px solid ${Color.KIO_ORANGE};
+      outline-offset: -2px;
+    `}
   ${({ expanded }) => rowFlex({ justify: 'space-between', align: expanded ? 'end' : 'center' })}
 `;
 
@@ -54,9 +61,10 @@ const ToggleIcon = styled(RiArrowDownSLine, {
 
 interface WorkspaceNoticeProps {
   notice: string;
+  highlighted?: boolean;
 }
 
-function WorkspaceNotice({ notice }: WorkspaceNoticeProps) {
+function WorkspaceNotice({ notice, highlighted = false }: WorkspaceNoticeProps) {
   const [expanded, setExpanded] = useState(false);
 
   const toggleExpand = () => {
@@ -65,7 +73,7 @@ function WorkspaceNotice({ notice }: WorkspaceNoticeProps) {
 
   return (
     <Container expanded={expanded}>
-      <NoticeContent expanded={expanded}>
+      <NoticeContent expanded={expanded} highlighted={highlighted}>
         <Notice expanded={expanded}>{notice}</Notice>
         <ToggleIcon expanded={expanded} onClick={toggleExpand} />
       </NoticeContent>

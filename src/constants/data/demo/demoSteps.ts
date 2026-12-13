@@ -26,7 +26,7 @@ export const DEMO_STEPS: DemoStep[] = [
   { chapter: 0, device: 'admin', adminPage: 'table', guide: "7번 테이블에 손님이 앉았어요. 운영진 화면에서 7번 테이블을 골라 '사용 시작'을 눌러 주세요" },
   { chapter: 1, device: 'guest', adminPage: 'table', guide: '이제 손님 폰에서 메뉴를 골라 담고 주문해 보세요' },
   { chapter: 1, device: 'guest', adminPage: 'table', guide: '송금 수단을 고르고 이름을 적어 보내 보세요. 실제로 돈이 나가지는 않아요' },
-  { chapter: 2, device: 'admin', adminPage: 'orders', guide: '주문이 들어왔어요. 7번 테이블 주문의 ✓를 눌러 입금을 확인해 주세요' },
+  { chapter: 2, device: 'admin', adminPage: 'orders', guide: "주문이 들어왔어요. 7번 테이블 주문의 '결제 확인'을 눌러 주세요" },
   { chapter: 2, device: 'admin', adminPage: 'orders', guide: '손님 폰이 주문 완료로 바뀌었어요. 주문을 열어 서빙 완료로 바꿔 보세요' },
   { chapter: 3, device: 'admin', adminPage: 'table', guide: '손님이 조금 더 있고 싶대요. 7번 테이블 이용 시간을 늘려 보세요' },
   { chapter: 3, device: 'admin', adminPage: 'table', guide: "손님이 나갔어요. '사용 종료'를 눌러 다음 손님을 받을 준비를 해 주세요" },

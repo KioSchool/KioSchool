@@ -10,8 +10,9 @@ import { externalSidebarAtom } from '@jotai/atoms';
 import { normalizeAccountNumber } from '@utils/formatNumber';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import { RIGHT_SIDEBAR_ACTION } from '@@types/index';
-import { ACCOUNT_INFO, ACCOUNT_REGISTER_PAY_APP_HINT, ACCOUNT_REGISTER_RESULT } from '@constants/data/accountData';
+import { ACCOUNT_HOLDER_MANUAL, ACCOUNT_INFO, ACCOUNT_REGISTER_PAY_APP_HINT, ACCOUNT_REGISTER_RESULT } from '@constants/data/accountData';
 import { Color } from '@resources/colors';
+import AccountHolderField from './AccountHolderField';
 
 const Container = styled.div`
   width: 100%;
@@ -61,7 +62,9 @@ function RegisterAccount() {
   const { fetchBanks, registerAccount } = useAdminUser();
   const banks = useAtomValue(adminBanksAtom);
   const accountNumberRef = useRef<HTMLInputElement>(null);
+  const accountHolderRef = useRef<HTMLInputElement>(null);
   const [selectedBankId, setSelectedBankId] = useState<string>('');
+  const [isHolderInputVisible, setIsHolderInputVisible] = useState(false);
 
   const setExternalSidebar = useSetAtom(externalSidebarAtom);
 
@@ -90,6 +93,7 @@ function RegisterAccount() {
 
   const handleReset = () => {
     setSelectedBankId('');
+    setIsHolderInputVisible(false);
 
     if (accountNumberRef.current) {
       accountNumberRef.current.value = '';
@@ -113,7 +117,14 @@ function RegisterAccount() {
       accountNumberRef.current.value = accountNumber;
     }
 
-    const response = await registerAccount(Number(selectedBankId), accountNumber);
+    const accountHolder = accountHolderRef.current?.value.trim();
+
+    if (isHolderInputVisible && !accountHolder) {
+      alert(ACCOUNT_HOLDER_MANUAL.EMPTY_ALERT);
+      return;
+    }
+
+    const response = await registerAccount(Number(selectedBankId), accountNumber, accountHolder, () => setIsHolderInputVisible(true));
 
     if (response) {
       alert(
@@ -142,6 +153,7 @@ function RegisterAccount() {
             onChange={handleAccountNumberChange}
           />
         </InputColContainer>
+        {isHolderInputVisible && <AccountHolderField inputRef={accountHolderRef} />}
       </InputContainer>
       <BottomContainer>
         <PayAppHint>{ACCOUNT_REGISTER_PAY_APP_HINT}</PayAppHint>

@@ -1,19 +1,10 @@
-import styled from '@emotion/styled';
 import { useSetAtom } from 'jotai';
 import { Order } from '@@types/index';
 import useFormattedTime from '@hooks/useFormattedTime';
 import useDemoPayUndoToast from '@hooks/user/useDemoPayUndoToast';
 import { demoStateAtom } from '@jotai/user/demoAtoms';
-import { CardContainer, CardFooter, CardText, CheckIcon, DescriptionContainer, OrderInfoContainer, TableNumberBadge } from '@styles/orderCardStyles';
+import { CardContainer, CardFooter, CardText, DescriptionContainer, OrderAcceptButton, OrderInfoContainer, TableNumberBadge } from '@styles/orderCardStyles';
 import { extractMinFromDate } from '@utils/formatDate';
-
-const CheckButton = styled.button`
-  padding: 0;
-  border: 0;
-  background: none;
-  line-height: 0;
-  cursor: pointer;
-`;
 
 interface DemoNotPaidOrderCardProps {
   order: Order;
@@ -37,9 +28,9 @@ function DemoNotPaidOrderCard({ order }: DemoNotPaidOrderCardProps) {
       </OrderInfoContainer>
       <CardFooter>
         <TableNumberBadge>{`테이블 ${order.tableNumber}`}</TableNumberBadge>
-        <CheckButton type="button" aria-label="결제 확인" data-demo-focus={`order-check-${order.id}`} onClick={() => confirmPayment(order)}>
-          <CheckIcon />
-        </CheckButton>
+        <OrderAcceptButton type="button" data-demo-focus={`order-check-${order.id}`} onClick={() => confirmPayment(order)}>
+          결제 확인
+        </OrderAcceptButton>
       </CardFooter>
     </CardContainer>
   );
