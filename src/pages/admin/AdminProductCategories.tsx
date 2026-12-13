@@ -72,8 +72,11 @@ function AdminProductCategories() {
   const navigate = useNavigate();
   const { addCategory } = useAdminProducts(workspaceId);
   const categoryInputRef = useRef<HTMLInputElement>(null);
+  const isAddingRef = useRef(false);
 
   const addCategoryHandler = async () => {
+    if (isAddingRef.current) return;
+
     const userInput = categoryInputRef.current?.value;
 
     if (!userInput) {
@@ -81,7 +84,11 @@ function AdminProductCategories() {
       return;
     }
 
-    const isAdded = await addCategory(userInput);
+    // 등록이 끝날 때까지 막아 두지 않으면 연달아 눌렀을 때 같은 카테고리가 두 번 생긴다
+    isAddingRef.current = true;
+    const isAdded = await addCategory(userInput).finally(() => {
+      isAddingRef.current = false;
+    });
     if (isAdded && categoryInputRef.current) categoryInputRef.current.value = '';
   };
 
