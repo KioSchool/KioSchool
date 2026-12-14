@@ -1,4 +1,4 @@
-﻿import { ChangeEvent, useEffect, useReducer } from 'react';
+﻿import { ChangeEvent, useEffect, useReducer, useRef } from 'react';
 import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
 import { colFlex, rowFlex } from '@styles/flexStyles';
@@ -88,6 +88,7 @@ function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onD
   };
 
   const [state, dispatch] = useReducer(reducer, initialState);
+  const isSubmittingRef = useRef(false);
 
   useEffect(() => {
     if (initialValues) {
@@ -103,6 +104,8 @@ function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onD
   const isPriceNumeric = (price: string | number) => /^\d+$/.test(String(price).trim());
 
   const handleSubmit = async () => {
+    if (isSubmittingRef.current) return;
+
     if (!state.name || !state.description) {
       alert('상품 이름 및 설명을 입력해주세요');
       return;
@@ -142,7 +145,13 @@ function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onD
       productCategoryId: state.productCategory?.id,
     };
 
-    await onSubmit(formData, state.image?.file);
+    // 저장이 끝날 때까지 막아 두지 않으면 연달아 눌렀을 때 같은 상품이 두 번 등록된다
+    isSubmittingRef.current = true;
+    try {
+      await onSubmit(formData, state.image?.file);
+    } finally {
+      isSubmittingRef.current = false;
+    }
   };
 
   const onImageChange = (event: ChangeEvent<HTMLInputElement>) => {

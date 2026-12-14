@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
@@ -7,26 +7,24 @@ import NewCommonButton from '@components/common/button/NewCommonButton';
 import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
 import OrderViewTabs from '@components/admin/order/table-manage/detail/OrderViewTabs';
 import { PAY_METHOD_STYLE } from '@constants/data/payMethods';
-import useAdminUser from '@hooks/admin/useAdminUser';
+import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
 import useConfirm from '@hooks/useConfirm';
 import { MODAL_ROOT_KEY } from '@hooks/useModal';
-import { adminUserAtom } from '@jotai/admin/atoms';
+import { adminWorkspaceAtom } from '@jotai/admin/atoms';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { expandButtonStyle } from '@styles/buttonStyles';
 import { calculateDuration, formatKoreanTime } from '@utils/formatDate';
 import { formatCurrency } from '@utils/formatNumber';
-import { getAvailablePayMethods, isPayApp } from '@utils/payMethods';
-import { BillDiscount, getBillMenuLines, getBillOrders, getBillPayUrl, getDiscountTotal, getOrdersTotal, ORDER_VIEW, OrderView } from '@utils/tableBill';
+import { getAvailablePayMethods, getWorkspaceOwnerAccount } from '@utils/payMethods';
+import { getBillMenuLines, getBillOrders, getBillPayUrl, getOrdersTotal, ORDER_VIEW, OrderView } from '@utils/tableBill';
 import { Account, Order, OrderSession } from '@@types/index';
 import TableBillMenuList from './TableBillMenuList';
 import TableBillOrderList from './TableBillOrderList';
-import TableBillDiscountSection from './TableBillDiscountSection';
 import TableBillQrBox from './TableBillQrBox';
 import TableBillQrModal from './TableBillQrModal';
 
 const ORDER_LIST_HEIGHT_PX = 256;
-const BANK_COPY_LABEL = '계좌 복사';
 
 const Layer = styled.div``;
 
@@ -94,15 +92,6 @@ const ListBox = styled.div`
   ${colFlex()}
 `;
 
-const SubTotal = styled.div`
-  padding-top: 8px;
-  border-top: 1px dashed ${Color.BORDER_GREY};
-  font-size: 13px;
-  font-weight: 700;
-  color: ${Color.TEXT_SUBTLE};
-  ${rowFlex({ justify: 'space-between', align: 'center' })}
-`;
-
 const TotalBox = styled.div`
   padding: 14px 16px;
   border-radius: 12px;
@@ -130,7 +119,7 @@ const Footer = styled.div`
 
 const getPayMethodsText = (account: Account | null) =>
   getAvailablePayMethods(account)
-    .map((method) => (isPayApp(method) ? PAY_METHOD_STYLE[method].label : BANK_COPY_LABEL))
+    .map((method) => PAY_METHOD_STYLE[method].label)
     .join(' · ');
 
 interface TableBillModalProps {
@@ -144,17 +133,14 @@ interface TableBillModalProps {
 }
 
 function TableBillModal({ workspaceId, tableNumber, session, orders, onClose, onSettle, highlightSettle = false }: TableBillModalProps) {
-  const { fetchAdminUser } = useAdminUser();
-  const account = useAtomValue(adminUserAtom).account;
+  const { fetchWorkspace } = useAdminWorkspace();
+  const account = getWorkspaceOwnerAccount(useAtomValue(adminWorkspaceAtom), workspaceId);
   const [view, setView] = useState<OrderView>(ORDER_VIEW.MENU);
-  const [discounts, setDiscounts] = useState<BillDiscount[]>([]);
   const [isQrExpanded, setIsQrExpanded] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
-  const nextDiscountIdRef = useRef(0);
 
-  const billOrders = getBillOrders(orders);
-  const orderTotal = getOrdersTotal(billOrders);
-  const total = orderTotal - getDiscountTotal(discounts);
+  const billOrders = getBillOrders(orders, session.id);
+  const total = getOrdersTotal(billOrders);
   const totalText = formatCurrency(total);
   const payUrl = getBillPayUrl(workspaceId, tableNumber, total);
   const methodsText = getPayMethodsText(account);
@@ -162,7 +148,6 @@ function TableBillModal({ workspaceId, tableNumber, session, orders, onClose, on
   const title = `${tableNumber}번 테이블 계산서`;
   const usedTime = calculateDuration(new Date(session.createdAt), new Date());
   const description = `${formatKoreanTime(session.createdAt)}부터 · ${usedTime} 이용 · 주문 ${billOrders.length}건`;
-  const subTotalLabel = view === ORDER_VIEW.ORDER ? '주문 합계' : '메뉴 합계';
 
   const { ConfirmModal: SettleConfirmModal, confirm: confirmSettle } = useConfirm({
     title: `${tableNumber}번 테이블 계산을 끝낼까요?`,
@@ -172,20 +157,10 @@ function TableBillModal({ workspaceId, tableNumber, session, orders, onClose, on
   });
 
   useEffect(() => {
-    fetchAdminUser();
+    fetchWorkspace(workspaceId).catch(() => undefined);
   }, []);
 
-  const handleAddDiscount = (reason: string, amount: number) => {
-    nextDiscountIdRef.current += 1;
-    const id = nextDiscountIdRef.current;
-    setDiscounts((prev) => [...prev, { id, reason, amount }]);
-  };
-
-  const handleRemoveDiscount = (id: number) => {
-    setDiscounts((prev) => prev.filter((discount) => discount.id !== id));
-  };
-
-  // 공용 확인창이 계산서보다 아래 층에 떠서, 확인하는 동안 계산서를 숨겨 두고 취소하면 할인까지 그대로 다시 보여 준다
+  // 공용 확인창이 계산서보다 아래 층에 떠서, 확인하는 동안 계산서를 숨겨 두고 취소하면 그대로 다시 보여 준다
   const handleSettle = async () => {
     setIsConfirming(true);
     const confirmed = await confirmSettle();
@@ -211,12 +186,7 @@ function TableBillModal({ workspaceId, tableNumber, session, orders, onClose, on
                 {view === ORDER_VIEW.ORDER && <TableBillOrderList orders={billOrders} />}
                 {view === ORDER_VIEW.MENU && <TableBillMenuList lines={getBillMenuLines(billOrders)} />}
               </ListBox>
-              <SubTotal>
-                <span>{subTotalLabel}</span>
-                <span>{formatCurrency(orderTotal)}</span>
-              </SubTotal>
             </Section>
-            <TableBillDiscountSection discounts={discounts} maxAmount={total} onAdd={handleAddDiscount} onRemove={handleRemoveDiscount} />
             <TotalBox>
               <TotalLabel>총액</TotalLabel>
               <TotalAmount>{totalText}</TotalAmount>

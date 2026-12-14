@@ -10,6 +10,8 @@ import { GA_EVENT } from '@constants/analytics';
 import { API_ERROR_CODES } from '@constants/errorCodes';
 import { adminUserAtom, adminBanksAtom, adminWorkspacesAtom } from '@jotai/admin/atoms';
 import { USER_ROUTES } from '@constants/routes';
+import { PRIVACY_POLICY_EFFECTIVE_DATE } from '@constants/data/privacyPolicy';
+import type { PrivacyConsentValue } from '@constants/data/privacyConsentData';
 
 function useAdminUser() {
   const { adminApi } = useApi();
@@ -23,6 +25,16 @@ function useAdminUser() {
       .get('/user')
       .then((res) => setAdminUser(res.data))
       .catch((error) => console.error('Failed to fetch adminUser:', error));
+  };
+
+  const recordPrivacyConsent = (consent: PrivacyConsentValue) => {
+    return adminApi
+      .post<User>('/user/privacy-consent', {
+        ageOver14: consent.ageOver14,
+        privacyConsent: consent.privacyConsent,
+        privacyPolicyVersion: PRIVACY_POLICY_EFFECTIVE_DATE,
+      })
+      .then((res) => setAdminUser(res.data));
   };
 
   const fetchWorkspaces = () => {
@@ -123,6 +135,7 @@ function useAdminUser() {
     createWorkspaces,
     leaveWorkspace,
     fetchAdminUser,
+    recordPrivacyConsent,
     withdraw,
     fetchBanks,
     registerAccount,

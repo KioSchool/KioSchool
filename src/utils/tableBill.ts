@@ -19,24 +19,17 @@ export interface MenuLine {
   amount: number;
 }
 
-export interface BillDiscount {
-  id: number;
-  reason: string;
-  amount: number;
-}
-
 export const isPostpaidOrder = (order: Order) => order.paymentMethod === POSTPAID_PAYMENT_METHOD;
 
 export const getAcceptButtonLabel = (isPostpaid: boolean) => (isPostpaid ? '주문 받기' : '결제 확인');
 
 const isCountedOrder = (order: Order) => order.status !== OrderStatus.CANCELLED;
 
-// 선불로 이미 송금한 주문은 계산서에 넣지 않는다
-export const getBillOrders = (orders: Order[]) => orders.filter((order) => isCountedOrder(order) && isPostpaidOrder(order));
+// 선불로 이미 송금한 주문은 계산서에 넣지 않는다. 다른 이용(세션)의 주문이 섞여 들어와도 걸러낸다
+export const getBillOrders = (orders: Order[], orderSessionId: number) =>
+  orders.filter((order) => order.orderSession?.id === orderSessionId && isCountedOrder(order) && isPostpaidOrder(order));
 
 export const getOrdersTotal = (orders: Order[]) => orders.reduce((sum, order) => sum + order.totalPrice, 0);
-
-export const getDiscountTotal = (discounts: BillDiscount[]) => discounts.reduce((sum, discount) => sum + discount.amount, 0);
 
 export function summarizeMenuLines(orders: Order[]): MenuLine[] {
   const lines = new Map<number, MenuLine>();

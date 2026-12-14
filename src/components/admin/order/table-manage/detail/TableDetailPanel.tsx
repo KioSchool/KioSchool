@@ -88,8 +88,8 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
   const workspace = useAtomValue(adminWorkspaceAtom);
   const setting = workspace?.workspaceSetting;
   const [isBillOpen, setIsBillOpen] = useState(false);
-  const billOrders = getBillOrders(orders);
-  const hasBill = Boolean(session) && billOrders.length > 0;
+  const billOrders = session ? getBillOrders(orders, session.id) : [];
+  const hasBill = billOrders.length > 0;
   const { practiceStep, isPracticeSession, endPracticeSession } = useOnboardingPractice(workspaceId);
   const { markPracticeSessionStarted } = useOnboardingProgress();
   const isPracticeTable = practiceStep > 0 && table.tableNumber === PRACTICE_TABLE_NUMBER;

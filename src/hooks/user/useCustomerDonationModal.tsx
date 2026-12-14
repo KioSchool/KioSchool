@@ -3,7 +3,7 @@ import { useAtom } from 'jotai';
 import { donationCardDismissedAtAtom, donationDonatedAtAtom } from '@jotai/user/atoms';
 import useApi from '@hooks/useApi';
 import { reportDonationCardEvent } from '@utils/donationCardAnalytics';
-import { DEFAULT_DONATION_AMOUNT, DONATION_NOTE_MESSAGES, DonationCopy, donationNoteIndex, pickCopyVariant } from '@constants/data/customerDonationCopy';
+import { DEFAULT_DONATION_AMOUNT, DEFAULT_DONATION_METHOD, DonationCopy, DonationMethod, pickCopyVariant } from '@constants/data/customerDonationCopy';
 
 const HOURS_PER_DAY = 24;
 const MINUTES_PER_HOUR = 60;
@@ -15,9 +15,6 @@ const TODAY_COUNT_ENDPOINT = '/donations/customer-clicks/today-count';
 const RECORD_CLICK_ENDPOINT = '/donations/customer-clicks';
 
 type DonationView = 'donate' | 'thanks';
-export type DonationMethod = 'toss' | 'account';
-
-const DEFAULT_DONATION_METHOD: DonationMethod = 'toss';
 
 interface TodayCountResponse {
   todayCount: number;
@@ -28,8 +25,7 @@ interface RecordClickBody {
   workspaceId: number | null;
   variant: string;
   method: DonationMethod;
-  noteIndex: number;
-  amount: number | null;
+  amount: number;
 }
 
 interface UseCustomerDonationModalParams {
@@ -45,7 +41,6 @@ interface UseCustomerDonationModalResult {
   view: DonationView;
   justDonated: boolean;
   copy: DonationCopy;
-  note: string;
   amount: number;
   todayCount: number | null;
   donationRank: number | null;
@@ -77,8 +72,6 @@ function useCustomerDonationModal({ orderId, workspaceId, eligible, initialToday
   const recordedRef = useRef(false);
 
   const copy = pickCopyVariant(orderId);
-  const noteIndex = donationNoteIndex(orderId);
-  const note = DONATION_NOTE_MESSAGES[noteIndex];
   const hasDonated = donatedAt > 0;
   const workspaceIdParam = workspaceId ?? '';
 
@@ -99,7 +92,7 @@ function useCustomerDonationModal({ orderId, workspaceId, eligible, initialToday
 
     if (!viewReportedRef.current) {
       viewReportedRef.current = true;
-      reportDonationCardEvent('donation_card_view', { variant: copy.id, note_index: noteIndex, workspace_id: workspaceIdParam });
+      reportDonationCardEvent('donation_card_view', { variant: copy.id, workspace_id: workspaceIdParam });
     }
 
     userApi
@@ -114,7 +107,7 @@ function useCustomerDonationModal({ orderId, workspaceId, eligible, initialToday
     return () => {
       controller.abort();
     };
-  }, [isOpen, eligible, copy.id, noteIndex, workspaceIdParam, userApi, initialTodayCount]);
+  }, [isOpen, eligible, copy.id, workspaceIdParam, userApi, initialTodayCount]);
 
   const selectAmount = (next: number) => {
     setAmount(next);
@@ -131,15 +124,11 @@ function useCustomerDonationModal({ orderId, workspaceId, eligible, initialToday
     setIsOpen(true);
   };
 
-  // 외부 앱의 송금 완료는 확인할 수 없으므로 앱 실행·계좌 복사 성공을 클릭 이력으로 기록한다.
+  // 외부 앱의 송금 완료는 확인할 수 없으므로 앱을 연 것을 클릭 이력으로 기록한다.
   const donate = () => {
-    // 계좌이체는 손님이 자기 뱅킹 앱에서 금액을 직접 입력한다. 우리가 관측할 수 없으니 null로 기록한다.
-    const recordedAmount = method === 'account' ? null : amount;
-
     reportDonationCardEvent('donation_card_click', {
       variant: copy.id,
-      note_index: noteIndex,
-      amount: recordedAmount,
+      amount,
       workspace_id: workspaceIdParam,
       donation_method: method,
     });
@@ -156,8 +145,7 @@ function useCustomerDonationModal({ orderId, workspaceId, eligible, initialToday
       workspaceId: workspaceId ? Number(workspaceId) : null,
       variant: copy.id,
       method,
-      noteIndex,
-      amount: recordedAmount,
+      amount,
     };
 
     userApi
@@ -181,7 +169,7 @@ function useCustomerDonationModal({ orderId, workspaceId, eligible, initialToday
   // GA donation_card_dismiss는 '요청' 화면을 닫을 때만 이탈로 본다. 감사 화면 닫기는 이탈이 아니다.
   const dismiss = () => {
     if (view === 'donate') {
-      reportDonationCardEvent('donation_card_dismiss', { variant: copy.id, note_index: noteIndex, workspace_id: workspaceIdParam });
+      reportDonationCardEvent('donation_card_dismiss', { variant: copy.id, workspace_id: workspaceIdParam, donation_method: method, amount });
     }
     setDismissedAt(Date.now());
     setIsOpen(false);
@@ -193,7 +181,6 @@ function useCustomerDonationModal({ orderId, workspaceId, eligible, initialToday
     view,
     justDonated,
     copy,
-    note,
     amount,
     todayCount,
     donationRank,

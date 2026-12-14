@@ -239,6 +239,7 @@ function AdminTableRealtime() {
           onPositionChange={clearConflict}
           isSaving={isSavingLayout}
           conflictedPosition={conflictedPosition}
+          needsLayoutOnboarding={needsTableLayoutOnboarding}
         />
       );
     }

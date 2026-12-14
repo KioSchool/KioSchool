@@ -1,91 +1,94 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import styled from '@emotion/styled';
-import useAuthentication from '@hooks/useAuthentication';
-import { REDIRECT_URL_PARAM, sanitizeRedirectUrl } from '@utils/redirectUrl';
-import AppContainer from '@components/common/container/AppContainer';
-import { colFlex, rowFlex } from '@styles/flexStyles';
-import { mobileMediaQuery } from '@styles/globalStyles';
-import NewAppInput from '@components/common/input/NewAppInput';
-import LinkLabel from '@components/common/label/LinkLabel';
-import LegalLinks from '@components/common/footer/LegalLinks';
-import NewCommonButton from '@components/common/button/NewCommonButton';
+import useLoginForm from '@hooks/user/useLoginForm';
+import AuthField from '@components/user/auth/AuthField';
+import AuthFormError from '@components/user/auth/AuthFormError';
+import AuthInput from '@components/user/auth/AuthInput';
+import AuthLayout from '@components/user/auth/AuthLayout';
+import AuthSubmitButton from '@components/user/auth/AuthSubmitButton';
 import { Color } from '@resources/colors';
+import { colFlex, rowFlex } from '@styles/flexStyles';
 import { USER_ROUTES } from '@constants/routes';
 
-const ErrorContainer = styled.div`
-  height: 30px;
-  ${colFlex({ justify: 'center', align: 'center' })};
+const Form = styled.form`
+  width: 100%;
+  gap: 20px;
+  ${colFlex()}
 `;
 
-const ErrorMessage = styled.div`
-  font-size: 13px;
-  font-weight: 500;
-  color: ${Color.KIO_ORANGE};
+const SubmitArea = styled.div`
+  width: 100%;
+  margin-top: 8px;
+  gap: 12px;
+  ${colFlex({ align: 'center' })}
 `;
 
-const LinkContainer = styled.div`
-  gap: 10px;
-  ${rowFlex({ justify: 'center', align: 'center' })};
+const LinkRow = styled.nav`
+  margin-top: 20px;
+  gap: 12px;
+  ${rowFlex({ justify: 'center', align: 'center' })}
 `;
 
-const LoginLegalLinks = styled(LegalLinks)`
-  margin-top: 24px;
-`;
+const SubLink = styled(Link)`
+  color: ${Color.TEXT_SUBTLE};
+  font-size: 14px;
+  text-decoration: none;
 
-const SubmitButton = styled(NewCommonButton)`
-  ${mobileMediaQuery} {
-    width: 100%;
-    max-width: calc(100vw - 32px);
+  &:hover {
+    color: ${Color.TEXT_STRONG};
+    text-decoration: underline;
   }
 `;
 
+const Separator = styled.span`
+  color: ${Color.DISABLED_GREY};
+  font-size: 12px;
+`;
+
 function Login() {
-  const { login, isLoggedIn } = useAuthentication();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const userIdInputRef = useRef<HTMLInputElement>(null);
-  const userPasswordInputRef = useRef<HTMLInputElement>(null);
-  const [errorMessage, setErrorMessage] = useState<string>('');
-
-  const redirectTo = sanitizeRedirectUrl(searchParams.get(REDIRECT_URL_PARAM));
-
-  useEffect(() => {
-    if (isLoggedIn()) navigate(redirectTo ?? USER_ROUTES.HOME);
-  }, []);
-
-  const handleSubmit = () => {
-    const userId = userIdInputRef.current?.value;
-    const userPassword = userPasswordInputRef.current?.value;
-    if (!userId || !userPassword) {
-      setErrorMessage('아이디와 비밀번호를 입력해주세요.');
-      return;
-    }
-
-    login(userId, userPassword, redirectTo);
-  };
+  const { values, notes, formError, changeValue, submit } = useLoginForm();
 
   return (
-    <AppContainer useFlex={colFlex({ justify: 'center', align: 'center' })} customGap={'20px'} useTitle={false} useFullHeight={true}>
-      <>
-        <NewAppInput id={'userId'} ref={userIdInputRef} label={'아이디'} placeholder={'아이디를 입력해주세요.'} autoFocus={true} />
-        <NewAppInput
-          id={'password'}
-          ref={userPasswordInputRef}
-          label={'비밀번호'}
-          type={'password'}
-          enterHandler={handleSubmit}
-          placeholder={'비밀번호를 입력해주세요.'}
-        />
-        <ErrorContainer>{errorMessage && <ErrorMessage className="error-message">{errorMessage}</ErrorMessage>}</ErrorContainer>
-        <SubmitButton onClick={handleSubmit}>로그인</SubmitButton>
-        <LinkContainer className={'button-container'}>
-          <LinkLabel text={'비밀번호 찾기'} href={USER_ROUTES.RESET_PASSWORD} />
-          <LinkLabel text={'회원가입 하기'} href={USER_ROUTES.REGISTER} />
-        </LinkContainer>
-        <LoginLegalLinks />
-      </>
-    </AppContainer>
+    <AuthLayout title="로그인">
+      <Form onSubmit={submit} noValidate>
+        <AuthField label="아이디" htmlFor="login-id" note={notes.loginId}>
+          <AuthInput
+            id="login-id"
+            value={values.loginId}
+            onChange={changeValue('loginId')}
+            placeholder="아이디"
+            autoComplete="username"
+            autoCapitalize="none"
+            autoFocus
+            isError={notes.loginId?.kind === 'error'}
+            aria-describedby="login-id-note"
+          />
+        </AuthField>
+
+        <AuthField label="비밀번호" htmlFor="login-password" note={notes.password}>
+          <AuthInput
+            id="login-password"
+            type="password"
+            value={values.password}
+            onChange={changeValue('password')}
+            placeholder="비밀번호"
+            autoComplete="current-password"
+            isError={notes.password?.kind === 'error'}
+            aria-describedby="login-password-note"
+          />
+        </AuthField>
+
+        <SubmitArea>
+          {formError && <AuthFormError role="alert">{formError}</AuthFormError>}
+          <AuthSubmitButton type="submit">로그인</AuthSubmitButton>
+        </SubmitArea>
+      </Form>
+      <LinkRow aria-label="계정 찾기와 가입">
+        <SubLink to={USER_ROUTES.RESET_PASSWORD}>비밀번호 찾기</SubLink>
+        <Separator aria-hidden="true">|</Separator>
+        <SubLink to={USER_ROUTES.REGISTER}>회원가입</SubLink>
+      </LinkRow>
+    </AuthLayout>
   );
 }
 

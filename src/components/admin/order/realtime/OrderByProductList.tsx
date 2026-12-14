@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import styled from '@emotion/styled';
-import _ from 'lodash';
+import keyBy from 'lodash/keyBy';
 import { useAtomValue } from 'jotai';
 import { OrderStatus } from '@@types/index';
 import { adminOrdersAtom, adminProductsAtom } from '@jotai/admin/atoms';
@@ -91,7 +91,7 @@ function OrderByProductList() {
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
 
   const paidOrders = orders.filter((order) => order.status === OrderStatus.PAID);
-  const productMap = _.keyBy(products, 'id');
+  const productMap = keyBy(products, 'id');
   const queues = buildProductQueues(paidOrders, now);
   const selectedOrder = orders.find((order) => order.id === selectedOrderId);
 

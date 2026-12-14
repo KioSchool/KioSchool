@@ -5,7 +5,7 @@ import { Badge } from '@components/admin/account/card/accountCardStyles';
 import { Account, PaymentMethod } from '@@types/index';
 import { ADMIN_ROUTES } from '@constants/routes';
 import { PAY_METHOD_STYLE } from '@constants/data/payMethods';
-import { getPayAppState, getPayAppUrl, hasRegisteredAccount, PAY_APP_STATE, PAY_APP_STATE_LABEL } from '@utils/payMethods';
+import { getPayAppState, getPayAppUrl, hasRegisteredAccount, PAY_APP_STATE, PAY_APP_STATE_LABEL, PAY_APPS } from '@utils/payMethods';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 
@@ -50,9 +50,6 @@ const MethodChip = styled.div`
   ${rowFlex({ align: 'center' })}
 `;
 
-const PAY_APPS = [PaymentMethod.TOSS, PaymentMethod.KAKAOPAY];
-const BANK_COPY_LABEL = '계좌 복사';
-
 interface PaymentAccountSummaryProps {
   account: Account | null;
 }
@@ -60,7 +57,7 @@ interface PaymentAccountSummaryProps {
 function PaymentAccountSummary({ account }: PaymentAccountSummaryProps) {
   const navigate = useNavigate();
   const hasAccount = hasRegisteredAccount(account);
-  const bankCopyState = getPayAppState(hasAccount, hasAccount);
+  const bankTransferState = getPayAppState(hasAccount, hasAccount);
 
   return (
     <Card>
@@ -80,8 +77,8 @@ function PaymentAccountSummary({ account }: PaymentAccountSummaryProps) {
           );
         })}
         <MethodChip>
-          {BANK_COPY_LABEL}
-          <Badge active={bankCopyState === PAY_APP_STATE.ON}>{PAY_APP_STATE_LABEL[bankCopyState]}</Badge>
+          {PAY_METHOD_STYLE[PaymentMethod.BANK_TRANSFER].label}
+          <Badge active={bankTransferState === PAY_APP_STATE.ON}>{PAY_APP_STATE_LABEL[bankTransferState]}</Badge>
         </MethodChip>
       </Methods>
       <NewCommonButton size="sm" color="blue_gray" onClick={() => navigate(ADMIN_ROUTES.REGISTER_ACCOUNT)}>

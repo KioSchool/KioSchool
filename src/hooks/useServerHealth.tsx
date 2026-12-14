@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react';
-import { userApi } from '@apis/userApi';
-import { HEALTH_CHECK_PATH } from '@constants/network';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import axios from 'axios';
+import { API_TIMEOUT_MS, HEALTH_CHECK_PATH } from '@constants/network';
+import { SERVER_INDEPENDENT_ROUTES } from '@constants/routes';
+import { URLS } from '@constants/urls';
 
 interface ServerHealthStatus {
   isServerHealthy: boolean;
@@ -16,9 +19,12 @@ function getServerErrorMessage(error: any): string {
 }
 
 function useServerHealth() {
+  const { pathname } = useLocation();
+  const isServerRequired = !SERVER_INDEPENDENT_ROUTES.includes(pathname);
+  const hasCheckedRef = useRef(false);
   const [status, setStatus] = useState<ServerHealthStatus>({
     isServerHealthy: true,
-    isChecking: true,
+    isChecking: false,
     error: null,
   });
 
@@ -26,8 +32,10 @@ function useServerHealth() {
     try {
       setStatus((prev) => ({ ...prev, isChecking: true }));
 
-      await userApi.get(HEALTH_CHECK_PATH, {
-        timeout: 10000,
+      // userApi를 쓰면 실패 때 인터셉터 프로브가 health를 한 번 더 부르고, 0.5초가 넘으면 로딩 모달도 띄운다
+      await axios.get(`${URLS.API.USER}${HEALTH_CHECK_PATH}`, {
+        withCredentials: true,
+        timeout: API_TIMEOUT_MS,
         validateStatus: (statusCode) => statusCode < 500,
       });
 
@@ -58,11 +66,15 @@ function useServerHealth() {
   };
 
   useEffect(() => {
+    if (!isServerRequired || hasCheckedRef.current) return;
+
+    hasCheckedRef.current = true;
     checkServerHealth();
-  }, []);
+  }, [isServerRequired]);
 
   return {
     ...status,
+    isServerHealthy: status.isServerHealthy || !isServerRequired,
     checkServerHealth,
     manualRetry,
   };

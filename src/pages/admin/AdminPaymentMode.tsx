@@ -12,15 +12,16 @@ import PaymentAccountSummary from '@components/admin/payment/PaymentAccountSumma
 import PaymentModeSaveNotice from '@components/admin/payment/PaymentModeSaveNotice';
 import OnboardingStepHint from '@components/admin/workspace/onboarding/OnboardingStepHint';
 import { ONBOARDING_STEP } from '@components/admin/workspace/onboarding/onboardingData';
-import useAdminUser from '@hooks/admin/useAdminUser';
 import useAdminWorkspace from '@hooks/admin/useAdminWorkspace';
 import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
 import useConfirm from '@hooks/useConfirm';
-import { adminTablesAtom, adminUserAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
+import { adminTablesAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
+import { POSTPAID_LABEL, PREPAID_LABEL } from '@constants/data/paymentMethod';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { notifyActionFailure } from '@utils/actionFailure';
 import { isOnboardingActive, isOnboardingStepCompleted } from '@utils/onboarding';
+import { getWorkspaceOwnerAccount } from '@utils/payMethods';
 import { getAdminWorkspacePath } from '@constants/routes';
 
 const Content = styled.div`
@@ -56,9 +57,6 @@ const Options = styled.div`
   ${rowFlex({ align: 'stretch' })}
 `;
 
-const PREPAID_LABEL = '선불';
-const POSTPAID_LABEL = '후불';
-
 const getToPrepaidDescription = (inUseTableCount: number) => {
   if (inUseTableCount === 0) return '새 주문부터 송금을 받아요.';
   return `사용 중인 테이블 ${inUseTableCount}개는 나갈 때 계산서로 받고, 새 주문부터 송금을 받아요.`;
@@ -84,11 +82,10 @@ const getSwitchConfirmText = (toPostpaid: boolean, inUseTableCount: number) => {
 
 function AdminPaymentMode() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
-  const { fetchAdminUser } = useAdminUser();
   const { fetchWorkspace, fetchWorkspaceTables, updateWorkspacePostpaidSetting } = useAdminWorkspace();
   const workspace = useAtomValue(adminWorkspaceAtom);
   const tables = useAtomValue(adminTablesAtom);
-  const account = useAtomValue(adminUserAtom).account;
+  const account = getWorkspaceOwnerAccount(workspace, workspaceId);
   const navigate = useNavigate();
   const { progress, markPaymentSaved } = useOnboardingProgress();
   const savedPostpaid = Boolean(workspace.workspaceSetting?.usePostpaid);
@@ -110,7 +107,6 @@ function AdminPaymentMode() {
   const { ConfirmModal: SwitchConfirmModal, confirm: confirmSwitch } = useConfirm(getSwitchConfirmText(usePostpaid, inUseTableCount));
 
   useEffect(() => {
-    fetchAdminUser();
     fetchWorkspace(workspaceId).catch(() => undefined);
     fetchWorkspaceTables(workspaceId).catch(() => undefined);
   }, []);

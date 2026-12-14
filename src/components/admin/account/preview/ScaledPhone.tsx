@@ -1,8 +1,9 @@
 import { ReactNode } from 'react';
 import styled from '@emotion/styled';
 import { colFlex } from '@styles/flexStyles';
+import { CUSTOMER_SCREEN_WIDTH_PX } from '@constants/layout';
 import { Color } from '@resources/colors';
-import { PHONE_INNER_HEIGHT, PHONE_INNER_WIDTH, PREVIEW_SCALE, SCREEN_HEIGHT, SCREEN_WIDTH } from './previewConstants';
+import { PHONE_INNER_HEIGHT, PHONE_INNER_WIDTH, PREVIEW_SCALE, SCREEN_HEIGHT } from './previewConstants';
 
 const Phone = styled.div`
   box-sizing: border-box;
@@ -23,7 +24,7 @@ const PhoneScreen = styled.div`
 `;
 
 const Scaled = styled.div`
-  width: ${SCREEN_WIDTH}px;
+  width: ${CUSTOMER_SCREEN_WIDTH_PX}px;
   height: ${SCREEN_HEIGHT}px;
   transform: scale(${PREVIEW_SCALE});
   transform-origin: top left;
