@@ -35,7 +35,6 @@ const ComponentContainer = styled(ItemContainer)`
 `;
 
 const ComponentText = styled(ItemText)`
-  height: 20px;
   font-size: 11px;
   color: ${({ $isServed }) => ($isServed ? Color.DISABLED_GREY : Color.TEXT_SUBTLE)};
 

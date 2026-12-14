@@ -7,9 +7,9 @@ import OrderModalProductButtons from './OrderModalProductButtons';
 
 const List = styled.div`
   width: 100%;
-  padding: 8px 0 4px 80px;
+  padding: 12px 0 8px 80px;
   box-sizing: border-box;
-  gap: 6px;
+  gap: 12px;
   ${colFlex()}
 `;
 
