@@ -53,7 +53,7 @@ function DemoActions() {
         {step} / {DEMO_STEPS.length}
       </Count>
       <NextCell>
-        <OnboardingActionHighlight active={isClosing} borderRadius={LANDING_BUTTON_RADIUS_PX}>
+        <OnboardingActionHighlight active={isClosing} borderRadius={LANDING_BUTTON_RADIUS_PX} showGuide={false}>
           <LandingButton label={label} variant={variant} onClick={handleClick} />
         </OnboardingActionHighlight>
       </NextCell>

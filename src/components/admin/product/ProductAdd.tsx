@@ -5,8 +5,10 @@ import { adminWorkspaceAtom } from '@jotai/admin/atoms';
 import { externalSidebarAtom } from '@jotai/atoms';
 import { ProductStateType, ProductType, RIGHT_SIDEBAR_ACTION, SetProductRequest } from '@@types/index';
 import useAdminProducts from '@hooks/admin/useAdminProducts';
+import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
 import { getAdminWorkspacePath } from '@constants/routes';
 import { notifyActionFailure } from '@utils/actionFailure';
+import { isOnboardingActive } from '@utils/onboarding';
 import ProductForm from './ProductForm';
 import SetProductForm from './set/SetProductForm';
 
@@ -19,6 +21,7 @@ function ProductAdd({ productType = ProductType.SINGLE, onClose }: ProductAddPro
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const setExternalSidebar = useSetAtom(externalSidebarAtom);
   const workspace = useAtomValue(adminWorkspaceAtom);
+  const { progress } = useOnboardingProgress();
   const navigate = useNavigate();
   const { addProduct, addSetProduct, fetchCategories, fetchProducts } = useAdminProducts(workspaceId);
 
@@ -41,7 +44,7 @@ function ProductAdd({ productType = ProductType.SINGLE, onClose }: ProductAddPro
     }
 
     const submitData = { ...formData, workspaceId };
-    const shouldRedirectToOnboarding = workspace.isOnboarding && Boolean(workspaceId);
+    const shouldRedirectToOnboarding = isOnboardingActive(workspace, progress) && Boolean(workspaceId);
 
     return addProduct(submitData, file)
       .then(() => fetchProducts())

@@ -1,9 +1,11 @@
 import styled from '@emotion/styled';
 import { RiInformationLine } from '@remixicon/react';
 import { useAtomValue } from 'jotai';
+import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
 import { adminTablesAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
 import { Color } from '@resources/colors';
 import { rowFlex } from '@styles/flexStyles';
+import { isOnboardingActive } from '@utils/onboarding';
 import { getTableStatus, TABLE_STATUS } from '@utils/tableStatus';
 
 const ICON_SIZE_PX = 18;
@@ -39,9 +41,10 @@ const Strong = styled.strong`
 function TableSessionGuideBanner() {
   const workspace = useAtomValue(adminWorkspaceAtom);
   const tables = useAtomValue(adminTablesAtom);
+  const { progress } = useOnboardingProgress();
   const hasNoTableInUse = tables.length > 0 && tables.every((table) => getTableStatus(table) === TABLE_STATUS.EMPTY);
 
-  if (workspace.isOnboarding) return null;
+  if (isOnboardingActive(workspace, progress)) return null;
   if (!hasNoTableInUse) return null;
 
   return (
