@@ -8,6 +8,9 @@ import { areOrdersEquivalent } from '@utils/memoCompareFunction';
 import useFormattedTime from '@hooks/useFormattedTime';
 import useModal from '@hooks/useModal';
 import usePayOrderWithUndo from '@hooks/admin/usePayOrderWithUndo';
+import usePracticeStepOrder from '@hooks/admin/usePracticeStepOrder';
+import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
+import { PRACTICE_STEP } from '@utils/onboardingPractice';
 import { extractMinFromDate } from '@utils/formatDate';
 import { getAcceptButtonLabel, isPostpaidOrder } from '@utils/tableBill';
 import { CardContainer, OrderInfoContainer, DescriptionContainer, CardFooter, CardText, TableNumberBadge, OrderAcceptButton } from '@styles/orderCardStyles';
@@ -25,6 +28,7 @@ function NotPaidOrderCard({ order }: OrderCardProps) {
   const { confirmPayment } = usePayOrderWithUndo(workspaceId);
   const delayMinutes = useFormattedTime<number>({ date: order.createdAt, formatter: extractMinFromDate });
   const { isModalOpen, openModal, closeModal } = useModal();
+  const isPracticeStepOrder = usePracticeStepOrder(workspaceId);
 
   const checkClickHandler = () => {
     confirmPayment(order);
@@ -49,9 +53,11 @@ function NotPaidOrderCard({ order }: OrderCardProps) {
       <OrderDetailModal order={order} isModalOpen={isModalOpen} closeModal={closeModal} />
       <CardFooter>
         <TableNumberBadge>{`테이블 ${order.tableNumber}`}</TableNumberBadge>
-        <OrderAcceptButton type="button" onClick={checkClickHandler}>
-          {getAcceptButtonLabel(isPostpaidOrder(order))}
-        </OrderAcceptButton>
+        <OnboardingActionHighlight active={isPracticeStepOrder(order, PRACTICE_STEP.PAY)}>
+          <OrderAcceptButton type="button" onClick={checkClickHandler}>
+            {getAcceptButtonLabel(isPostpaidOrder(order))}
+          </OrderAcceptButton>
+        </OnboardingActionHighlight>
       </CardFooter>
     </CardContainer>
   );
