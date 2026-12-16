@@ -94,6 +94,10 @@ export interface Product {
   createdAt: string;
   updatedAt: string;
   productCategory: ProductCategory | null;
+  // 할인 전 금액은 price + discountPrice다. 일반 상품은 null이다
+  discountPrice?: number | null;
+  // 일반 상품은 빈 배열이다
+  components?: ProductComponent[];
 }
 
 export interface AdminConditionProduct {
@@ -102,11 +106,14 @@ export interface AdminConditionProduct {
   status: ProductStatus;
 }
 
-export interface AdminSetComponent {
-  id: number;
+export interface ProductComponent {
   name: string;
   quantity: number;
   displayOrder: number;
+}
+
+export interface AdminSetComponent extends ProductComponent {
+  id: number;
   conditionProduct: AdminConditionProduct | null;
 }
 
