@@ -6,7 +6,8 @@ import { rowFlex } from '@styles/flexStyles';
 import { ProductStatus } from '@@types/index';
 
 const Container = styled.div`
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   padding: 3px;
   border-radius: 10px;
   box-sizing: border-box;
@@ -30,7 +31,7 @@ const StatusButton = styled.button<{ status: ProductStatus; isSelected: boolean 
   border-radius: 8px;
   background: ${({ isSelected }) => (isSelected ? Color.WHITE : 'transparent')};
   box-shadow: ${({ isSelected }) => (isSelected ? '0 2px 8px rgba(37, 40, 43, 0.12)' : 'none')};
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: ${({ status, isSelected }) => getStatusColor(status, isSelected)};
   white-space: nowrap;

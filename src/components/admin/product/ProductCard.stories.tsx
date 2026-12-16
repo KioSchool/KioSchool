@@ -65,6 +65,19 @@ const SET_PRODUCT: AdminProduct = {
   linkedSets: [],
 };
 
+const LINKED_SINGLE_PRODUCT: AdminProduct = {
+  ...PRODUCT,
+  type: ProductType.SINGLE,
+  originalPrice: null,
+  discountPrice: null,
+  effectiveStatus: ProductStatus.SELLING,
+  components: [],
+  linkedSets: [
+    { id: 10, name: '닭꼬치 한판 세트', effectiveStatus: ProductStatus.SELLING },
+    { id: 11, name: '분식 세트', effectiveStatus: ProductStatus.SOLD_OUT },
+  ],
+};
+
 const meta: Meta<typeof ProductCard> = {
   title: 'Components/Admin/Product/ProductCard',
   component: ProductCard,
@@ -96,6 +109,37 @@ export const Unsellable: Story = {
 
 export const AutomaticallySoldOutSet: Story = {
   args: { product: SET_PRODUCT },
+};
+
+export const SetWithLinkedMenus: Story = {
+  args: {
+    product: {
+      ...SET_PRODUCT,
+      effectiveStatus: ProductStatus.SELLING,
+      components: [
+        { id: 1, name: '감자튀김', quantity: 1, displayOrder: 0, conditionProduct: { id: 3, name: '감자튀김', status: ProductStatus.SELLING } },
+        { id: 2, name: '닭꼬치', quantity: 2, displayOrder: 1, conditionProduct: null },
+      ],
+    },
+  },
+};
+
+export const SetWithoutLinkedMenu: Story = {
+  args: {
+    product: {
+      ...SET_PRODUCT,
+      effectiveStatus: ProductStatus.SELLING,
+      components: SET_PRODUCT.components.map((component) => ({ ...component, conditionProduct: null })),
+    },
+  },
+};
+
+export const LinkedSingle: Story = {
+  args: { product: LINKED_SINGLE_PRODUCT },
+};
+
+export const LinkedSingleSoldOut: Story = {
+  args: { product: { ...LINKED_SINGLE_PRODUCT, status: ProductStatus.SOLD_OUT, effectiveStatus: ProductStatus.SOLD_OUT } },
 };
 
 export const LongKoreanName: Story = {
