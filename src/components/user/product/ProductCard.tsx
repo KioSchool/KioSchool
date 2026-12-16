@@ -7,39 +7,14 @@ import { css } from '@emotion/react';
 import { useSetAtom } from 'jotai';
 import { userOrderBasketAtom } from '@jotai/user/atoms';
 import { Color } from '@resources/colors';
-import { colFlex, rowFlex } from '@styles/flexStyles';
+import { rowFlex } from '@styles/flexStyles';
 import { Product, ProductStatus } from '@@types/index';
 import { trackEvent } from '@utils/analytics';
 import { GA_CURRENCY, GA_EVENT } from '@constants/analytics';
 import { productToGaItem } from '@utils/orderBasket';
+import ProductCardInfo from './ProductCardInfo';
 
 const PRODUCT_IMAGE_SIZE = 110;
-
-const getProductTextColor = (isSoldOut: boolean, color: string) =>
-  match(isSoldOut)
-    .with(true, () => Color.DISABLED_GREY)
-    .otherwise(() => color);
-
-const ProductName = styled.div<{ isSoldOut: boolean }>`
-  font-size: 16px;
-  font-weight: 700;
-  color: ${({ isSoldOut }) => getProductTextColor(isSoldOut, Color.TEXT_STRONG)};
-  line-height: 1.45;
-`;
-
-const ProductDescription = styled.div<{ isSoldOut: boolean }>`
-  font-size: 13px;
-  color: ${({ isSoldOut }) => getProductTextColor(isSoldOut, Color.TEXT_SUBTLE)};
-  line-height: 1.45;
-`;
-
-const ProductPrice = styled.div<{ isSoldOut: boolean }>`
-  padding-top: 4px;
-  font-size: 15px;
-  font-weight: 700;
-  color: ${({ isSoldOut }) => getProductTextColor(isSoldOut, Color.TEXT_DEFAULT)};
-  line-height: 1.45;
-`;
 
 const SoldOutOverlay = styled.div`
   position: absolute;
@@ -63,12 +38,6 @@ const Container = styled.div`
   width: auto;
   padding: 16px 0 24px;
   ${rowFlex({ justify: 'space-between' })}
-`;
-
-const LabelContainer = styled.div`
-  width: calc(100% - 130px);
-  gap: 3px;
-  ${colFlex({ justify: 'center', align: 'start' })}
 `;
 
 const Contents = styled.div`
@@ -214,11 +183,7 @@ function ProductCard({ product, quantity }: ProductCardProps) {
 
   return (
     <Container className="product-card-container">
-      <LabelContainer className="label-container">
-        <ProductName isSoldOut={isSoldOut}>{product.name}</ProductName>
-        <ProductDescription isSoldOut={isSoldOut}>{product.description}</ProductDescription>
-        <ProductPrice isSoldOut={isSoldOut}>{product.price.toLocaleString()}원</ProductPrice>
-      </LabelContainer>
+      <ProductCardInfo product={product} isSoldOut={isSoldOut} />
       <Contents className="image-container">
         {imgError ? (
           <ImageFallback>{product.name}</ImageFallback>
