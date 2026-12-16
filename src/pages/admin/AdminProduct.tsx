@@ -224,7 +224,7 @@ function AdminProduct() {
               ))}
             </CategoryList>
             <PreviewColumn>
-              <ProductListPreview categories={categories} products={products} />
+              <ProductListPreview products={products} />
             </PreviewColumn>
           </ContentLayout>
 

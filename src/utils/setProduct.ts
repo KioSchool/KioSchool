@@ -1,8 +1,13 @@
-import { AdminProduct, SetProductComponentRequest } from '@@types/index';
+import { AdminProduct, Product, SetProductComponentRequest } from '@@types/index';
 import { SetProductComponentFormValue, SetProductFormValue } from '@@types/setProduct';
 
 export const MIN_SET_SALE_PRICE = 1;
 export const MIN_SET_COMPONENT_QUANTITY = 1;
+
+// 손님 상품 응답의 status는 연결 메뉴 품절까지 반영한 값이다
+export function toCustomerProduct(product: AdminProduct): Product {
+  return { ...product, status: product.effectiveStatus };
+}
 
 export function parseSetPrice(value: string): number | null {
   const trimmedValue = value.trim();

@@ -204,11 +204,9 @@ function SetProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel }
             description={value.description}
             categoryName={selectedCategory?.name ?? '기본메뉴'}
             imageUrl={value.image.url}
-            originalPrice={originalPrice}
             discountPrice={discountPrice}
             salePrice={salePrice}
             components={value.components}
-            isSet
           />
         </PreviewArea>
       </Body>
