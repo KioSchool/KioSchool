@@ -154,7 +154,8 @@ export const defaultAccountValue: Account = {
   bank: defaultBankValue,
   accountNumber: '',
   accountHolder: '',
-  tossAccountUrl: '',
+  tossAccountUrl: null,
+  kakaoPayAccountUrl: null,
   id: 0,
   createdAt: '',
   updatedAt: '',
@@ -174,6 +175,7 @@ export const defaultUserValue: User = {
 export const defaultWorkspaceSetting: WorkspaceSetting = {
   useOrderSessionTimeLimit: false,
   orderSessionTimeLimitMinutes: 0,
+  usePostpaid: false,
   id: 0,
   createdAt: '',
   updatedAt: '',

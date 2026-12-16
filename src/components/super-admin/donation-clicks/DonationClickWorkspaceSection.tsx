@@ -26,7 +26,7 @@ const Card = styled.div`
 const Row = styled.div`
   width: 100%;
   padding: 10px 0;
-  border-bottom: 1px solid #f7f7f7;
+  border-bottom: 1px solid ${Color.LIGHT_GREY};
   gap: 8px;
   &:first-of-type {
     padding-top: 0;
@@ -96,7 +96,7 @@ function DonationClickWorkspaceSection({ items }: DonationClickWorkspaceSectionP
             <Rank>{index + 1}</Rank>
             <Name>{item.workspaceName ?? DELETED_WORKSPACE_LABEL}</Name>
             <Meta>
-              주문 {formatNumber(item.uniqueOrders)}건 · 토스 {formatCurrency(item.amountSum)}
+              주문 {formatNumber(item.uniqueOrders)}건 · 금액 {formatCurrency(item.amountSum)}
               {item.depositAmountSum > 0 && ` · 입금 ${formatCurrency(item.depositAmountSum)}`}
             </Meta>
             <Clicks>{formatNumber(item.clicks)}회</Clicks>

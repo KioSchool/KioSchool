@@ -1,11 +1,28 @@
 import styled from '@emotion/styled';
+import { match } from 'ts-pattern';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import { OrderStatus } from '@@types/index';
+import { OrderPaymentMethod, OrderStatus } from '@@types/index';
 import { Color } from '@resources/colors';
-import { USER_STATUS_LABELS } from '@constants/data/orderStatus';
+import { getUserStatusLabels } from '@constants/data/orderStatus';
+
+const getLabelWeight = (active: boolean) =>
+  match(active)
+    .with(true, () => 700)
+    .otherwise(() => 400);
+
+const getLabelColor = (active: boolean) =>
+  match(active)
+    .with(true, () => Color.TEXT_STRONG)
+    .otherwise(() => Color.TEXT_HINT);
+
+const getNodeBorderColor = (active: boolean) =>
+  match(active)
+    .with(true, () => Color.KIO_ORANGE)
+    .otherwise(() => Color.DISABLED_GREY);
 
 interface OrderStatusBarProps {
   status: OrderStatus;
+  paymentMethod: OrderPaymentMethod | null;
 }
 
 const Container = styled.div`
@@ -22,9 +39,9 @@ const LabelsContainer = styled.div`
 const Label = styled.div<{ active: boolean }>`
   flex: 1;
   font-size: 13px;
-  font-weight: 400;
+  font-weight: ${({ active }) => getLabelWeight(active)};
   text-align: center;
-  color: ${({ active }) => (active ? Color.BLACK : Color.GREY)};
+  color: ${({ active }) => getLabelColor(active)};
   &:first-of-type {
     text-align: left;
   }
@@ -51,7 +68,7 @@ const BaseLine = styled.div`
 
 const DashedLine = styled(BaseLine)`
   width: 100%;
-  background-image: repeating-linear-gradient(to right, #e0e0e0 0, #e0e0e0 6px, transparent 6px, transparent 8px);
+  background-image: linear-gradient(${Color.BORDER_GREY}, ${Color.BORDER_GREY});
   z-index: 1;
 `;
 
@@ -70,11 +87,11 @@ const NodeContainer = styled.div`
 `;
 
 const Node = styled.div<{ active: boolean }>`
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background-color: ${({ active }) => (active ? Color.KIO_ORANGE : Color.WHITE)};
-  border: 1px solid ${({ active }) => (active ? Color.KIO_ORANGE : '#e0e0e0')};
+  border: 1.5px solid ${({ active }) => getNodeBorderColor(active)};
   box-sizing: border-box;
 `;
 
@@ -89,14 +106,14 @@ const CancelText = styled.div`
   color: ${Color.KIO_ORANGE};
 `;
 
-const stepLabels = [OrderStatus.NOT_PAID, OrderStatus.PAID, OrderStatus.SERVED].map((status) => USER_STATUS_LABELS[status]);
+const STEP_STATUSES = [OrderStatus.NOT_PAID, OrderStatus.PAID, OrderStatus.SERVED];
 const statusMap = {
   [OrderStatus.NOT_PAID]: 0,
   [OrderStatus.PAID]: 1,
   [OrderStatus.SERVED]: 2,
 };
 
-function OrderStatusBar({ status }: OrderStatusBarProps) {
+function OrderStatusBar({ status, paymentMethod }: OrderStatusBarProps) {
   if (status === OrderStatus.CANCELLED) {
     return (
       <CancelContainer>
@@ -105,6 +122,8 @@ function OrderStatusBar({ status }: OrderStatusBarProps) {
     );
   }
 
+  const statusLabels = getUserStatusLabels(paymentMethod);
+  const stepLabels = STEP_STATUSES.map((stepStatus) => statusLabels[stepStatus]);
   const activeIndex = statusMap[status];
   const progress = activeIndex <= 0 ? 0 : (activeIndex / (stepLabels.length - 1)) * 100;
 

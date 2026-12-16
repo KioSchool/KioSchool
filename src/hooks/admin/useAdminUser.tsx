@@ -1,12 +1,17 @@
-import useApi from '@hooks/useApi';
-import { User, Workspace } from '@@types/index';
-import { trackEvent } from '@utils/analytics';
-import { getApiErrorMessage } from '@utils/apiError';
-import { GA_EVENT } from '@constants/analytics';
+import { match } from 'ts-pattern';
 import { useNavigate } from 'react-router-dom';
 import { useSetAtom } from 'jotai';
+import useApi from '@hooks/useApi';
+import { PaymentMethod, User, Workspace } from '@@types/index';
+import { trackEvent } from '@utils/analytics';
+import { notifyActionFailure } from '@utils/actionFailure';
+import { isApiErrorCode } from '@utils/apiError';
+import { GA_EVENT } from '@constants/analytics';
+import { API_ERROR_CODES } from '@constants/errorCodes';
 import { adminUserAtom, adminBanksAtom, adminWorkspacesAtom } from '@jotai/admin/atoms';
 import { USER_ROUTES } from '@constants/routes';
+import { PRIVACY_POLICY_EFFECTIVE_DATE } from '@constants/data/privacyPolicy';
+import type { PrivacyConsentValue } from '@constants/data/privacyConsentData';
 
 function useAdminUser() {
   const { adminApi } = useApi();
@@ -20,6 +25,16 @@ function useAdminUser() {
       .get('/user')
       .then((res) => setAdminUser(res.data))
       .catch((error) => console.error('Failed to fetch adminUser:', error));
+  };
+
+  const recordPrivacyConsent = (consent: PrivacyConsentValue) => {
+    return adminApi
+      .post<User>('/user/privacy-consent', {
+        ageOver14: consent.ageOver14,
+        privacyConsent: consent.privacyConsent,
+        privacyPolicyVersion: PRIVACY_POLICY_EFFECTIVE_DATE,
+      })
+      .then((res) => setAdminUser(res.data));
   };
 
   const fetchWorkspaces = () => {
@@ -36,7 +51,7 @@ function useAdminUser() {
         setWorkspaces((prev) => [...prev, res.data]);
         trackEvent(GA_EVENT.WORKSPACE_CREATED, { workspace_id: res.data.id });
       })
-      .catch((error) => alert(getApiErrorMessage(error, '주점을 생성하지 못했습니다. 잠시 후 다시 시도해 주세요.')));
+      .catch((error) => notifyActionFailure(error, '주점을 생성하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
   };
 
   const leaveWorkspace = (workspaceId: number) => {
@@ -46,19 +61,6 @@ function useAdminUser() {
         setWorkspaces((prev) => prev.filter((itm) => itm.id != workspaceId));
       })
       .catch((error) => console.error('Failed to leave workspace: ', error));
-  };
-
-  const registerTossAccount = (accountUrl: string) => {
-    return adminApi
-      .post('/toss-account', { accountUrl })
-      .then((res) => {
-        setAdminUser(res.data);
-        alert('계좌 정보가 성공적으로 저장되었습니다.');
-        return res.data;
-      })
-      .catch((error) => {
-        alert(getApiErrorMessage(error, '계좌 정보를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
-      });
   };
 
   const withdraw = (password: string) => {
@@ -74,12 +76,12 @@ function useAdminUser() {
       .get('/banks')
       .then((res) => setBanks(res.data))
       .catch((error) => {
-        alert(getApiErrorMessage(error, '은행 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'));
+        notifyActionFailure(error, '은행 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
       });
   };
 
-  const registerAccount = async (bankId: number, accountNumber: string) => {
-    const body = { bankId, accountNumber };
+  const registerAccount = async (bankId: number, accountNumber: string, accountHolder: string | undefined, onHolderLookupUnavailable: () => void) => {
+    const body = { bankId, accountNumber, accountHolder };
 
     return adminApi
       .post<User>('/account', body)
@@ -88,7 +90,12 @@ function useAdminUser() {
         return res.data;
       })
       .catch((error) => {
-        alert(getApiErrorMessage(error, '계좌를 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
+        if (isApiErrorCode(error, API_ERROR_CODES.ACCOUNT_HOLDER_LOOKUP_UNAVAILABLE)) {
+          onHolderLookupUnavailable();
+          return;
+        }
+
+        notifyActionFailure(error, '계좌를 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.');
       });
   };
 
@@ -100,31 +107,26 @@ function useAdminUser() {
         alert('계좌 삭제가 완료되었습니다.');
       })
       .catch((error) => {
-        alert(getApiErrorMessage(error, '계좌를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
+        notifyActionFailure(error, '계좌를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.');
       });
   };
 
-  const deleteTossAccount = () => {
-    adminApi
-      .delete<User>('/toss-account')
-      .then((res) => {
-        setAdminUser(res.data);
-        alert('Toss QR 정보 삭제가 완료되었습니다.');
-      })
-      .catch((error) => {
-        alert(getApiErrorMessage(error, 'Toss QR 정보를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
-      });
+  const PAY_APP_PATHS: Record<PaymentMethod.TOSS | PaymentMethod.KAKAOPAY, { on: string; off: string }> = {
+    [PaymentMethod.TOSS]: { on: '/toss-account/auto', off: '/toss-account' },
+    [PaymentMethod.KAKAOPAY]: { on: '/kakaopay-account', off: '/kakaopay-account' },
   };
 
-  const registerTossAccountAuto = () => {
-    adminApi
-      .post<User>('/toss-account/auto')
+  const setPayAppEnabled = (method: PaymentMethod.TOSS | PaymentMethod.KAKAOPAY, enabled: boolean) => {
+    const { on, off } = PAY_APP_PATHS[method];
+    const request = match(enabled)
+      .with(true, () => adminApi.post<User>(on))
+      .otherwise(() => adminApi.delete<User>(off));
+    return request
       .then((res) => {
         setAdminUser(res.data);
-        alert('토스 계좌가 자동으로 등록되었습니다.');
       })
       .catch((error) => {
-        alert(getApiErrorMessage(error, '토스 계좌를 자동으로 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
+        notifyActionFailure(error, '송금 방법을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
       });
   };
 
@@ -132,14 +134,13 @@ function useAdminUser() {
     fetchWorkspaces,
     createWorkspaces,
     leaveWorkspace,
-    registerTossAccount,
-    registerTossAccountAuto,
     fetchAdminUser,
+    recordPrivacyConsent,
     withdraw,
     fetchBanks,
     registerAccount,
     deleteAccount,
-    deleteTossAccount,
+    setPayAppEnabled,
   };
 }
 

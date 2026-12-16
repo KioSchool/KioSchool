@@ -14,6 +14,7 @@ import { getTableStatus, TABLE_STATUS } from '@utils/tableStatus';
 
 const ICON_SIZE_PX = 18;
 
+// 경고 상태는 실시간 테이블 화면의 TableSessionGuideBanner와 같은 모양이어야 한다
 const Container = styled.div<{ isWarning: boolean }>`
   box-sizing: border-box;
   width: 100%;
@@ -30,7 +31,7 @@ const Message = styled.div`
   gap: 8px;
   font-size: 13px;
   word-break: keep-all;
-  color: ${Color.TEXT_BODY};
+  color: ${Color.TEXT_SUBTLE};
   ${rowFlex({ justify: 'start', align: 'center' })}
 `;
 

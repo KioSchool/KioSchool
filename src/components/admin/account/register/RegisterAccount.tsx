@@ -1,16 +1,18 @@
-import SelectWithOptions from '@components/common/select/SelectWithOptions';
-import useAdminUser from '@hooks/admin/useAdminUser';
 import { useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
+import { useAtomValue, useSetAtom } from 'jotai';
+import SelectWithOptions from '@components/common/select/SelectWithOptions';
+import useAdminUser from '@hooks/admin/useAdminUser';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import NewAppInput from '@components/common/input/NewAppInput';
 import { adminBanksAtom } from '@jotai/admin/atoms';
 import { externalSidebarAtom } from '@jotai/atoms';
 import { normalizeAccountNumber } from '@utils/formatNumber';
-import { useAtomValue, useSetAtom } from 'jotai';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import { RIGHT_SIDEBAR_ACTION } from '@@types/index';
-import { ACCOUNT_INFO, ACCOUNT_REGISTER_RESULT } from '@constants/data/accountData';
+import { ACCOUNT_HOLDER_MANUAL, ACCOUNT_INFO, ACCOUNT_REGISTER_PAY_APP_HINT, ACCOUNT_REGISTER_RESULT } from '@constants/data/accountData';
+import { Color } from '@resources/colors';
+import AccountHolderField from './AccountHolderField';
 
 const Container = styled.div`
   width: 100%;
@@ -23,7 +25,7 @@ const Container = styled.div`
 const InputContainer = styled.div`
   width: 100%;
   gap: 10px;
-  color: #464a4d;
+  color: ${Color.TEXT_DEFAULT};
   ${colFlex({ justify: 'center', align: 'start' })};
 `;
 
@@ -45,11 +47,24 @@ const SubmitContainer = styled.div`
   ${rowFlex({ justify: 'end', align: 'center' })};
 `;
 
+const BottomContainer = styled.div`
+  width: 100%;
+  gap: 12px;
+  ${colFlex({ justify: 'center', align: 'end' })};
+`;
+
+const PayAppHint = styled.div`
+  color: ${Color.MUTED_GREY};
+  font-size: 13px;
+`;
+
 function RegisterAccount() {
   const { fetchBanks, registerAccount } = useAdminUser();
   const banks = useAtomValue(adminBanksAtom);
   const accountNumberRef = useRef<HTMLInputElement>(null);
+  const accountHolderRef = useRef<HTMLInputElement>(null);
   const [selectedBankId, setSelectedBankId] = useState<string>('');
+  const [isHolderInputVisible, setIsHolderInputVisible] = useState(false);
 
   const setExternalSidebar = useSetAtom(externalSidebarAtom);
 
@@ -78,6 +93,7 @@ function RegisterAccount() {
 
   const handleReset = () => {
     setSelectedBankId('');
+    setIsHolderInputVisible(false);
 
     if (accountNumberRef.current) {
       accountNumberRef.current.value = '';
@@ -101,7 +117,14 @@ function RegisterAccount() {
       accountNumberRef.current.value = accountNumber;
     }
 
-    const response = await registerAccount(Number(selectedBankId), accountNumber);
+    const accountHolder = accountHolderRef.current?.value.trim();
+
+    if (isHolderInputVisible && !accountHolder) {
+      alert(ACCOUNT_HOLDER_MANUAL.EMPTY_ALERT);
+      return;
+    }
+
+    const response = await registerAccount(Number(selectedBankId), accountNumber, accountHolder, () => setIsHolderInputVisible(true));
 
     if (response) {
       alert(
@@ -130,15 +153,19 @@ function RegisterAccount() {
             onChange={handleAccountNumberChange}
           />
         </InputColContainer>
+        {isHolderInputVisible && <AccountHolderField inputRef={accountHolderRef} />}
       </InputContainer>
-      <SubmitContainer>
-        <NewCommonButton onClick={handleReset} customSize={{ width: 106, height: 40 }} color="blue_gray">
-          초기화
-        </NewCommonButton>
-        <NewCommonButton onClick={registerHandler} customSize={{ width: 106, height: 40 }}>
-          편집 완료
-        </NewCommonButton>
-      </SubmitContainer>
+      <BottomContainer>
+        <PayAppHint>{ACCOUNT_REGISTER_PAY_APP_HINT}</PayAppHint>
+        <SubmitContainer>
+          <NewCommonButton onClick={handleReset} customSize={{ width: 106, height: 40 }} color="blue_gray">
+            초기화
+          </NewCommonButton>
+          <NewCommonButton onClick={registerHandler} customSize={{ width: 106, height: 40 }}>
+            편집 완료
+          </NewCommonButton>
+        </SubmitContainer>
+      </BottomContainer>
     </Container>
   );
 }

@@ -1,11 +1,13 @@
 import styled from '@emotion/styled';
-import { keyframes } from '@emotion/react';
+import { AnimatePresence, motion } from 'framer-motion';
+import useGlobalLoadingVisible from '@hooks/common/useGlobalLoadingVisible';
+import LoadingDots from '@components/common/LoadingDots';
 import { rowFlex } from '@styles/flexStyles';
-import { useAtomValue } from 'jotai';
-import { loadingCountAtom } from '@jotai/atoms';
-import { Color } from '@resources/colors';
 
-const Container = styled.div`
+const FADE_IN_SECONDS = 0.15;
+const FADE_OUT_SECONDS = 0.2;
+
+const MotionContainer = styled(motion.div)`
   z-index: 5002;
   position: fixed;
   top: 0;
@@ -17,43 +19,22 @@ const Container = styled.div`
   ${rowFlex({ justify: 'center', align: 'center' })}
 `;
 
-const bounce = keyframes`
-  0%, 80%, 100% {
-    transform: translateY(0);
-  }
-  40% {
-    transform: translateY(-20px);
-  }
-`;
-
-const DotsContainer = styled.div`
-  ${rowFlex({ justify: 'center', align: 'center' })}
-  gap: 8px;
-`;
-
-const Dot = styled.div<{ delay: number }>`
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background-color: ${Color.KIO_ORANGE};
-  animation: ${bounce} 1s infinite ease-in-out;
-  animation-delay: ${(props) => props.delay}s;
-`;
-
 function LoadingModal() {
-  const loadingCount = useAtomValue(loadingCountAtom);
-
-  if (loadingCount === 0) return null;
+  const visible = useGlobalLoadingVisible();
 
   return (
-    <Container>
-      <DotsContainer>
-        <Dot delay={0} />
-        <Dot delay={0.2} />
-        <Dot delay={0.4} />
-        <Dot delay={0.6} />
-      </DotsContainer>
-    </Container>
+    <AnimatePresence>
+      {visible && (
+        <MotionContainer
+          key="global-loading"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: FADE_IN_SECONDS, ease: 'easeOut' } }}
+          exit={{ opacity: 0, transition: { duration: FADE_OUT_SECONDS, ease: 'easeIn' } }}
+        >
+          <LoadingDots />
+        </MotionContainer>
+      )}
+    </AnimatePresence>
   );
 }
 

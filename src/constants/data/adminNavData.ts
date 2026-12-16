@@ -60,6 +60,10 @@ export const adminNavData: SideNavCategory[] = [
         name: '주점 정보 관리',
         path: '/edit',
       },
+      {
+        name: '계산 방식',
+        path: '/payment',
+      },
     ],
   },
 ];

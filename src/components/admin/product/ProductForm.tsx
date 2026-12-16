@@ -1,7 +1,7 @@
-﻿import { ChangeEvent, useEffect, useReducer } from 'react';
+﻿import { ChangeEvent, useEffect, useReducer, useRef } from 'react';
 import styled from '@emotion/styled';
-import { colFlex, rowFlex } from '@styles/flexStyles';
 import { useAtomValue } from 'jotai';
+import { colFlex, rowFlex } from '@styles/flexStyles';
 import { adminCategoriesAtom } from '@jotai/admin/atoms';
 import { ProductActionType, ProductStateType } from '@@types/index';
 import { defaultProductEditValue } from '@@types/defaultValues';
@@ -11,6 +11,7 @@ import NewAppInput from '@components/common/input/NewAppInput';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import { MAX_PRODUCT_IMAGE_SIZE } from '@constants/data/productData';
 import NewAppTextarea from '@components/common/input/NewAppTextarea';
+import { Color } from '@resources/colors';
 
 const Container = styled.div`
   height: 100%;
@@ -24,7 +25,7 @@ const Container = styled.div`
 const InputContainer = styled.div`
   width: 100%;
   gap: 12px;
-  color: #464a4d;
+  color: ${Color.TEXT_DEFAULT};
   ${colFlex({ justify: 'center', align: 'start' })};
 `;
 
@@ -87,6 +88,7 @@ function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onD
   };
 
   const [state, dispatch] = useReducer(reducer, initialState);
+  const isSubmittingRef = useRef(false);
 
   useEffect(() => {
     if (initialValues) {
@@ -102,6 +104,8 @@ function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onD
   const isPriceNumeric = (price: string | number) => /^\d+$/.test(String(price).trim());
 
   const handleSubmit = async () => {
+    if (isSubmittingRef.current) return;
+
     if (!state.name || !state.description) {
       alert('상품 이름 및 설명을 입력해주세요');
       return;
@@ -141,7 +145,13 @@ function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onD
       productCategoryId: state.productCategory?.id,
     };
 
-    await onSubmit(formData, state.image?.file);
+    // 저장이 끝날 때까지 막아 두지 않으면 연달아 눌렀을 때 같은 상품이 두 번 등록된다
+    isSubmittingRef.current = true;
+    try {
+      await onSubmit(formData, state.image?.file);
+    } finally {
+      isSubmittingRef.current = false;
+    }
   };
 
   const onImageChange = (event: ChangeEvent<HTMLInputElement>) => {

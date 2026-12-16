@@ -1,16 +1,17 @@
-import { Order } from '@@types/index';
 import styled from '@emotion/styled';
+import { createPortal } from 'react-dom';
+import { useEffect } from 'react';
+import { useSetAtom } from 'jotai';
+import { Order } from '@@types/index';
 import { Color } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
+import useModal from '@hooks/useModal';
+import { orderModalReadOnlyAtom } from '@jotai/atoms';
+import { isPostpaidOrder } from '@utils/tableBill';
 import OrderModalFooterContents from './OrderModalFooterContents';
 import OrderModalMainContents from './OrderModalMainContents';
 import OrderModalHeaderContents from './OrderModalHeaderContents';
-import { createPortal } from 'react-dom';
-import { useEffect } from 'react';
-import useModal from '@hooks/useModal';
-import { orderModalReadOnlyAtom } from '@jotai/atoms';
-import { useSetAtom } from 'jotai';
 
 const DetailModalContainer = styled.div``;
 
@@ -32,7 +33,7 @@ const ModalContainer = styled.div`
   transform: translate(-50%, -50%);
   background-color: ${Color.WHITE};
   border-radius: 10px;
-  border: 1px solid #e8eef2;
+  border: 1px solid ${Color.BORDER_GREY};
   width: 500px;
   max-height: calc(100vh - 64px);
   overflow-y: auto;
@@ -86,7 +87,7 @@ function OrderDetailModal({ order, isModalOpen, closeModal, readOnly = false }: 
       <ModalContainer>
         <OrderModalHeaderContents onClose={closeModal} order={order} />
         <OrderModalMainContents order={order} />
-        <OrderModalFooterContents orderStatus={order.status} id={order.id} closeModal={closeModal} />
+        <OrderModalFooterContents orderStatus={order.status} id={order.id} isPostpaid={isPostpaidOrder(order)} closeModal={closeModal} />
       </ModalContainer>
     </DetailModalContainer>,
     document.getElementById(modalKey) as HTMLElement,

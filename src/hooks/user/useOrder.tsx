@@ -1,5 +1,5 @@
 import useApi from '@hooks/useApi';
-import { Order, OrderProductBase, PaymentMethod } from '@@types/index';
+import { Order, OrderPaymentMethod, OrderProductBase } from '@@types/index';
 import { defaultUserOrderValue } from '@@types/defaultValues';
 import { trackEvent } from '@utils/analytics';
 import { GA_CURRENCY, GA_EVENT } from '@constants/analytics';
@@ -30,7 +30,7 @@ function useOrder() {
     tableHash: string | null,
     orderProducts: OrderProductBase[],
     customerName: string,
-    paymentMethod?: PaymentMethod,
+    paymentMethod?: OrderPaymentMethod,
   ) => {
     return userApi
       .post<Order>('/order', {
