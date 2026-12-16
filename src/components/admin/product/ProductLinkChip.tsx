@@ -13,13 +13,14 @@ const TOOLTIP_Z_INDEX = 10;
 const CHIP_ICON_SIZE = 12;
 const TOOLTIP_DIVIDER_COLOR = 'rgba(255, 255, 255, 0.16)';
 
+// focus-within을 쓰면 클릭으로 잡힌 포커스 때문에 마우스를 치워도 툴팁이 남는다
 const Container = styled.div`
   position: relative;
   flex-shrink: 0;
   ${rowFlex({ align: 'center' })}
 
   &:hover > [role='tooltip'],
-  &:focus-within > [role='tooltip'] {
+  &:focus-visible > [role='tooltip'] {
     visibility: visible;
     opacity: 1;
   }
