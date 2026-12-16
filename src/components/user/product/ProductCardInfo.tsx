@@ -1,9 +1,13 @@
 import styled from '@emotion/styled';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import { Product } from '@@types/index';
+import { Product, ProductComponent } from '@@types/index';
+
+const COMPONENT_LABEL = '세트 구성';
 
 const getTextColor = (isSoldOut: boolean, color: string) => (isSoldOut ? Color.DISABLED_GREY : color);
+
+const formatComponent = ({ name, quantity }: ProductComponent) => (quantity > 1 ? `${name} ${quantity}개` : name);
 
 const Container = styled.div`
   width: calc(100% - 130px);
@@ -18,15 +22,15 @@ const Name = styled.div<{ isSoldOut: boolean }>`
   line-height: 1.45;
 `;
 
-const SetBadge = styled.span`
+const SetBadge = styled.span<{ isSoldOut: boolean }>`
   display: inline-block;
   margin-left: 6px;
   padding: 3px 7px;
   border-radius: 999px;
-  background: ${Color.KIO_ORANGE_FAINT};
+  background: ${({ isSoldOut }) => (isSoldOut ? Color.GREY_FAINT : Color.KIO_ORANGE_FAINT)};
   font-size: 10px;
   line-height: 1.2;
-  color: ${Color.KIO_ORANGE_DARK};
+  color: ${({ isSoldOut }) => getTextColor(isSoldOut, Color.KIO_ORANGE_DARK)};
   vertical-align: 2px;
 `;
 
@@ -36,13 +40,33 @@ const Description = styled.div<{ isSoldOut: boolean }>`
   line-height: 1.45;
 `;
 
-const ComponentList = styled.ul<{ isSoldOut: boolean }>`
+// 줄이 넘어갈 때 구성품 이름 중간이나 구분점 앞에서 끊기지 않게 구성품마다 따로 감싼다
+const ComponentSummary = styled.ul<{ isSoldOut: boolean }>`
   margin: 0;
-  padding: 2px 0 0;
+  padding: 3px 0 0;
   list-style: none;
   font-size: 12px;
-  line-height: 1.45;
-  color: ${({ isSoldOut }) => getTextColor(isSoldOut, Color.TEXT_SUBTLE)};
+  line-height: 1.5;
+  color: ${({ isSoldOut }) => getTextColor(isSoldOut, Color.TEXT_DEFAULT)};
+  word-break: keep-all;
+  flex-wrap: wrap;
+  column-gap: 4px;
+  ${rowFlex({ align: 'center' })}
+`;
+
+const ComponentLabel = styled.li<{ isSoldOut: boolean }>`
+  margin-right: 1px;
+  font-weight: 700;
+  color: ${({ isSoldOut }) => getTextColor(isSoldOut, Color.KIO_ORANGE_DARK)};
+`;
+
+const ComponentItem = styled.li`
+  max-width: 100%;
+
+  &:not(:last-of-type)::after {
+    content: '·';
+    margin-left: 4px;
+  }
 `;
 
 const DiscountRow = styled.div<{ isSoldOut: boolean }>`
@@ -85,15 +109,16 @@ function ProductCardInfo({ product, isSoldOut }: ProductCardInfoProps) {
     <Container className="label-container">
       <Name isSoldOut={isSoldOut}>
         {product.name}
-        {components.length > 0 && <SetBadge>세트</SetBadge>}
+        {components.length > 0 && <SetBadge isSoldOut={isSoldOut}>세트</SetBadge>}
       </Name>
       <Description isSoldOut={isSoldOut}>{product.description}</Description>
       {components.length > 0 && (
-        <ComponentList isSoldOut={isSoldOut}>
+        <ComponentSummary isSoldOut={isSoldOut}>
+          <ComponentLabel isSoldOut={isSoldOut}>{COMPONENT_LABEL}</ComponentLabel>
           {components.map((component) => (
-            <li key={component.displayOrder}>{`${component.name} × ${component.quantity}`}</li>
+            <ComponentItem key={component.displayOrder}>{formatComponent(component)}</ComponentItem>
           ))}
-        </ComponentList>
+        </ComponentSummary>
       )}
       {hasDiscount && (
         <DiscountRow isSoldOut={isSoldOut}>
