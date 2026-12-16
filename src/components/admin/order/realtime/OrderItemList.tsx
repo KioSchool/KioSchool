@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { Order } from '@@types/index';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import { getDisplayedQuantity } from '@utils/orderProduct';
+import { getDisplayedComponentQuantity, getDisplayedQuantity, getSortedComponents, isComponentServed } from '@utils/orderProduct';
 import { Color } from '@resources/colors';
 
 const ListContainer = styled.div`
@@ -29,6 +29,33 @@ const QuantityText = styled(ItemText)`
   font-weight: 800;
 `;
 
+const ComponentContainer = styled(ItemContainer)`
+  padding-left: 10px;
+  box-sizing: border-box;
+`;
+
+const ComponentText = styled(ItemText)`
+  font-size: 11px;
+  color: ${({ $isServed }) => ($isServed ? Color.DISABLED_GREY : Color.TEXT_SUBTLE)};
+
+  &::before {
+    content: '└ ';
+  }
+`;
+
+const ComponentQuantityText = styled(ComponentText)`
+  font-weight: 700;
+
+  &::before {
+    content: none;
+  }
+`;
+
+const ItemGroup = styled.div`
+  width: 100%;
+  ${colFlex()}
+`;
+
 interface OrderItemListProps {
   order: Order;
 }
@@ -37,10 +64,18 @@ function OrderItemList({ order }: OrderItemListProps) {
   return (
     <ListContainer>
       {order.orderProducts.map((orderProduct) => (
-        <ItemContainer key={orderProduct.id}>
-          <ItemText $isServed={orderProduct.isServed}>{orderProduct.productName}</ItemText>
-          <QuantityText $isServed={orderProduct.isServed}>{getDisplayedQuantity(orderProduct)}</QuantityText>
-        </ItemContainer>
+        <ItemGroup key={orderProduct.id}>
+          <ItemContainer>
+            <ItemText $isServed={orderProduct.isServed}>{orderProduct.productName}</ItemText>
+            <QuantityText $isServed={orderProduct.isServed}>{getDisplayedQuantity(orderProduct)}</QuantityText>
+          </ItemContainer>
+          {getSortedComponents(orderProduct).map((component) => (
+            <ComponentContainer key={component.id}>
+              <ComponentText $isServed={isComponentServed(component)}>{component.name}</ComponentText>
+              <ComponentQuantityText $isServed={isComponentServed(component)}>{getDisplayedComponentQuantity(component)}</ComponentQuantityText>
+            </ComponentContainer>
+          ))}
+        </ItemGroup>
       ))}
     </ListContainer>
   );

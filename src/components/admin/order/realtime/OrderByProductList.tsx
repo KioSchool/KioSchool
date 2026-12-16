@@ -71,6 +71,13 @@ const ProductCount = styled.div`
   font-size: 14px;
 `;
 
+const ComponentSummary = styled.div`
+  padding: 6px 8px 0;
+  font-size: 12px;
+  color: ${Color.TEXT_SUBTLE};
+  overflow-wrap: anywhere;
+`;
+
 const WaitList = styled.div`
   margin-top: 6px;
   ${colFlex({ align: 'stretch' })};
@@ -119,6 +126,9 @@ function OrderByProductList() {
                 <ProductCount>{`${queue.remaining}개`}</ProductCount>
               </ProductInfoContainer>
             </ProductItem>
+            {queue.components.length > 0 && (
+              <ComponentSummary>{queue.components.map((component) => `${component.name} ${component.remaining}개`).join(' · ')}</ComponentSummary>
+            )}
             <WaitList>
               {queue.tables.slice(0, VISIBLE_TABLE_COUNT).map((wait, rowIndex) => (
                 <ProductTableWaitRow key={wait.tableNumber} wait={wait} onClick={(orderId) => handleOpenOrder(orderId, rowIndex)} />

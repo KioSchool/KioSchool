@@ -35,13 +35,21 @@ export const FIXTURE_PRODUCTS: AdminProduct[] = [
   createFixtureProduct(9004, '하이볼', 6000),
   createFixtureProduct(9005, '산낙지', 12000),
   createFixtureProduct(9006, '생수 500ml', 1000),
+  { ...createFixtureProduct(9007, '감튀 하이볼 세트', 13000), type: ProductType.SET },
 ];
+
+interface FixtureOrderComponent {
+  name: string;
+  quantity: number;
+  servedCount?: number;
+}
 
 interface FixtureOrderProduct {
   productId: number;
   productName: string;
   quantity: number;
   servedCount?: number;
+  components?: FixtureOrderComponent[];
 }
 
 interface FixtureOrderOptions {
@@ -69,6 +77,14 @@ export function createFixtureOrder({ id, status, minutesAgo, tableNumber, custom
       servedCount,
       isServed: servedCount === product.quantity,
       totalPrice: FIXTURE_UNIT_PRICE * product.quantity,
+      components: (product.components ?? []).map((component, componentIndex) => ({
+        id: (id * 100 + index) * 100 + componentIndex,
+        name: component.name,
+        quantity: component.quantity,
+        totalQuantity: component.quantity * product.quantity,
+        servedCount: component.servedCount ?? 0,
+        displayOrder: componentIndex,
+      })),
       createdAt,
       updatedAt: createdAt,
     };

@@ -2,12 +2,13 @@ import styled from '@emotion/styled';
 import { useParams } from 'react-router-dom';
 import { useAtomValue } from 'jotai';
 import keyBy from 'lodash/keyBy';
-import { Order, OrderProduct, OrderStatus, Product } from '@@types/index';
+import { Order, OrderProduct, OrderProductComponent, OrderStatus, Product } from '@@types/index';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { Color } from '@resources/colors';
 import useAdminOrder from '@hooks/admin/useAdminOrder';
 import { adminProductsAtom } from '@jotai/admin/atoms';
 import { orderModalReadOnlyAtom } from '@jotai/atoms';
+import { isComponentServed } from '@utils/orderProduct';
 import OrderModalProductList from './OrderModalProductsList';
 
 const ModalContent = styled.div`
@@ -53,7 +54,7 @@ interface OrderModalMainContentsProps {
 
 function OrderModalMainContents({ order }: OrderModalMainContentsProps) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
-  const { updateOrderProductCount } = useAdminOrder(workspaceId);
+  const { updateOrderProductCount, updateOrderProductComponentCount } = useAdminOrder(workspaceId);
 
   const readOnly = useAtomValue(orderModalReadOnlyAtom);
 
@@ -73,6 +74,16 @@ function OrderModalMainContents({ order }: OrderModalMainContentsProps) {
     if (orderProduct.servedCount > 0) updateOrderProductCount(orderProduct.id, orderProduct.servedCount - 1);
   };
 
+  const handleComponentIncrease = (component: OrderProductComponent) => {
+    if (readOnly) return;
+    if (!isComponentServed(component)) updateOrderProductComponentCount(component.id, component.servedCount + 1);
+  };
+
+  const handleComponentDecrease = (component: OrderProductComponent) => {
+    if (readOnly) return;
+    if (component.servedCount > 0) updateOrderProductComponentCount(component.id, component.servedCount - 1);
+  };
+
   return (
     <ModalContent>
       <TitleContainer>
@@ -86,6 +97,8 @@ function OrderModalMainContents({ order }: OrderModalMainContentsProps) {
         isPaidStatus={isPaidStatus}
         onIncrease={handleIncrease}
         onDecrease={handleDecrease}
+        onComponentIncrease={handleComponentIncrease}
+        onComponentDecrease={handleComponentDecrease}
       />
 
       <TotalLabelContainer>

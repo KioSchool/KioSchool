@@ -98,3 +98,44 @@ export const MoreThanThree: Story = {
 export const DeletedProduct: Story = {
   decorators: [withOrders([paid(301, 8, 6, [[9999, '삭제된 메뉴', 2]])])],
 };
+
+export const WithSetProduct: Story = {
+  decorators: [
+    withOrders([
+      createFixtureOrder({
+        id: 201,
+        status: OrderStatus.PAID,
+        minutesAgo: 12,
+        tableNumber: 5,
+        products: [
+          {
+            productId: 9007,
+            productName: '감튀 하이볼 세트',
+            quantity: 1,
+            components: [
+              { name: '감자튀김', quantity: 1 },
+              { name: '하이볼', quantity: 2, servedCount: 1 },
+            ],
+          },
+        ],
+      }),
+      createFixtureOrder({
+        id: 202,
+        status: OrderStatus.PAID,
+        minutesAgo: 4,
+        tableNumber: 8,
+        products: [
+          {
+            productId: 9007,
+            productName: '감튀 하이볼 세트',
+            quantity: 2,
+            components: [
+              { name: '감자튀김', quantity: 1 },
+              { name: '하이볼', quantity: 2 },
+            ],
+          },
+        ],
+      }),
+    ]),
+  ],
+};
