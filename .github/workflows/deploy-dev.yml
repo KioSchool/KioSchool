@@ -3,6 +3,8 @@ name: Deploy dev
 # 오라클 dev 프론트 서버에 올린다. 서버 쪽(nginx·deploy.sh)은 KioSchool-Infra 저장소 dev-frontend/에 있다
 #   master  → dev.kio-school.com
 #   preview → preview.dev.kio-school.com (preview-branch.yml이 미리보기 라벨 PR을 master 위에 합쳐 만든 브랜치)
+# master는 S3+CloudFront에도 올린다(Amplify를 걷어내기 전 dev 시험). dev.kio-school.com을 CloudFront로 옮긴 뒤에도
+# 한동안은 오라클에 같이 올려 DNS만 되돌리면 바로 예전 서버로 돌아갈 수 있게 둔다
 on:
   push:
     branches:
@@ -24,8 +26,15 @@ jobs:
     if: github.ref_name == 'master' || github.ref_name == 'preview'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
     env:
       DOMAIN: ${{ github.ref_name == 'preview' && 'preview.dev.kio-school.com' || 'dev.kio-school.com' }}
+      DEV_S3_BUCKET: kioschool-front-dev
+      DEV_CF_DISTRIBUTION: E2PW6MAGZ6SN5M
+      DEV_CF_DOMAIN: d5wy7slmini39.cloudfront.net
+      DEV_CF_FUNCTION: kioschool-front-dev-router
     steps:
       - uses: actions/checkout@v4
 
@@ -44,10 +53,46 @@ jobs:
           VITE_DEPLOY_BRANCH: ${{ github.ref_name }}
         run: yarn build:dev
 
-      # 소스맵은 서버에 올리지 않는다. 서버 nginx엔 brotli가 없어 gzip을 미리 만들어 둔다(gzip_static)
+      - name: Remove source maps
+        run: find build -name '*.map' -delete
+
+      # AWS 역할은 이 저장소 master에서만 받을 수 있고, 이 버킷 쓰기와 이 배포의 캐시 비우기만 된다
+      - name: Configure AWS credentials
+        if: github.ref_name == 'master'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.DEV_FRONT_AWS_ROLE_ARN }}
+          aws-region: ap-northeast-2
+
+      # 해시 붙은 파일을 먼저 올려야 새 HTML이 가리키는 파일이 이미 있다. 옛 해시 파일은 지우지 않아 열어 둔 옛 화면도 계속 받는다.
+      # HTML 등은 CloudFront가 1년 들고 있다가 배포 때 무효화로 바뀐다(브라우저는 매번 확인)
+      - name: Deploy to S3 + CloudFront
+        if: github.ref_name == 'master'
+        run: |
+          aws s3 sync build/assets "s3://$DEV_S3_BUCKET/assets" --cache-control "public, max-age=31536000, immutable" --only-show-errors
+          aws s3 sync build "s3://$DEV_S3_BUCKET" --exclude "assets/*" --delete --cache-control "public, max-age=0, s-maxage=31536000, must-revalidate" --only-show-errors
+          id=$(aws cloudfront create-invalidation --distribution-id "$DEV_CF_DISTRIBUTION" --paths '/*' --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DEV_CF_DISTRIBUTION" --id "$id"
+
+      # CloudFront 경로 함수가 아는 프리렌더 경로가 빌드와 다르면 그 페이지는 프리렌더 대신 SPA 셸로 나간다
+      - name: Check S3 + CloudFront
+        if: github.ref_name == 'master'
+        run: |
+          entry=$(grep -o 'assets/index-[^"]*\.js' build/index.html | head -1)
+          served=$(curl -s --max-time 10 "https://$DEV_CF_DOMAIN/order")
+          if ! grep -q "$entry" <<< "$served"; then
+            echo "::error::CloudFront가 새 빌드($entry)를 내보내지 않습니다"
+            exit 1
+          fi
+          aws cloudfront get-function --name "$DEV_CF_FUNCTION" --stage LIVE function.js > /dev/null
+          for page in $(cd build && find . -mindepth 2 -name index.html | sed -E 's#^\.(/.*)/index\.html$#\1#'); do
+            grep -q "'$page'" function.js || echo "::warning::CloudFront 함수 $DEV_CF_FUNCTION의 PRERENDERED에 $page가 없습니다"
+          done
+          echo "✅ CloudFront $DEV_CF_DOMAIN 배포 확인 ($entry)"
+
+      # 서버 nginx엔 brotli가 없어 gzip을 미리 만들어 둔다(gzip_static)
       - name: Package
         run: |
-          find build -name '*.map' -delete
           find build -type f \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.svg' -o -name '*.json' -o -name '*.xml' -o -name '*.txt' \) -exec gzip -9 -k {} +
           tar -czf site.tar.gz -C build .
           echo "RELEASE=$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
