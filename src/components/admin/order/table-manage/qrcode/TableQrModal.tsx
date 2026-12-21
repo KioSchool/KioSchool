@@ -10,6 +10,7 @@ import { MODAL_ROOT_KEY } from '@hooks/useModal';
 import { Table } from '@@types/index';
 import { downloadDataUrl } from '@utils/qrCode';
 import { notifyActionFailure } from '@utils/actionFailure';
+import { PRACTICE_QR_GUIDE } from '@components/admin/workspace/onboarding/onboardingData';
 
 const QR_DISPLAY_SIZE_PX = 220;
 const QR_DOWNLOAD_SIZE_PX = 480;
@@ -52,6 +53,19 @@ const Title = styled.div`
 const Subtitle = styled.div`
   font-size: 13px;
   color: ${Color.GREY};
+`;
+
+const PracticeGuide = styled.div`
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: ${Color.KIO_ORANGE_FAINT};
+  color: ${Color.KIO_ORANGE};
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
 `;
 
 const CloseButton = styled.button`
@@ -106,10 +120,11 @@ interface TableQrModalProps {
   workspaceId: string | undefined;
   workspaceName: string;
   table: Table;
+  showPracticeGuide?: boolean;
   onClose: () => void;
 }
 
-function TableQrModal({ workspaceId, workspaceName, table, onClose }: TableQrModalProps) {
+function TableQrModal({ workspaceId, workspaceName, table, showPracticeGuide = false, onClose }: TableQrModalProps) {
   const orderPageUrl = `${location.origin}/order?workspaceId=${workspaceId}&tableNo=${table.tableNumber}&tableHash=${table.tableHash}`;
 
   useEffect(() => {
@@ -152,6 +167,7 @@ function TableQrModal({ workspaceId, workspaceName, table, onClose }: TableQrMod
           </CloseButton>
           <Title>{table.tableNumber}번 테이블</Title>
           <Subtitle>{workspaceName}</Subtitle>
+          {showPracticeGuide && <PracticeGuide>{PRACTICE_QR_GUIDE}</PracticeGuide>}
         </Header>
         <QrWrapper>
           <QRCodeCanvas value={orderPageUrl} size={QR_DISPLAY_SIZE_PX} bgColor="#ffffff" fgColor="#000000" level="H" />

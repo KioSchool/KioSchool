@@ -1,5 +1,6 @@
 import styled from '@emotion/styled';
 import NewCommonButton from '@components/common/button/NewCommonButton';
+import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 
@@ -40,9 +41,10 @@ interface PaymentModeSaveNoticeProps {
   isSaving: boolean;
   onRevert: () => void;
   onSave: () => void;
+  highlightSave?: boolean;
 }
 
-function PaymentModeSaveNotice({ modeLabel, isSaving, onRevert, onSave }: PaymentModeSaveNoticeProps) {
+function PaymentModeSaveNotice({ modeLabel, isSaving, onRevert, onSave, highlightSave = false }: PaymentModeSaveNoticeProps) {
   return (
     <Container role="status">
       <TextGroup>
@@ -53,9 +55,11 @@ function PaymentModeSaveNotice({ modeLabel, isSaving, onRevert, onSave }: Paymen
         <NewCommonButton size="sm" color="blue_gray" onClick={onRevert}>
           되돌리기
         </NewCommonButton>
-        <NewCommonButton size="sm" disabled={isSaving} onClick={onSave}>
-          저장
-        </NewCommonButton>
+        <OnboardingActionHighlight active={highlightSave}>
+          <NewCommonButton size="sm" disabled={isSaving} onClick={onSave}>
+            저장
+          </NewCommonButton>
+        </OnboardingActionHighlight>
       </Buttons>
     </Container>
   );

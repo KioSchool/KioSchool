@@ -63,9 +63,18 @@ interface UseTableSessionProps {
   refetchTable: () => void;
   /** 조작이 일어난 실제 뷰. 저장된 선호가 아니라 페이지에서 파생한 값을 받는다. */
   viewMode: TableView;
+  onSessionStarted?: (tableNumber: number, sessionId: number) => void;
 }
 
-export function useTableSession({ workspaceId, currentExpectedEndAt, orderSessionId, tableNumber, refetchTable, viewMode }: UseTableSessionProps) {
+export function useTableSession({
+  workspaceId,
+  currentExpectedEndAt,
+  orderSessionId,
+  tableNumber,
+  refetchTable,
+  viewMode,
+  onSessionStarted,
+}: UseTableSessionProps) {
   const [selectedTimeLimit, setSelectedTimeLimit] = useState<string>(() => {
     const storedTime = sessionStorage.getItem(SESSION_STORAGE_KEY);
     if (storedTime) {
@@ -104,13 +113,13 @@ export function useTableSession({ workspaceId, currentExpectedEndAt, orderSessio
     });
   };
 
-  const handleApiAndRefetch = (apiCall: Promise<unknown>, onSuccess?: () => void) => {
+  const handleApiAndRefetch = <T,>(apiCall: Promise<T | void>, onSuccess?: (res: T) => void) => {
     apiCall
       .then((res) => {
         if (!res) return;
 
         refetchTable();
-        onSuccess?.();
+        onSuccess?.(res);
       })
       .catch((error) => {
         notifyActionFailure(error, '테이블 사용을 종료하지 못했습니다. 잠시 후 다시 시도해 주세요.');
@@ -200,7 +209,10 @@ export function useTableSession({ workspaceId, currentExpectedEndAt, orderSessio
 
   const handleStartSession = () => {
     if (!tableNumber) return;
-    handleApiAndRefetch(startTableSession(tableNumber), () => trackSessionAction(TABLE_SESSION_ACTION.START));
+    handleApiAndRefetch(startTableSession(tableNumber), (res) => {
+      trackSessionAction(TABLE_SESSION_ACTION.START);
+      onSessionStarted?.(tableNumber, res.data.id);
+    });
   };
 
   const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
