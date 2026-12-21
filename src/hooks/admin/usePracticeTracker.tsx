@@ -48,7 +48,7 @@ function usePracticeTracker(workspaceId: string | undefined) {
   useEffect(() => {
     if (!practice || practiceStep === 0 || isBusy) return;
 
-    applyEvaluation(evaluatePractice(practice, getPracticeTableSession(tables), getSessionOrders(sessionOrders, practice.sessionId)));
+    applyEvaluation(practice, evaluatePractice(practice, getPracticeTableSession(tables), getSessionOrders(sessionOrders, practice.sessionId)));
   }, [practiceStep, sessionId, tables, sessionOrders, isBusy]);
 }
 

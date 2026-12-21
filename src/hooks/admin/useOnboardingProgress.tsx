@@ -40,6 +40,7 @@ function useOnboardingProgress() {
         step: PRACTICE_STEP.START,
         sessionId: null,
         pendingSessionId: null,
+        orderIds: [],
         handledOrderCount: 0,
         updatedAt: Date.now(),
       },
@@ -69,7 +70,15 @@ function useOnboardingProgress() {
     finishPractice: (handledOrderCount: number) => updatePractice({ status: PRACTICE_STATUS.DONE, handledOrderCount }),
     skipPractice: () =>
       updateProgress(() => ({
-        practice: { status: PRACTICE_STATUS.SKIPPED, step: 0, sessionId: null, pendingSessionId: null, handledOrderCount: 0, updatedAt: Date.now() },
+        practice: {
+          status: PRACTICE_STATUS.SKIPPED,
+          step: 0,
+          sessionId: null,
+          pendingSessionId: null,
+          orderIds: [],
+          handledOrderCount: 0,
+          updatedAt: Date.now(),
+        },
       })),
     clearPractice: () => updateProgress(() => ({ practice: null })),
   };

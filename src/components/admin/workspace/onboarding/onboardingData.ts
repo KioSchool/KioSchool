@@ -157,6 +157,8 @@ export const POSTPAID_PRACTICE_STEPS: PracticeStepCopy[] = [
 export const PRACTICE_IN_USE_DESCRIPTION =
   '1번 테이블이 이미 사용 중입니다. 오른쪽 아래 ‘사용 종료’ 버튼을 눌러 비운 뒤 ‘사용 시작’ 버튼을 눌러 다시 활성화합니다.';
 
+export const PRACTICE_OTHER_ORDER_NOTICE = '연습 주문만 취소했습니다. 1번 테이블에 다른 주문이 남아 있어 사용 종료는 하지 않았습니다.';
+
 export const PRACTICE_QR_GUIDE = '휴대폰 카메라로 이 QR을 찍어 주문해 주세요. 휴대폰이 없으면 아래 ‘주문 화면 열기’ 버튼을 눌러 PC에서 주문합니다.';
 
 export const ONBOARDING_HINT_COPY = {
