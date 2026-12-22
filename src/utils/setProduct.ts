@@ -3,6 +3,9 @@ import { SetProductComponentFormValue, SetProductFormValue } from '@@types/setPr
 
 export const MIN_SET_SALE_PRICE = 1;
 export const MIN_SET_COMPONENT_QUANTITY = 1;
+// 개수와 수량 상한은 서버 SetProductValidator와 같은 값이다
+export const MAX_SET_COMPONENT_QUANTITY = 999;
+export const MAX_SET_COMPONENT_COUNT = 30;
 
 // 손님 상품 응답의 status는 연결 메뉴 품절까지 반영한 값이다
 export function toCustomerProduct(product: AdminProduct): Product {
@@ -35,6 +38,10 @@ export function getLinkedComponentsPrice(components: SetProductComponentFormValu
   }, 0);
 }
 
+export function clampSetComponentQuantity(quantity: number): number {
+  return Math.min(Math.max(quantity, MIN_SET_COMPONENT_QUANTITY), MAX_SET_COMPONENT_QUANTITY);
+}
+
 export function createEmptySetComponent(key: string): SetProductComponentFormValue {
   return {
     key,
@@ -55,10 +62,15 @@ export function validateSetProductForm(value: SetProductFormValue): string | nul
   if (getSetSalePrice(originalPrice, discountPrice) < MIN_SET_SALE_PRICE) return '최종 판매가는 1원 이상이어야 합니다.';
   if (value.components.length === 0) return '제공 구성은 한 개 이상 등록해주세요.';
 
+  if (value.components.length > MAX_SET_COMPONENT_COUNT) return `제공 구성은 ${MAX_SET_COMPONENT_COUNT}개까지 등록할 수 있습니다.`;
+
   const hasInvalidComponent = value.components.some(
     (component) => !component.name.trim() || !Number.isInteger(component.quantity) || component.quantity < MIN_SET_COMPONENT_QUANTITY,
   );
   if (hasInvalidComponent) return '모든 구성품의 이름과 1개 이상의 수량을 입력해주세요.';
+
+  const hasExceededQuantity = value.components.some((component) => component.quantity > MAX_SET_COMPONENT_QUANTITY);
+  if (hasExceededQuantity) return `구성품 수량은 ${MAX_SET_COMPONENT_QUANTITY}개까지 입력할 수 있습니다.`;
 
   return null;
 }

@@ -5,6 +5,7 @@ import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { AdminProduct } from '@@types/index';
 import { SetProductComponentFormValue } from '@@types/setProduct';
+import { MAX_SET_COMPONENT_COUNT } from '@utils/setProduct';
 
 import SetProductComponentRow from './SetProductComponentRow';
 
@@ -50,8 +51,14 @@ const AddButton = styled.button`
   gap: 4px;
   ${rowFlex({ align: 'center' })}
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: ${Color.KIO_ORANGE_FAINT};
+  }
+
+  &:disabled {
+    border-color: ${Color.BORDER_GREY};
+    color: ${Color.TEXT_HINT};
+    cursor: not-allowed;
   }
 `;
 
@@ -96,6 +103,8 @@ interface SetProductComponentsFieldProps {
 }
 
 function SetProductComponentsField({ components, products, onAdd, onChange, onDelete }: SetProductComponentsFieldProps) {
+  const isFull = components.length >= MAX_SET_COMPONENT_COUNT;
+
   return (
     <Section>
       <Header>
@@ -127,9 +136,9 @@ function SetProductComponentsField({ components, products, onAdd, onChange, onDe
         <Notice>연결 메뉴가 품절되면 세트도 자동으로 품절됩니다. 연결하지 않은 구성품은 세트 판매 상태에 영향을 주지 않습니다.</Notice>
       </Table>
 
-      <AddButton type="button" onClick={onAdd}>
+      <AddButton type="button" disabled={isFull} onClick={onAdd}>
         <RiAddLine size={16} />
-        구성 추가
+        {isFull ? `구성은 ${MAX_SET_COMPONENT_COUNT}개까지 추가할 수 있어요` : '구성 추가'}
       </AddButton>
     </Section>
   );

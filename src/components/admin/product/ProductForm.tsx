@@ -7,7 +7,7 @@ import AppImageInput from '@components/common/input/AppImageInput';
 import NewAppInput from '@components/common/input/NewAppInput';
 import NewAppTextarea from '@components/common/input/NewAppTextarea';
 import SelectWithOptions from '@components/common/select/SelectWithOptions';
-import { MAX_PRODUCT_IMAGE_SIZE } from '@constants/data/productData';
+import { MAX_PRODUCT_IMAGE_SIZE, PRODUCT_NAME_MAX_LENGTH } from '@constants/data/productData';
 import { adminCategoriesAtom } from '@jotai/admin/atoms';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
@@ -280,8 +280,8 @@ function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel }: P
                   <FieldLabel>메뉴명</FieldLabel>
                   <NewAppInput
                     value={value.name}
-                    maxLength={12}
-                    placeholder="최대 12자"
+                    maxLength={PRODUCT_NAME_MAX_LENGTH}
+                    placeholder={`최대 ${PRODUCT_NAME_MAX_LENGTH}자`}
                     width="100%"
                     onChange={(event) => setValue((previous) => ({ ...previous, name: event.target.value }))}
                   />
