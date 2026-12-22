@@ -1,16 +1,15 @@
 import styled from '@emotion/styled';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import { Product, ProductComponent } from '@@types/index';
+import { Product } from '@@types/index';
+import ProductComponentSummary from './ProductComponentSummary';
 
-const COMPONENT_LABEL = '세트 구성';
+const IMAGE_AREA_WIDTH_PX = 130;
 
 const getTextColor = (isSoldOut: boolean, color: string) => (isSoldOut ? Color.DISABLED_GREY : color);
 
-const formatComponent = ({ name, quantity }: ProductComponent) => (quantity > 1 ? `${name} ${quantity}개` : name);
-
 const Container = styled.div`
-  width: calc(100% - 130px);
+  width: calc(100% - ${IMAGE_AREA_WIDTH_PX}px);
   gap: 3px;
   ${colFlex({ justify: 'center', align: 'start' })}
 `;
@@ -38,35 +37,6 @@ const Description = styled.div<{ isSoldOut: boolean }>`
   font-size: 13px;
   color: ${({ isSoldOut }) => getTextColor(isSoldOut, Color.TEXT_SUBTLE)};
   line-height: 1.45;
-`;
-
-// 줄이 넘어갈 때 구성품 이름 중간이나 구분점 앞에서 끊기지 않게 구성품마다 따로 감싼다
-const ComponentSummary = styled.ul<{ isSoldOut: boolean }>`
-  margin: 0;
-  padding: 3px 0 0;
-  list-style: none;
-  font-size: 12px;
-  line-height: 1.5;
-  color: ${({ isSoldOut }) => getTextColor(isSoldOut, Color.TEXT_DEFAULT)};
-  word-break: keep-all;
-  flex-wrap: wrap;
-  column-gap: 4px;
-  ${rowFlex({ align: 'center' })}
-`;
-
-const ComponentLabel = styled.li<{ isSoldOut: boolean }>`
-  margin-right: 1px;
-  font-weight: 700;
-  color: ${({ isSoldOut }) => getTextColor(isSoldOut, Color.KIO_ORANGE_DARK)};
-`;
-
-const ComponentItem = styled.li`
-  max-width: 100%;
-
-  &:not(:last-of-type)::after {
-    content: '·';
-    margin-left: 4px;
-  }
 `;
 
 const DiscountRow = styled.div<{ isSoldOut: boolean }>`
@@ -112,14 +82,7 @@ function ProductCardInfo({ product, isSoldOut }: ProductCardInfoProps) {
         {components.length > 0 && <SetBadge isSoldOut={isSoldOut}>세트</SetBadge>}
       </Name>
       <Description isSoldOut={isSoldOut}>{product.description}</Description>
-      {components.length > 0 && (
-        <ComponentSummary isSoldOut={isSoldOut}>
-          <ComponentLabel isSoldOut={isSoldOut}>{COMPONENT_LABEL}</ComponentLabel>
-          {components.map((component) => (
-            <ComponentItem key={component.displayOrder}>{formatComponent(component)}</ComponentItem>
-          ))}
-        </ComponentSummary>
-      )}
+      {components.length > 0 && <ProductComponentSummary components={components} isSoldOut={isSoldOut} overflowRight={IMAGE_AREA_WIDTH_PX} />}
       {hasDiscount && (
         <DiscountRow isSoldOut={isSoldOut}>
           <OriginalPrice isSoldOut={isSoldOut}>{`${(product.price + discountPrice).toLocaleString()}원`}</OriginalPrice>
