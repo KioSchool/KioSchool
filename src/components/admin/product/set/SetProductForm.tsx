@@ -1,6 +1,7 @@
-import { ChangeEvent, FormEvent, useRef, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
+import isEqual from 'lodash/isEqual';
 
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import ProductCustomerPreview from '@components/admin/product/ProductCustomerPreview';
@@ -74,6 +75,7 @@ interface SetProductFormProps {
   initialValues?: SetProductFormInitialValue;
   onSubmit: (request: SetProductRequest, file: File | null) => Promise<void>;
   onCancel: () => void;
+  onDirtyChange?: (isDirty: boolean) => void;
 }
 
 function createInitialValue(initialValues?: SetProductFormInitialValue): SetProductFormValue {
@@ -111,16 +113,22 @@ function getSubmitButtonText(mode: 'ADD' | 'EDIT', isSubmitting: boolean) {
   return '세트 추가';
 }
 
-function SetProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel }: SetProductFormProps) {
+function SetProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onDirtyChange }: SetProductFormProps) {
   const categories = useAtomValue(adminCategoriesAtom);
   const products = useAtomValue(adminProductsAtom);
-  const [value, setValue] = useState<SetProductFormValue>(() => createInitialValue(initialValues));
+  const [initialValue] = useState<SetProductFormValue>(() => createInitialValue(initialValues));
+  const [value, setValue] = useState<SetProductFormValue>(initialValue);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const componentKeyRef = useRef(value.components.length + 1);
   const selectedCategory = categories.find((category) => category.id === value.productCategoryId);
   const originalPrice = parseSetPrice(value.originalPrice) ?? 0;
   const discountPrice = parseSetPrice(value.discountPrice) ?? 0;
   const salePrice = Math.max(originalPrice - discountPrice, 0);
+  const isDirty = !isEqual(value, initialValue);
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty]);
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];

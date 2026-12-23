@@ -1,5 +1,5 @@
 import { DndContext, DragOverlay } from '@dnd-kit/core';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { useParams } from 'react-router-dom';
 
@@ -90,6 +90,8 @@ type ProductEditorState = { mode: 'ADD'; productType: ProductType } | { mode: 'E
 function AdminProduct() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const [editorState, setEditorState] = useState<ProductEditorState>(null);
+  const isEditorDirtyRef = useRef(false);
+  const isConfirmingCloseRef = useRef(false);
 
   const { fetchProducts, fetchCategories, deleteProduct, editProductStatus } = useAdminProducts(workspaceId);
   const { products, categories, activeProduct, sensors, collisionDetection, handleDragStart, handleDragOver, handleDragEnd } = useAdminProductDnd(workspaceId);
@@ -111,7 +113,30 @@ function AdminProduct() {
   };
 
   const handleCloseEditor = () => {
+    isEditorDirtyRef.current = false;
     setEditorState(null);
+  };
+
+  const handleEditorDirtyChange = (isDirty: boolean) => {
+    isEditorDirtyRef.current = isDirty;
+  };
+
+  const handleRequestCloseEditor = async () => {
+    if (isConfirmingCloseRef.current) return;
+    if (!isEditorDirtyRef.current) {
+      handleCloseEditor();
+      return;
+    }
+
+    isConfirmingCloseRef.current = true;
+    const isConfirmed = await confirm({
+      title: '편집 나가기',
+      description: '저장하지 않은 변경이 있습니다. 나가시겠습니까?',
+      okText: '저장 안 하고 나가기',
+      cancelText: '계속 편집',
+    });
+    isConfirmingCloseRef.current = false;
+    if (isConfirmed) handleCloseEditor();
   };
 
   const handleDeleteProduct = async (productId: number) => {
@@ -232,11 +257,21 @@ function AdminProduct() {
         </DndContext>
 
         {editorState && (
-          <ProductEditorModal title={editorTitle} onClose={handleCloseEditor}>
+          <ProductEditorModal title={editorTitle} onClose={handleRequestCloseEditor}>
             {editorState.mode === 'ADD' ? (
-              <ProductAdd productType={editorState.productType} onClose={handleCloseEditor} />
+              <ProductAdd
+                productType={editorState.productType}
+                onClose={handleCloseEditor}
+                onCancel={handleRequestCloseEditor}
+                onDirtyChange={handleEditorDirtyChange}
+              />
             ) : (
-              <ProductEdit productId={editorState.productId} onClose={handleCloseEditor} />
+              <ProductEdit
+                productId={editorState.productId}
+                onClose={handleCloseEditor}
+                onCancel={handleRequestCloseEditor}
+                onDirtyChange={handleEditorDirtyChange}
+              />
             )}
           </ProductEditorModal>
         )}

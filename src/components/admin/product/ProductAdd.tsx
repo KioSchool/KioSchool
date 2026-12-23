@@ -13,9 +13,11 @@ import SetProductForm from './set/SetProductForm';
 interface ProductAddProps {
   productType?: ProductType;
   onClose?: () => void;
+  onCancel?: () => void;
+  onDirtyChange?: (isDirty: boolean) => void;
 }
 
-function ProductAdd({ productType = ProductType.SINGLE, onClose }: ProductAddProps) {
+function ProductAdd({ productType = ProductType.SINGLE, onClose, onCancel, onDirtyChange }: ProductAddProps) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const setExternalSidebar = useSetAtom(externalSidebarAtom);
   const workspace = useAtomValue(adminWorkspaceAtom);
@@ -33,6 +35,8 @@ function ProductAdd({ productType = ProductType.SINGLE, onClose }: ProductAddPro
     }
     setExternalSidebar({ action: RIGHT_SIDEBAR_ACTION.CLOSE });
   };
+
+  const handleCancel = onCancel ?? closeSidebar;
 
   const handleAddProduct = (formData: ProductStateType, file: File | null) => {
     if (!file) {
@@ -71,10 +75,10 @@ function ProductAdd({ productType = ProductType.SINGLE, onClose }: ProductAddPro
   };
 
   if (productType === ProductType.SET && workspaceId) {
-    return <SetProductForm mode="ADD" workspaceId={workspaceId} onSubmit={handleAddSetProduct} onCancel={closeSidebar} />;
+    return <SetProductForm mode="ADD" workspaceId={workspaceId} onSubmit={handleAddSetProduct} onCancel={handleCancel} onDirtyChange={onDirtyChange} />;
   }
 
-  return <ProductForm mode="ADD" workspaceId={workspaceId} onSubmit={handleAddProduct} onCancel={closeSidebar} />;
+  return <ProductForm mode="ADD" workspaceId={workspaceId} onSubmit={handleAddProduct} onCancel={handleCancel} onDirtyChange={onDirtyChange} />;
 }
 
 export default ProductAdd;
