@@ -11,6 +11,30 @@ import { AdminProduct, ProductStatus, ProductType } from '@@types/index';
 
 const MIN_DROPDOWN_WIDTH = 360;
 const DROPDOWN_Z_INDEX = 1400;
+const DROPDOWN_MAX_HEIGHT = 390;
+const DROPDOWN_GAP = 6;
+const VIEWPORT_MARGIN = 16;
+
+interface DropdownCoords {
+  top?: number;
+  bottom?: number;
+  left: number;
+  width: number;
+  maxHeight: number;
+}
+
+const getDropdownCoords = (rect: DOMRect): DropdownCoords => {
+  const width = Math.max(rect.width, MIN_DROPDOWN_WIDTH);
+  const left = Math.max(VIEWPORT_MARGIN, rect.right - width);
+  const spaceBelow = window.innerHeight - rect.bottom - DROPDOWN_GAP - VIEWPORT_MARGIN;
+  const spaceAbove = rect.top - DROPDOWN_GAP - VIEWPORT_MARGIN;
+  const opensUpward = spaceBelow < DROPDOWN_MAX_HEIGHT && spaceAbove > spaceBelow;
+
+  if (opensUpward) {
+    return { bottom: window.innerHeight - rect.top + DROPDOWN_GAP, left, width, maxHeight: Math.min(spaceAbove, DROPDOWN_MAX_HEIGHT) };
+  }
+  return { top: rect.bottom + DROPDOWN_GAP, left, width, maxHeight: Math.min(spaceBelow, DROPDOWN_MAX_HEIGHT) };
+};
 
 const Container = styled.div`
   position: relative;
@@ -61,13 +85,14 @@ const Placeholder = styled.span`
   white-space: nowrap;
 `;
 
-const Dropdown = styled.div<{ coords: { top: number; left: number; width: number } }>`
-  position: absolute;
-  top: ${({ coords }) => coords.top}px;
+const Dropdown = styled.div<{ coords: DropdownCoords }>`
+  position: fixed;
+  top: ${({ coords }) => (coords.top === undefined ? 'auto' : `${coords.top}px`)};
+  bottom: ${({ coords }) => (coords.bottom === undefined ? 'auto' : `${coords.bottom}px`)};
   left: ${({ coords }) => coords.left}px;
   z-index: ${DROPDOWN_Z_INDEX};
   width: ${({ coords }) => coords.width}px;
-  max-height: 390px;
+  max-height: ${({ coords }) => coords.maxHeight}px;
   overflow: hidden;
   border: 1px solid ${Color.BORDER_GREY};
   border-radius: 16px;
@@ -200,7 +225,7 @@ interface SetProductConditionSelectProps {
 function SetProductConditionSelect({ products, value, onChange }: SetProductConditionSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState('');
-  const [coords, setCoords] = useState({ top: 0, left: 0, width: MIN_DROPDOWN_WIDTH });
+  const [coords, setCoords] = useState<DropdownCoords>({ top: 0, left: 0, width: MIN_DROPDOWN_WIDTH, maxHeight: DROPDOWN_MAX_HEIGHT });
   const containerRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const singleProducts = useMemo(() => products.filter((product) => product.type === ProductType.SINGLE), [products]);
@@ -225,15 +250,26 @@ function SetProductConditionSelect({ products, value, onChange }: SetProductCond
       const isOutsideDropdown = !dropdownRef.current?.contains(target);
       if (isOutsideContainer && isOutsideDropdown) setIsOpen(false);
     };
-    const handleScroll = () => setIsOpen(false);
+    const handleScroll = (event: Event) => {
+      if (dropdownRef.current?.contains(event.target as Node)) return;
+      setIsOpen(false);
+    };
+    // 편집 창은 window에서 Esc를 듣는다. 여기서 멈춰야 목록만 닫힌다
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      setIsOpen(false);
+    };
     const handleOtherDropdownOpen = () => setIsOpen(false);
 
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('scroll', handleScroll, true);
+    document.addEventListener('keydown', handleKeyDown);
     window.addEventListener(DROPDOWN_EVENT_KEY, handleOtherDropdownOpen);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('scroll', handleScroll, true);
+      document.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener(DROPDOWN_EVENT_KEY, handleOtherDropdownOpen);
     };
   }, [isOpen]);
@@ -241,13 +277,7 @@ function SetProductConditionSelect({ products, value, onChange }: SetProductCond
   const handleToggle = () => {
     if (!isOpen && containerRef.current) {
       window.dispatchEvent(new Event(DROPDOWN_EVENT_KEY));
-      const rect = containerRef.current.getBoundingClientRect();
-      const width = Math.max(rect.width, MIN_DROPDOWN_WIDTH);
-      setCoords({
-        top: rect.bottom + window.scrollY + 6,
-        left: Math.max(16, rect.right + window.scrollX - width),
-        width,
-      });
+      setCoords(getDropdownCoords(containerRef.current.getBoundingClientRect()));
     }
     setIsOpen((previous) => !previous);
   };
