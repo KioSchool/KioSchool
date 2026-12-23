@@ -76,7 +76,13 @@ function useAdminProducts(workspaceId: string | undefined | null) {
   const editSetProduct = (parameter: SetProductRequest, file: File | null) => {
     const data = createFormData(parameter, file);
 
-    return adminApi.put<AdminProduct>('/product/set', data);
+    return adminApi
+      .put<AdminProduct>('/product/set', data)
+      .then(() => true)
+      .catch((error) => {
+        notifyActionFailure(error, '세트 메뉴를 수정하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        return false;
+      });
   };
 
   const editProductStatus = (productId: number, status: ProductStatus) => {

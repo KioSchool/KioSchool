@@ -65,8 +65,8 @@ function ProductAdd({ productType = ProductType.SINGLE, onClose }: ProductAddPro
         alert('세트 메뉴가 추가되었습니다.');
         closeSidebar();
       })
-      .catch(() => {
-        alert('세트 메뉴 추가에 실패했습니다. 입력 내용을 확인해주세요.');
+      .catch((error) => {
+        notifyActionFailure(error, '세트 메뉴를 추가하지 못했습니다. 잠시 후 다시 시도해 주세요.');
       });
   };
 

@@ -50,7 +50,9 @@ function ProductEdit({ productId, onClose }: ProductEditProps) {
   };
 
   const handleEditSetProduct = async (request: SetProductRequest, file: File | null) => {
-    await editSetProduct(request, file);
+    const isEdited = await editSetProduct(request, file);
+    if (!isEdited) return;
+
     await fetchProducts();
     alert('세트 메뉴 정보가 수정되었습니다.');
     closeSidebar();
