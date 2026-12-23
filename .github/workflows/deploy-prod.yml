@@ -1,7 +1,6 @@
 name: Deploy prod
 
-# release 브랜치를 S3+CloudFront(kioschool-front-prod)에 올린다.
-# kio-school.com은 아직 Amplify(같은 release 브랜치를 자체 빌드)가 내보내고, 주소를 CloudFront로 옮기기 전까지 둘이 나란히 돈다
+# release 브랜치를 S3+CloudFront(kioschool-front-prod)에 올린다. kio-school.com의 DNS가 이 CloudFront를 가리킨다
 on:
   push:
     branches:

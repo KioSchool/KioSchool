@@ -1,0 +1,65 @@
+name: Deploy dev
+
+# S3+CloudFront에 올린다. 두 도메인 모두 DNS가 CloudFront를 가리킨다
+#   master  → dev.kio-school.com
+#   preview → preview.dev.kio-school.com (preview-branch.yml이 미리보기 라벨 PR을 master 위에 합쳐 만든 브랜치)
+on:
+  push:
+    branches:
+      - master
+      - preview
+  workflow_dispatch:
+
+# 배포가 겹치면 나중 것이 앞 것을 기다린다 (중간에 끊으면 버킷에 반쯤 올라간 빌드가 남는다)
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build & Deploy (${{ github.ref_name }})
+    if: github.ref_name == 'master' || github.ref_name == 'preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      S3_BUCKET: ${{ github.ref_name == 'preview' && 'kioschool-front-preview' || 'kioschool-front-dev' }}
+      CF_DISTRIBUTION: ${{ github.ref_name == 'preview' && 'E35L8361LD02JI' || 'E2PW6MAGZ6SN5M' }}
+      CF_DOMAIN: ${{ github.ref_name == 'preview' && 'd2lskh450lspak.cloudfront.net' || 'd5wy7slmini39.cloudfront.net' }}
+      CF_FUNCTION: ${{ github.ref_name == 'preview' && 'kioschool-front-preview-router' || 'kioschool-front-dev-router' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      # dev와 preview는 같은 build:dev라, 화면 위 환경 표시(DEV / PREVIEW)는 배포 브랜치로 가른다
+      - name: Build
+        env:
+          VITE_DEPLOY_BRANCH: ${{ github.ref_name }}
+        run: yarn build:dev
+
+      - name: Remove source maps
+        run: find build -name '*.map' -delete
+
+      # 역할마다 받을 수 있는 브랜치가 하나로 묶여 있고, 그 브랜치의 버킷 쓰기와 배포 캐시 비우기만 된다.
+      # 미리보기 PR 코드가 도는 preview 브랜치는 dev 버킷을 못 건드린다
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ github.ref_name == 'preview' && vars.PREVIEW_FRONT_AWS_ROLE_ARN || vars.DEV_FRONT_AWS_ROLE_ARN }}
+          aws-region: ap-northeast-2
+
+      - name: Deploy to S3 + CloudFront
+        run: .github/scripts/deploy-s3-cloudfront.sh

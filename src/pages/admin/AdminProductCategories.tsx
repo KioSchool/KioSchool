@@ -1,9 +1,9 @@
-import AppContainer from '@components/common/container/AppContainer';
 import styled from '@emotion/styled';
 import { useRef } from 'react';
-import useAdminProducts from '@hooks/admin/useAdminProducts';
 import { useNavigate, useParams } from 'react-router-dom';
 import { RiArrowRightLine } from '@remixicon/react';
+import useAdminProducts from '@hooks/admin/useAdminProducts';
+import AppContainer from '@components/common/container/AppContainer';
 import CategoryDragAndDropContent from '@components/admin/product-category/CategoryDragAndDropContent';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { Color } from '@resources/colors';
@@ -33,7 +33,7 @@ const CategoriesItemContainer = styled.div`
 const SectionTitle = styled.div`
   font-size: 16px;
   font-weight: 700;
-  color: #464a4d;
+  color: ${Color.TEXT_DEFAULT};
   padding-bottom: 15px;
 `;
 
@@ -46,7 +46,7 @@ const InputRow = styled.div`
 const CategoryInput = styled.input`
   flex: 1;
   border: none;
-  border-bottom: 1px solid #e8eef2;
+  border-bottom: 1px solid ${Color.BORDER_GREY};
   padding: 12px 4px;
   font-size: 16px;
   box-sizing: border-box;
@@ -58,7 +58,7 @@ const CategoryInput = styled.input`
   }
 
   &::placeholder {
-    color: #e8eef2;
+    color: ${Color.BORDER_GREY};
   }
 `;
 
@@ -72,8 +72,11 @@ function AdminProductCategories() {
   const navigate = useNavigate();
   const { addCategory } = useAdminProducts(workspaceId);
   const categoryInputRef = useRef<HTMLInputElement>(null);
+  const isAddingRef = useRef(false);
 
-  const addCategoryHandler = () => {
+  const addCategoryHandler = async () => {
+    if (isAddingRef.current) return;
+
     const userInput = categoryInputRef.current?.value;
 
     if (!userInput) {
@@ -81,8 +84,12 @@ function AdminProductCategories() {
       return;
     }
 
-    addCategory(userInput);
-    if (categoryInputRef.current) categoryInputRef.current.value = '';
+    // 등록이 끝날 때까지 막아 두지 않으면 연달아 눌렀을 때 같은 카테고리가 두 번 생긴다
+    isAddingRef.current = true;
+    const isAdded = await addCategory(userInput).finally(() => {
+      isAddingRef.current = false;
+    });
+    if (isAdded && categoryInputRef.current) categoryInputRef.current.value = '';
   };
 
   const handleGoToProducts = () => {

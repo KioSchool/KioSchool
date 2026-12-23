@@ -9,6 +9,8 @@ import { colFlex, rowFlex } from '@styles/flexStyles';
 import { MODAL_ROOT_KEY } from '@hooks/useModal';
 import { Table } from '@@types/index';
 import { downloadDataUrl } from '@utils/qrCode';
+import { notifyActionFailure } from '@utils/actionFailure';
+import { PRACTICE_QR_GUIDE } from '@components/admin/workspace/onboarding/onboardingData';
 
 const QR_DISPLAY_SIZE_PX = 220;
 const QR_DOWNLOAD_SIZE_PX = 480;
@@ -53,6 +55,19 @@ const Subtitle = styled.div`
   color: ${Color.GREY};
 `;
 
+const PracticeGuide = styled.div`
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: ${Color.KIO_ORANGE_FAINT};
+  color: ${Color.KIO_ORANGE};
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+`;
+
 const CloseButton = styled.button`
   position: absolute;
   top: -4px;
@@ -92,8 +107,8 @@ const ActionButton = styled.button<{ primary?: boolean }>`
   font-weight: 700;
   cursor: pointer;
   gap: 6px;
-  background-color: ${({ primary }) => (primary ? Color.KIO_ORANGE : '#e8eef2')};
-  color: ${({ primary }) => (primary ? Color.WHITE : '#464a4d')};
+  background-color: ${({ primary }) => (primary ? Color.KIO_ORANGE : Color.BORDER_GREY)};
+  color: ${({ primary }) => (primary ? Color.WHITE : Color.TEXT_DEFAULT)};
   ${rowFlex({ justify: 'center', align: 'center' })};
 
   &:hover {
@@ -105,10 +120,11 @@ interface TableQrModalProps {
   workspaceId: string | undefined;
   workspaceName: string;
   table: Table;
+  showPracticeGuide?: boolean;
   onClose: () => void;
 }
 
-function TableQrModal({ workspaceId, workspaceName, table, onClose }: TableQrModalProps) {
+function TableQrModal({ workspaceId, workspaceName, table, showPracticeGuide = false, onClose }: TableQrModalProps) {
   const orderPageUrl = `${location.origin}/order?workspaceId=${workspaceId}&tableNo=${table.tableNumber}&tableHash=${table.tableHash}`;
 
   useEffect(() => {
@@ -138,8 +154,7 @@ function TableQrModal({ workspaceId, workspaceName, table, onClose }: TableQrMod
       });
       downloadDataUrl(dataUrl, `테이블${table.tableNumber} QR코드.png`);
     } catch (error) {
-      console.error(error);
-      alert('QR 코드 생성에 실패했습니다.');
+      notifyActionFailure(error, 'QR 코드를 만들지 못했습니다. 다시 시도해 주세요.');
     }
   };
 
@@ -152,6 +167,7 @@ function TableQrModal({ workspaceId, workspaceName, table, onClose }: TableQrMod
           </CloseButton>
           <Title>{table.tableNumber}번 테이블</Title>
           <Subtitle>{workspaceName}</Subtitle>
+          {showPracticeGuide && <PracticeGuide>{PRACTICE_QR_GUIDE}</PracticeGuide>}
         </Header>
         <QrWrapper>
           <QRCodeCanvas value={orderPageUrl} size={QR_DISPLAY_SIZE_PX} bgColor="#ffffff" fgColor="#000000" level="H" />

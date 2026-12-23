@@ -5,6 +5,7 @@ import {
   Bank,
   DashboardResponse,
   Order,
+  OnboardingLocalProgress,
   OrderProduct,
   OrderProductBase,
   OrderStatus,
@@ -154,7 +155,8 @@ export const defaultAccountValue: Account = {
   bank: defaultBankValue,
   accountNumber: '',
   accountHolder: '',
-  tossAccountUrl: '',
+  tossAccountUrl: null,
+  kakaoPayAccountUrl: null,
   id: 0,
   createdAt: '',
   updatedAt: '',
@@ -174,9 +176,18 @@ export const defaultUserValue: User = {
 export const defaultWorkspaceSetting: WorkspaceSetting = {
   useOrderSessionTimeLimit: false,
   orderSessionTimeLimitMinutes: 0,
+  usePostpaid: false,
   id: 0,
   createdAt: '',
   updatedAt: '',
+};
+
+export const defaultOnboardingLocalProgress: OnboardingLocalProgress = {
+  paymentSaved: false,
+  qrDownloaded: false,
+  deferred: false,
+  practice: null,
+  reportedSteps: [],
 };
 
 export const defaultWorkspaceValue: Workspace = {

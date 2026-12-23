@@ -8,7 +8,7 @@ import useSuperAdminBank from '@hooks/super-admin/useSuperAdminBank';
 const Row = styled.div`
   width: 100%;
   padding: 10px 0;
-  border-bottom: 1px solid #f7f7f7;
+  border-bottom: 1px solid ${Color.LIGHT_GREY};
   gap: 8px;
   ${rowFlex({ align: 'center' })}
 `;
@@ -29,6 +29,10 @@ const Name = styled.div`
 const SubText = styled.div`
   font-size: 12px;
   color: ${Color.GREY};
+`;
+
+const EmptyTossText = styled(SubText)`
+  color: #ccc;
 `;
 
 const TossRow = styled.div`
@@ -109,7 +113,7 @@ function SuperAdminBankContent(bank: Bank) {
           </TossRow>
         ) : (
           <TossRow>
-            <SubText style={{ color: '#ccc' }}>토스 명칭 없음</SubText>
+            <EmptyTossText>토스 명칭 없음</EmptyTossText>
             <IconButton onClick={handleAddTossName} aria-label="토스 명칭 추가">
               <RiAddLine size={12} />
             </IconButton>

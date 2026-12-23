@@ -5,13 +5,17 @@ import { adminWorkspaceAtom } from '@jotai/admin/atoms';
 import { externalSidebarAtom } from '@jotai/atoms';
 import { ProductStateType, RIGHT_SIDEBAR_ACTION } from '@@types/index';
 import useAdminProducts from '@hooks/admin/useAdminProducts';
+import useOnboardingProgress from '@hooks/admin/useOnboardingProgress';
 import { getAdminWorkspacePath } from '@constants/routes';
+import { notifyActionFailure } from '@utils/actionFailure';
+import { isOnboardingActive } from '@utils/onboarding';
 import ProductForm from './ProductForm';
 
 function ProductAdd() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const setExternalSidebar = useSetAtom(externalSidebarAtom);
   const workspace = useAtomValue(adminWorkspaceAtom);
+  const { progress } = useOnboardingProgress();
   const navigate = useNavigate();
   const { addProduct, fetchCategories, fetchProducts } = useAdminProducts(workspaceId);
 
@@ -30,7 +34,7 @@ function ProductAdd() {
     }
 
     const submitData = { ...formData, workspaceId };
-    const shouldRedirectToOnboarding = workspace.isOnboarding && Boolean(workspaceId);
+    const shouldRedirectToOnboarding = isOnboardingActive(workspace, progress) && Boolean(workspaceId);
 
     return addProduct(submitData, file)
       .then(() => fetchProducts())
@@ -42,8 +46,8 @@ function ProductAdd() {
           navigate(getAdminWorkspacePath(Number(workspaceId)));
         }
       })
-      .catch(() => {
-        alert('상품 추가에 실패했습니다. 다시 시도해주세요.');
+      .catch((error) => {
+        notifyActionFailure(error, '상품을 추가하지 못했습니다. 잠시 후 다시 시도해 주세요.');
       });
   };
 

@@ -31,6 +31,19 @@ export const setSlotImage = (slots: WorkspaceImageSlot[], index: number, image: 
   return updatedSlots;
 };
 
+const isSameSlot = (slot: WorkspaceImageSlot, otherSlot: WorkspaceImageSlot) => {
+  const isSameFocalPoint = slot.focalPoint.x === otherSlot.focalPoint.x && slot.focalPoint.y === otherSlot.focalPoint.y;
+
+  if (slot.image instanceof File || otherSlot.image instanceof File) {
+    return slot.image === otherSlot.image && isSameFocalPoint;
+  }
+
+  return slot.image?.id === otherSlot.image?.id && isSameFocalPoint;
+};
+
+export const isSameImageSlots = (slots: WorkspaceImageSlot[], otherSlots: WorkspaceImageSlot[]) =>
+  slots.length === otherSlots.length && slots.every((slot, index) => isSameSlot(slot, otherSlots[index]));
+
 export const setSlotFocalPoint = (slots: WorkspaceImageSlot[], index: number, focalPoint: FocalPoint): WorkspaceImageSlot[] => {
   const updatedSlots = [...slots];
   updatedSlots[index] = { ...updatedSlots[index], focalPoint };

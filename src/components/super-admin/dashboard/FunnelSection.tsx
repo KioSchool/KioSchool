@@ -23,7 +23,7 @@ const Card = styled.div`
 const Step = styled.div`
   width: 100%;
   padding: 12px 0;
-  border-bottom: 1px solid #f7f7f7;
+  border-bottom: 1px solid ${Color.LIGHT_GREY};
   gap: 8px;
   &:last-of-type {
     border-bottom: none;
@@ -69,6 +69,8 @@ const ConversionText = styled.div`
   color: ${Color.HEAVY_GREY};
 `;
 
+const Section = styled.div``;
+
 interface FunnelSectionProps {
   funnel: DashboardFunnel;
 }
@@ -82,7 +84,7 @@ function FunnelSection({ funnel }: FunnelSectionProps) {
   ];
 
   return (
-    <div>
+    <Section>
       <SectionTitle>전환 퍼널</SectionTitle>
       <Card>
         {steps.map((step, i) => {
@@ -102,7 +104,7 @@ function FunnelSection({ funnel }: FunnelSectionProps) {
           );
         })}
       </Card>
-    </div>
+    </Section>
   );
 }
 

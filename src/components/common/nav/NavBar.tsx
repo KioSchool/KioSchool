@@ -7,12 +7,13 @@ import { rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import { navBarLabelStyle } from '@styles/navBarStyles';
 import { expandButtonStyle } from '@styles/buttonStyles';
-import { USER_ROUTES, ADMIN_ROUTES } from '@constants/routes';
+import { USER_ROUTES } from '@constants/routes';
 import { sideNavIsOpenAtom } from '@jotai/atoms';
 import { adminNavData } from '@constants/data/adminNavData';
 import { superAdminNavData } from '@constants/data/superAdminNavData';
 import kioLogo from '@resources/image/kioLogo.png';
 import AuthenticationButton from '@components/user/AuthenticationButton';
+import { Color } from '@resources/colors';
 import MobileNav from './MobileNav';
 import SideNav from './SideNav';
 
@@ -26,7 +27,7 @@ const NavContainer = styled.div<{ useBackground: boolean }>`
   padding: 20px 40px;
   box-sizing: border-box;
   background: ${(props) => (props.useBackground ? 'rgba(255, 255, 255, 0.95)' : 'transparent')};
-  border-bottom: 1px solid #e8eef2;
+  border-bottom: 1px solid ${Color.BORDER_GREY};
   user-select: none;
   ${rowFlex({ justify: 'center' })};
 
@@ -73,7 +74,8 @@ const MobileMenuButton = styled.button`
   background: none;
   border: none;
   cursor: pointer;
-  padding: 4px;
+  padding: 8px;
+  margin: -4px;
   color: #3c3530;
 
   ${mobileMediaQuery} {
@@ -83,6 +85,10 @@ const MobileMenuButton = styled.button`
 
 export const NavLinkItem = styled(Link)`
   ${navBarLabelStyle}
+`;
+
+const Wrapper = styled.div`
+  display: contents;
 `;
 
 interface NavBarProps {
@@ -108,7 +114,7 @@ function NavBar({ useBackground = false }: NavBarProps) {
   };
 
   return (
-    <>
+    <Wrapper>
       <NavContainer useBackground={useBackground} className={'nav-container'}>
         <LeftSection>
           {isShowHamburger && <AdminHamburgerButton className={'hamburger-button'} onClick={handleHamburgerClick} />}
@@ -125,13 +131,10 @@ function NavBar({ useBackground = false }: NavBarProps) {
             문의하기
           </NavLinkItem>
           <AuthenticationButton />
-          <NavLinkItem to={ADMIN_ROUTES.MY_INFO} className={'nav-link-item'}>
-            마이페이지
-          </NavLinkItem>
         </NavLinkContainer>
 
         {!isShowHamburger && (
-          <MobileMenuButton onClick={() => setIsMobileMenuOpen(true)}>
+          <MobileMenuButton type="button" aria-label="메뉴 열기" onClick={() => setIsMobileMenuOpen(true)}>
             <RiMenuFill size={24} />
           </MobileMenuButton>
         )}
@@ -139,7 +142,7 @@ function NavBar({ useBackground = false }: NavBarProps) {
 
       {!isShowHamburger && <MobileNav isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />}
       {isShowHamburger && <SideNav isOpen={isSideNavOpen} {...sideNavConfig} />}
-    </>
+    </Wrapper>
   );
 }
 
