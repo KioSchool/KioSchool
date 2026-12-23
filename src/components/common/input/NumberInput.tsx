@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { RiAddFill, RiSubtractFill } from '@remixicon/react';
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Color } from '@resources/colors';
 import { rowFlex } from '@styles/flexStyles';
 
@@ -98,16 +98,14 @@ function NumberInput({
   height,
   ariaLabel,
 }: NumberInputProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [internalValue, setInternalValue] = useState(String(value));
-
-  useEffect(() => {
-    if (!isEditing) setInternalValue(String(value));
-  }, [isEditing, value]);
 
   const handleFocus = () => {
     if (readOnly || disabled) return;
 
+    setInternalValue(String(value));
     setIsEditing(true);
   };
 
@@ -132,9 +130,11 @@ function NumberInput({
     }
   };
 
-  // 아이콘 연타(더블클릭) 시 브라우저가 인접 텍스트를 선택하는 것을 막는다
-  const preventTextSelection = (e: React.MouseEvent) => {
+  const handleStepMouseDown = (e: React.MouseEvent) => {
+    // 아이콘 연타(더블클릭) 시 브라우저가 인접 텍스트를 선택하는 것을 막는다
     e.preventDefault();
+    // 기본 동작을 막으면 포커스가 남아, 입력 중이던 값이 확정되기 전 값에 더해진다
+    inputRef.current?.blur();
   };
 
   const getDisplayValue = (): string => {
@@ -152,11 +152,12 @@ function NumberInput({
   return (
     <InputContainer disabled={disabled} maxWidth={maxWidth} height={height}>
       {onDecrement && (
-        <MinusButton type="button" aria-label="수량 줄이기" disabled={disabled} onMouseDown={preventTextSelection} onClick={onDecrement}>
+        <MinusButton type="button" aria-label="수량 줄이기" disabled={disabled} onMouseDown={handleStepMouseDown} onClick={onDecrement}>
           <MinusIcon />
         </MinusButton>
       )}
       <Input
+        ref={inputRef}
         type="text"
         aria-label={ariaLabel}
         value={getDisplayValue()}
@@ -168,7 +169,7 @@ function NumberInput({
         readOnly={readOnly}
       />
       {onIncrement && (
-        <PlusButton type="button" aria-label="수량 늘리기" disabled={disabled} onMouseDown={preventTextSelection} onClick={onIncrement}>
+        <PlusButton type="button" aria-label="수량 늘리기" disabled={disabled} onMouseDown={handleStepMouseDown} onClick={onIncrement}>
           <PlusIcon />
         </PlusButton>
       )}
