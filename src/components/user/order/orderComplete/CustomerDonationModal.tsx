@@ -146,7 +146,7 @@ function CustomerDonationModal({ orderId, workspaceId, eligible, initialTodayCou
           {getTriggerLabel(hasDonated)}
         </Trigger>
       </TriggerRow>
-      <Overlay open={isOpen} onClose={dismiss} hideBackdrop>
+      <Overlay open={isOpen} onClose={dismiss} slotProps={{ backdrop: { invisible: true } }}>
         <SheetPanel
           ref={sheetDrag.panelRef}
           className={'customer-donation-modal'}
