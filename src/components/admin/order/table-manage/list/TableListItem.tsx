@@ -110,7 +110,9 @@ const StatusSlot = styled.div<{ isHidden: boolean }>`
   transition: opacity 0.12s ease-in-out;
 `;
 
+// position이 없으면 opacity 0이 된 배지가 버튼 위에 쌓여 클릭을 가로챈다
 const QuickStartButton = styled.button`
+  position: relative;
   padding: 5px 10px;
   border: none;
   border-radius: 999px;
