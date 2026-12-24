@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 
 import ProgressRing, { RING_SIZE_ROW_PX } from '@components/admin/order/table-manage/common/ProgressRing';
 import StatusBadge from '@components/admin/order/table-manage/common/StatusBadge';
+import { quickStartReveal } from '@components/admin/order/table-manage/common/quickStartStyles';
 import { TABLE_LIST_GRID_TEMPLATE } from '@constants/layout';
 import { Color } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';
@@ -21,7 +22,7 @@ const STATUS_BAR_COLOR: Record<TableStatus, string> = {
   [TABLE_STATUS.EXCEEDED]: Color.RED,
 };
 
-const Row = styled.div<{ isSelected: boolean; status: TableStatus }>`
+const Row = styled.div<{ isSelected: boolean; status: TableStatus; hasQuickStart: boolean }>`
   position: relative;
   display: grid;
   grid-template-columns: ${TABLE_LIST_GRID_TEMPLATE};
@@ -47,6 +48,8 @@ const Row = styled.div<{ isSelected: boolean; status: TableStatus }>`
     width: ${STATUS_BAR_WIDTH_PX}px;
     background-color: ${({ status }) => STATUS_BAR_COLOR[status]};
   }
+
+  ${({ hasQuickStart }) => hasQuickStart && quickStartReveal}
 `;
 
 const TableNumber = styled.div<{ status: TableStatus }>`
@@ -93,9 +96,18 @@ const AmountText = styled.div`
   color: ${Color.GREY};
 `;
 
-const BadgeCell = styled.div`
-  display: flex;
-  justify-content: center;
+const StatusCell = styled.div`
+  display: grid;
+  place-items: center;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+`;
+
+const StatusSlot = styled.div<{ isHidden: boolean }>`
+  opacity: ${({ isHidden }) => (isHidden ? 0 : 1)};
+  transition: opacity 0.12s ease-in-out;
 `;
 
 const QuickStartButton = styled.button`
@@ -109,7 +121,9 @@ const QuickStartButton = styled.button`
   color: ${Color.WHITE};
   background-color: ${Color.KIO_ORANGE};
   cursor: pointer;
-  transition: background-color 0.12s ease-in-out;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease-in-out, background-color 0.12s ease-in-out;
 
   &:hover:not(:disabled) {
     background-color: ${Color.KIO_ORANGE_DARK};
@@ -118,6 +132,7 @@ const QuickStartButton = styled.button`
   &:disabled {
     background-color: ${Color.HEAVY_GREY};
     cursor: default;
+    opacity: 1;
   }
 `;
 
@@ -152,7 +167,7 @@ function TableListItem({ table, isStarting = false, onQuickStart }: TableListIte
   const status = getTableStatus(table);
   const session = table.orderSession;
   const isEmpty = status === TABLE_STATUS.EMPTY;
-  const showQuickStart = isEmpty && Boolean(onQuickStart);
+  const hasQuickStart = isEmpty && Boolean(onQuickStart);
   const quickStartLabel = isStarting ? '시작 중' : '사용 시작';
 
   const handleQuickStart = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -167,7 +182,7 @@ function TableListItem({ table, isStarting = false, onQuickStart }: TableListIte
   };
 
   return (
-    <Row onClick={() => handleClickTable(table.tableNumber)} isSelected={isSelected} status={status}>
+    <Row onClick={() => handleClickTable(table.tableNumber)} isSelected={isSelected} status={status} hasQuickStart={hasQuickStart}>
       <TableNumber status={status}>{table.tableNumber}</TableNumber>
       <ProgressRing
         size={RING_SIZE_ROW_PX}
@@ -181,15 +196,16 @@ function TableListItem({ table, isStarting = false, onQuickStart }: TableListIte
       </UsageTimeCell>
       <CountText>{getOrderCountLabel(table)}</CountText>
       <AmountText>{getOrderAmountLabel(table)}</AmountText>
-      <BadgeCell>
-        {showQuickStart ? (
-          <QuickStartButton type="button" onClick={handleQuickStart} disabled={isStarting}>
+      <StatusCell>
+        <StatusSlot data-role="status" isHidden={hasQuickStart && isStarting}>
+          <StatusBadge status={status} />
+        </StatusSlot>
+        {hasQuickStart && (
+          <QuickStartButton type="button" data-role="quick-start" onClick={handleQuickStart} disabled={isStarting}>
             {quickStartLabel}
           </QuickStartButton>
-        ) : (
-          <StatusBadge status={status} />
         )}
-      </BadgeCell>
+      </StatusCell>
     </Row>
   );
 }
