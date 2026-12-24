@@ -110,6 +110,10 @@ function useAdminProducts(workspaceId: string | undefined | null) {
       })
       .then(() => {
         setProducts((prev) => prev.filter((item) => item.id !== productId));
+        // 지운 세트가 다른 상품의 linkedSets에 남지 않게 다시 불러온다. 삭제는 끝났으므로 조회 실패를 삭제 실패로 알리지 않는다
+        return fetchProducts().catch((error) => {
+          console.error('Failed to fetch products after delete: ', error);
+        });
       });
 
   const fetchCategories = () => {
