@@ -1,13 +1,14 @@
-import { ChangeEvent, FormEvent, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
+import isEqual from 'lodash/isEqual';
 
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import AppImageInput from '@components/common/input/AppImageInput';
 import NewAppInput from '@components/common/input/NewAppInput';
 import NewAppTextarea from '@components/common/input/NewAppTextarea';
 import SelectWithOptions from '@components/common/select/SelectWithOptions';
-import { MAX_PRODUCT_IMAGE_SIZE } from '@constants/data/productData';
+import { MAX_PRODUCT_IMAGE_SIZE, PRODUCT_NAME_MAX_LENGTH } from '@constants/data/productData';
 import { adminCategoriesAtom } from '@jotai/admin/atoms';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
@@ -181,6 +182,7 @@ interface ProductFormProps {
   };
   onSubmit: (formData: ProductStateType, file: File | null) => Promise<void>;
   onCancel: () => void;
+  onDirtyChange?: (isDirty: boolean) => void;
 }
 
 function createInitialState(initialValues?: ProductFormProps['initialValues']): ProductFormState {
@@ -210,13 +212,19 @@ function getSubmitButtonText(mode: 'ADD' | 'EDIT', isSubmitting: boolean) {
   return '메뉴 추가';
 }
 
-function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel }: ProductFormProps) {
+function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onDirtyChange }: ProductFormProps) {
   const productCategories = useAtomValue(adminCategoriesAtom);
-  const [value, setValue] = useState<ProductFormState>(() => createInitialState(initialValues));
+  const [initialState] = useState<ProductFormState>(() => createInitialState(initialValues));
+  const [value, setValue] = useState<ProductFormState>(initialState);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const selectedCategory = productCategories.find((category) => String(category.id) === String(value.productCategory.id));
   const categoryName = selectedCategory?.name ?? '기본메뉴';
   const price = Number(value.price) || 0;
+  const isDirty = !isEqual(value, initialState);
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty]);
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -280,8 +288,8 @@ function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel }: P
                   <FieldLabel>메뉴명</FieldLabel>
                   <NewAppInput
                     value={value.name}
-                    maxLength={12}
-                    placeholder="최대 12자"
+                    maxLength={PRODUCT_NAME_MAX_LENGTH}
+                    placeholder={`최대 ${PRODUCT_NAME_MAX_LENGTH}자`}
                     width="100%"
                     onChange={(event) => setValue((previous) => ({ ...previous, name: event.target.value }))}
                   />

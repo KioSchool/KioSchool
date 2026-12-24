@@ -87,7 +87,7 @@ function OrderDetailModal({ order, isModalOpen, closeModal, readOnly = false }: 
       <ModalContainer>
         <OrderModalHeaderContents onClose={closeModal} order={order} />
         <OrderModalMainContents order={order} />
-        <OrderModalFooterContents orderStatus={order.status} id={order.id} isPostpaid={isPostpaidOrder(order)} closeModal={closeModal} />
+        <OrderModalFooterContents order={order} isPostpaid={isPostpaidOrder(order)} closeModal={closeModal} />
       </ModalContainer>
     </DetailModalContainer>,
     document.getElementById(modalKey) as HTMLElement,

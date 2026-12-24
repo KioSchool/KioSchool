@@ -1,0 +1,57 @@
+name: Deploy prod
+
+# release 브랜치를 S3+CloudFront(kioschool-front-prod)에 올린다. kio-school.com의 DNS가 이 CloudFront를 가리킨다
+on:
+  push:
+    branches:
+      - release
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build & Deploy (prod)
+    if: github.ref_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      S3_BUCKET: kioschool-front-prod
+      CF_DISTRIBUTION: E1DOOVCQLLH2CU
+      CF_DOMAIN: d3obl352yumg60.cloudfront.net
+      CF_FUNCTION: kioschool-front-prod-router
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      # 토큰이 없으면 Sentry 플러그인은 소스맵 올리기만 건너뛰고 빌드는 그대로 끝난다
+      - name: Build
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: yarn build
+
+      # 받을 수 있는 브랜치가 release 하나로 묶인 역할이고, prod 버킷 쓰기·prod 배포 캐시 비우기·prod 경로 함수 게시만 된다
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.PROD_FRONT_AWS_ROLE_ARN }}
+          aws-region: ap-northeast-2
+
+      - name: Deploy to S3 + CloudFront
+        run: .github/scripts/deploy-s3-cloudfront.sh

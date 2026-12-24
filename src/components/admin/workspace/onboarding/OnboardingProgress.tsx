@@ -3,11 +3,11 @@ import styled from '@emotion/styled';
 import { Fragment } from 'react';
 import { RiCheckLine } from '@remixicon/react';
 import { match } from 'ts-pattern';
-import { Table, Workspace } from '@@types/index';
+import { OnboardingLocalProgress, Table, Workspace } from '@@types/index';
 import { Color, OnboardingColor } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { ONBOARDING_STEP_DEFINITIONS, isOnboardingStepCompleted } from '@utils/onboarding';
-import { OnboardingStep } from './onboardingData';
+import { ONBOARDING_STEP, OnboardingStep } from './onboardingData';
 
 type ProgressVariant = 'active' | 'completed' | 'idle';
 type ConnectorVariant = 'filled' | 'empty';
@@ -123,17 +123,19 @@ const StepLabel = styled.span<{ variant: ProgressVariant }>`
 interface OnboardingProgressProps {
   workspace: Workspace;
   tables: Table[];
+  progress: OnboardingLocalProgress;
   currentStep: OnboardingStep;
 }
 
-function OnboardingProgress({ workspace, tables, currentStep }: OnboardingProgressProps) {
+function OnboardingProgress({ workspace, tables, progress, currentStep }: OnboardingProgressProps) {
   const currentIndex = ONBOARDING_STEP_DEFINITIONS.findIndex(({ step }) => step === currentStep);
+  const isAllDone = currentStep === ONBOARDING_STEP.COMPLETE;
 
   return (
     <Container>
       {ONBOARDING_STEP_DEFINITIONS.map(({ step, label }, index) => {
-        const completed = isOnboardingStepCompleted(workspace, step, tables);
-        const active = currentStep === step;
+        const completed = isAllDone || isOnboardingStepCompleted(workspace, step, progress, tables);
+        const active = currentStep === step && !isAllDone;
         const progressVariant = match({ active, completed })
           .with({ active: true }, () => 'active' as const)
           .with({ completed: true }, () => 'completed' as const)

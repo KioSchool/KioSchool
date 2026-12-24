@@ -19,6 +19,13 @@ const getConfirmMessage = (order: Order) => {
   return `${order.tableNumber}번 ${order.customerName} 결제 확인`;
 };
 
+export function dismissPayUndoToast() {
+  if (currentPayUndoToastId === null) return;
+
+  toast.dismiss(currentPayUndoToastId);
+  currentPayUndoToastId = null;
+}
+
 function usePayOrderWithUndo(workspaceId: string | undefined) {
   const { payOrder, refundOrder } = useAdminOrder(workspaceId);
 

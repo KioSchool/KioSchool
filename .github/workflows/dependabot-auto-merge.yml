@@ -1,0 +1,65 @@
+name: Dependabot auto merge
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check dependabot PR
+    # 사람이 Dependabot 브랜치에 직접 올린 커밋은 자동으로 머지하지 않는다
+    if: github.actor == 'dependabot[bot]' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # 새 의존성의 설치 스크립트가 토큰을 읽지 못하게 git 설정에 남기지 않는다
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Check ESLint
+        run: yarn eslint src
+
+      - name: Check E2E code
+        run: yarn eslint e2e --ext .ts && yarn tsc -p e2e/tsconfig.json
+
+      # PR 검사(check_pr.yml)는 빌드를 하지 않아 빌드 도구를 올린 PR이 빌드를 깨도 모른다
+      - name: Build
+        run: yarn build:dev
+
+  merge:
+    name: Approve & merge dependabot PR
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # 승인하려면 조직·저장소 Actions 설정의 "Allow GitHub Actions to create and approve pull requests"가 켜져 있어야 한다
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # 이 토큰으로 한 머지는 master push 워크플로(deploy-dev 등)를 띄우지 않는다
+      - name: Approve & merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # 보안 업데이트 커밋에는 update-type이 없어 major 여부를 제목의 "from A to B"로 가른다
+          re='from ([0-9]+)\.[^ ]* to ([0-9]+)\.'
+          if [[ ! "$TITLE" =~ $re ]] || [ "${BASH_REMATCH[1]}" != "${BASH_REMATCH[2]}" ]; then
+            echo "major 업데이트이거나 여러 의존성을 한 번에 올리는 PR이라 사람이 확인한다: $TITLE"
+            exit 0
+          fi
+          gh pr review --approve "$PR_URL"
+          gh pr merge --merge "$PR_URL"

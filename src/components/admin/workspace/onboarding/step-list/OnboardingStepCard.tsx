@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { RiCheckLine } from '@remixicon/react';
@@ -142,10 +143,11 @@ interface OnboardingStepCardProps {
   actions: StepActionItem[];
   active: boolean;
   completed: boolean;
-  onActionClick: (path: string) => void;
+  onActionClick: (action: StepActionItem) => void;
+  children?: ReactNode;
 }
 
-function OnboardingStepCard({ item, actions, active, completed, onActionClick }: OnboardingStepCardProps) {
+function OnboardingStepCard({ item, actions, active, completed, onActionClick, children }: OnboardingStepCardProps) {
   const cardVariant = match(active)
     .with(true, () => 'active' as const)
     .otherwise(() => 'inactive' as const);
@@ -182,9 +184,11 @@ function OnboardingStepCard({ item, actions, active, completed, onActionClick }:
             <StepHint>{item.hint}</StepHint>
           </StepDescriptionColumn>
 
+          {children}
+
           <StepActions>
             {actions.map((action) => (
-              <NewCommonButton key={action.path} type="button" size="xs" color="kio_orange" onClick={() => onActionClick(action.path)}>
+              <NewCommonButton key={action.label} type="button" size="xs" color={action.color ?? 'kio_orange'} onClick={() => onActionClick(action)}>
                 {action.label}
               </NewCommonButton>
             ))}

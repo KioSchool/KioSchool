@@ -10,9 +10,11 @@ import SetProductForm from './set/SetProductForm';
 interface ProductEditProps {
   productId: number;
   onClose?: () => void;
+  onCancel?: () => void;
+  onDirtyChange?: (isDirty: boolean) => void;
 }
 
-function ProductEdit({ productId, onClose }: ProductEditProps) {
+function ProductEdit({ productId, onClose, onCancel, onDirtyChange }: ProductEditProps) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const setExternalSidebar = useSetAtom(externalSidebarAtom);
   const { fetchProduct, fetchCategories, editProduct, editSetProduct, fetchProducts } = useAdminProducts(workspaceId);
@@ -39,6 +41,8 @@ function ProductEdit({ productId, onClose }: ProductEditProps) {
     setExternalSidebar({ action: RIGHT_SIDEBAR_ACTION.CLOSE });
   };
 
+  const handleCancel = onCancel ?? closeSidebar;
+
   const handleEditProduct = async (formData: ProductStateType, file: File | null) => {
     const submitData = { ...formData, workspaceId };
     const isEdited = await editProduct(submitData, file);
@@ -50,7 +54,9 @@ function ProductEdit({ productId, onClose }: ProductEditProps) {
   };
 
   const handleEditSetProduct = async (request: SetProductRequest, file: File | null) => {
-    await editSetProduct(request, file);
+    const isEdited = await editSetProduct(request, file);
+    if (!isEdited) return;
+
     await fetchProducts();
     alert('세트 메뉴 정보가 수정되었습니다.');
     closeSidebar();
@@ -59,10 +65,28 @@ function ProductEdit({ productId, onClose }: ProductEditProps) {
   if (!initialData) return null;
 
   if (initialData.type === ProductType.SET && workspaceId) {
-    return <SetProductForm mode="EDIT" workspaceId={workspaceId} initialValues={initialData} onSubmit={handleEditSetProduct} onCancel={closeSidebar} />;
+    return (
+      <SetProductForm
+        mode="EDIT"
+        workspaceId={workspaceId}
+        initialValues={initialData}
+        onSubmit={handleEditSetProduct}
+        onCancel={handleCancel}
+        onDirtyChange={onDirtyChange}
+      />
+    );
   }
 
-  return <ProductForm mode="EDIT" workspaceId={workspaceId} initialValues={initialData} onSubmit={handleEditProduct} onCancel={closeSidebar} />;
+  return (
+    <ProductForm
+      mode="EDIT"
+      workspaceId={workspaceId}
+      initialValues={initialData}
+      onSubmit={handleEditProduct}
+      onCancel={handleCancel}
+      onDirtyChange={onDirtyChange}
+    />
+  );
 }
 
 export default ProductEdit;

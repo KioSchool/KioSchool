@@ -5,6 +5,7 @@ import AppImageInput from '@components/common/input/AppImageInput';
 import NewAppInput from '@components/common/input/NewAppInput';
 import NewAppTextarea from '@components/common/input/NewAppTextarea';
 import SelectWithOptions from '@components/common/select/SelectWithOptions';
+import { PRODUCT_NAME_MAX_LENGTH } from '@constants/data/productData';
 import { Color } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
@@ -133,8 +134,8 @@ function SetProductBasicFields({ value, categories, onChange, onImageChange }: S
               <FieldLabel>세트 이름</FieldLabel>
               <NewAppInput
                 value={value.name}
-                maxLength={12}
-                placeholder="최대 12자"
+                maxLength={PRODUCT_NAME_MAX_LENGTH}
+                placeholder={`최대 ${PRODUCT_NAME_MAX_LENGTH}자`}
                 width="100%"
                 onChange={(event) => onChange({ ...value, name: event.target.value })}
               />

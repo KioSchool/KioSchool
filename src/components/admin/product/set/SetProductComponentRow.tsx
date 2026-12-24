@@ -3,11 +3,12 @@ import { RiDeleteBinLine } from '@remixicon/react';
 
 import NewAppInput from '@components/common/input/NewAppInput';
 import NumberInput from '@components/common/input/NumberInput';
+import { PRODUCT_NAME_MAX_LENGTH } from '@constants/data/productData';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { AdminProduct } from '@@types/index';
 import { SetProductComponentFormValue } from '@@types/setProduct';
-import { MIN_SET_COMPONENT_QUANTITY } from '@utils/setProduct';
+import { clampSetComponentQuantity } from '@utils/setProduct';
 
 import SetProductConditionSelect from './SetProductConditionSelect';
 
@@ -82,7 +83,8 @@ function SetProductComponentRow({ component, products, canDelete, onChange, onDe
           height={42}
           width="100%"
           value={component.name}
-          placeholder="예: 족발 소"
+          maxLength={PRODUCT_NAME_MAX_LENGTH}
+          placeholder={`예: 족발 소 (최대 ${PRODUCT_NAME_MAX_LENGTH}자)`}
           onChange={(event) => onChange({ ...component, name: event.target.value })}
         />
       </Field>
@@ -93,9 +95,9 @@ function SetProductComponentRow({ component, products, canDelete, onChange, onDe
           value={component.quantity}
           maxWidth="116px"
           height={42}
-          onChange={(quantity) => onChange({ ...component, quantity: Math.max(quantity, MIN_SET_COMPONENT_QUANTITY) })}
-          onIncrement={() => onChange({ ...component, quantity: component.quantity + 1 })}
-          onDecrement={() => onChange({ ...component, quantity: Math.max(component.quantity - 1, MIN_SET_COMPONENT_QUANTITY) })}
+          onChange={(quantity) => onChange({ ...component, quantity: clampSetComponentQuantity(quantity) })}
+          onIncrement={() => onChange({ ...component, quantity: clampSetComponentQuantity(component.quantity + 1) })}
+          onDecrement={() => onChange({ ...component, quantity: clampSetComponentQuantity(component.quantity - 1) })}
         />
       </Field>
 

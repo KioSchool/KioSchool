@@ -6,9 +6,13 @@ import defaultProductImage from '@resources/image/defaultWorkspaceImage.png';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { AdminProduct, Product, ProductStatus, ProductType } from '@@types/index';
+import { getProductLinkInfo } from '@utils/productLink';
 
+import ProductCardActionButton from './ProductCardActionButton';
+import ProductLinkChip from './ProductLinkChip';
 import SelectWithProductStatus from './SelectWithProductStatus';
-import SoldOutReasonBadge from './SoldOutReasonBadge';
+
+const ACTION_ICON_SIZE = 16;
 
 const Container = styled.article<{ isSellable: boolean }>`
   width: 100%;
@@ -20,19 +24,12 @@ const Container = styled.article<{ isSellable: boolean }>`
   background: ${({ isSellable }) => (isSellable ? Color.WHITE : Color.LIGHT_GREY)};
   gap: 16px;
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
-  ${rowFlex({ justify: 'space-between', align: 'center' })}
+  ${rowFlex({ align: 'center' })}
 
   &:hover {
     border-color: ${Color.HEAVY_GREY};
     box-shadow: 0 7px 20px rgba(92, 92, 92, 0.08);
   }
-`;
-
-const MenuPreview = styled.div`
-  flex: 1;
-  min-width: 0;
-  gap: 16px;
-  ${rowFlex({ align: 'center' })}
 `;
 
 const Image = styled.img<{ isSellable: boolean }>`
@@ -41,23 +38,39 @@ const Image = styled.img<{ isSellable: boolean }>`
   flex-shrink: 0;
   border: 1px solid ${Color.BORDER_GREY};
   border-radius: 12px;
+  box-sizing: border-box;
   object-fit: cover;
   opacity: ${({ isSellable }) => (isSellable ? 1 : 0.55)};
 `;
 
-const Info = styled.div`
+const Content = styled.div`
+  flex: 1;
   min-width: 0;
-  gap: 7px;
-  ${colFlex({ justify: 'center' })}
+  min-height: 110px;
+  gap: 10px;
+  ${colFlex({ justify: 'space-between' })}
 `;
 
-const BadgeRow = styled.div`
-  gap: 6px;
+const Summary = styled.div`
+  gap: 16px;
+  ${rowFlex({ justify: 'space-between', align: 'flex-start' })}
+`;
+
+const Info = styled.div`
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+  ${colFlex()}
+`;
+
+const NameRow = styled.div`
+  gap: 8px;
   ${rowFlex({ align: 'center' })}
 `;
 
 const TypeBadge = styled.span`
-  padding: 4px 8px;
+  flex-shrink: 0;
+  padding: 3px 8px;
   border-radius: 999px;
   background: ${Color.KIO_ORANGE_FAINT};
   font-size: 11px;
@@ -66,9 +79,11 @@ const TypeBadge = styled.span`
 `;
 
 const ProductName = styled.div<{ isSellable: boolean }>`
+  min-width: 0;
   overflow: hidden;
   font-size: 18px;
   font-weight: 700;
+  line-height: 22px;
   color: ${({ isSellable }) => (isSellable ? Color.TEXT_STRONG : Color.MUTED_GREY)};
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -77,7 +92,7 @@ const ProductName = styled.div<{ isSellable: boolean }>`
 const Description = styled.div`
   overflow: hidden;
   font-size: 13px;
-  line-height: 1.4;
+  line-height: 17px;
   color: ${Color.MUTED_GREY};
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -102,41 +117,14 @@ const Discount = styled.span`
 
 const Price = styled.strong<{ isSellable: boolean }>`
   font-size: 17px;
+  line-height: 21px;
   color: ${({ isSellable }) => (isSellable ? Color.TEXT_STRONG : Color.MUTED_GREY)};
 `;
 
 const Controls = styled.div`
-  flex-shrink: 0;
   cursor: default;
-  gap: 12px;
+  gap: 8px;
   ${rowFlex({ align: 'center' })}
-`;
-
-const StatusControl = styled.div`
-  width: 190px;
-  ${colFlex({ align: 'center' })}
-`;
-
-const ActionButtons = styled.div`
-  gap: 6px;
-  ${colFlex()}
-`;
-
-const ActionButton = styled.button<{ danger?: boolean }>`
-  padding: 6px 10px;
-  border: 1px solid ${Color.BORDER_GREY};
-  border-radius: 8px;
-  background: ${Color.WHITE};
-  font-size: 12px;
-  font-weight: 700;
-  color: ${({ danger }) => (danger ? Color.RED : Color.TEXT_DEFAULT)};
-  cursor: pointer;
-  gap: 4px;
-  ${rowFlex({ justify: 'center', align: 'center' })}
-
-  &:hover {
-    background: ${({ danger }) => (danger ? Color.LIGHT_RED : Color.GREY_FAINT)};
-  }
 `;
 
 interface ProductCardProps {
@@ -150,17 +138,6 @@ function isAdminProduct(product: Product | AdminProduct): product is AdminProduc
   return 'effectiveStatus' in product;
 }
 
-function getSoldOutConditionNames(product: AdminProduct | null): string[] {
-  if (!product) return [];
-
-  const names = product.components
-    .map((component) => component.conditionProduct)
-    .filter((conditionProduct) => conditionProduct?.status === ProductStatus.SOLD_OUT)
-    .map((conditionProduct) => conditionProduct?.name)
-    .filter((name): name is string => Boolean(name));
-  return [...new Set(names)];
-}
-
 // 드래그 센서가 pointerdown으로 시작하므로 카드 안 조작 영역에서는 드래그가 시작되지 않게 막는다
 function stopDragStart(event: PointerEvent) {
   event.stopPropagation();
@@ -172,61 +149,52 @@ function ProductCard({ product, onStatusChange, onEdit, onDelete }: ProductCardP
   const effectiveStatus = adminProduct?.effectiveStatus ?? product.status;
   const isSellable = effectiveStatus === ProductStatus.SELLING;
   const isSetProduct = adminProduct?.type === ProductType.SET;
-  const isAutomaticallySoldOut = isSetProduct && product.status === ProductStatus.SELLING && effectiveStatus === ProductStatus.SOLD_OUT;
-  const hasBadge = isSetProduct || isAutomaticallySoldOut;
+  const linkInfo = adminProduct && getProductLinkInfo(adminProduct);
   const hasControls = Boolean(onStatusChange || onEdit || onDelete);
   const originalPrice = adminProduct?.originalPrice;
   const discountPrice = adminProduct?.discountPrice ?? 0;
 
   return (
     <Container isSellable={isSellable} className="product-card-container">
-      <MenuPreview className="content-container">
-        <Image
-          isSellable={isSellable}
-          src={imageFailed || !product.imageUrl ? defaultProductImage : product.imageUrl}
-          alt={product.name}
-          onError={() => setImageFailed(true)}
-        />
-        <Info>
-          {hasBadge && (
-            <BadgeRow>
+      <Image
+        isSellable={isSellable}
+        src={imageFailed || !product.imageUrl ? defaultProductImage : product.imageUrl}
+        alt={product.name}
+        onError={() => setImageFailed(true)}
+      />
+      <Content>
+        <Summary>
+          <Info>
+            <NameRow>
+              <ProductName isSellable={isSellable}>{product.name}</ProductName>
               {isSetProduct && <TypeBadge>세트</TypeBadge>}
-              {isAutomaticallySoldOut && <SoldOutReasonBadge soldOutProductNames={getSoldOutConditionNames(adminProduct)} />}
-            </BadgeRow>
-          )}
-          <ProductName isSellable={isSellable}>{product.name}</ProductName>
-          <Description>{product.description}</Description>
-          <PriceRow>
-            {isSetProduct && discountPrice > 0 && originalPrice !== null && <OriginalPrice>{originalPrice?.toLocaleString()}원</OriginalPrice>}
-            {isSetProduct && discountPrice > 0 && <Discount>{discountPrice.toLocaleString()}원 할인</Discount>}
-            <Price isSellable={isSellable}>{product.price.toLocaleString()}원</Price>
-          </PriceRow>
-        </Info>
-      </MenuPreview>
+            </NameRow>
+            <Description>{product.description}</Description>
+            <PriceRow>
+              {isSetProduct && discountPrice > 0 && originalPrice !== null && <OriginalPrice>{originalPrice?.toLocaleString()}원</OriginalPrice>}
+              {isSetProduct && discountPrice > 0 && <Discount>{discountPrice.toLocaleString()}원 할인</Discount>}
+              <Price isSellable={isSellable}>{product.price.toLocaleString()}원</Price>
+            </PriceRow>
+          </Info>
+          {linkInfo && <ProductLinkChip linkInfo={linkInfo} onPointerDown={stopDragStart} />}
+        </Summary>
 
-      {hasControls && (
-        <Controls onPointerDown={stopDragStart}>
-          {onStatusChange && (
-            <StatusControl>
-              <SelectWithProductStatus currentStatus={product.status} onStatusChange={onStatusChange} />
-            </StatusControl>
-          )}
-          <ActionButtons>
+        {hasControls && (
+          <Controls onPointerDown={stopDragStart}>
+            {onStatusChange && <SelectWithProductStatus currentStatus={product.status} onStatusChange={onStatusChange} />}
             {onEdit && (
-              <ActionButton type="button" onClick={onEdit}>
-                <RiPencilLine size={14} />
-                수정
-              </ActionButton>
+              <ProductCardActionButton label="수정" onClick={onEdit}>
+                <RiPencilLine size={ACTION_ICON_SIZE} />
+              </ProductCardActionButton>
             )}
             {onDelete && (
-              <ActionButton type="button" danger onClick={onDelete}>
-                <RiDeleteBinLine size={14} />
-                삭제
-              </ActionButton>
+              <ProductCardActionButton label="삭제" onClick={onDelete}>
+                <RiDeleteBinLine size={ACTION_ICON_SIZE} />
+              </ProductCardActionButton>
             )}
-          </ActionButtons>
-        </Controls>
-      )}
+          </Controls>
+        )}
+      </Content>
     </Container>
   );
 }
