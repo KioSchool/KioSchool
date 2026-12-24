@@ -5,10 +5,9 @@ import keyBy from 'lodash/keyBy';
 import { Order, OrderProduct, OrderProductComponent, OrderStatus, Product } from '@@types/index';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { Color } from '@resources/colors';
-import useAdminOrder from '@hooks/admin/useAdminOrder';
+import useServeOrderProduct from '@hooks/admin/useServeOrderProduct';
 import { adminProductsAtom } from '@jotai/admin/atoms';
 import { orderModalReadOnlyAtom } from '@jotai/atoms';
-import { isComponentServed } from '@utils/orderProduct';
 import OrderModalProductList from './OrderModalProductsList';
 
 const ModalContent = styled.div`
@@ -54,7 +53,7 @@ interface OrderModalMainContentsProps {
 
 function OrderModalMainContents({ order }: OrderModalMainContentsProps) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
-  const { updateOrderProductCount, updateOrderProductComponentCount } = useAdminOrder(workspaceId);
+  const { serve } = useServeOrderProduct(workspaceId, order);
 
   const readOnly = useAtomValue(orderModalReadOnlyAtom);
 
@@ -65,23 +64,19 @@ function OrderModalMainContents({ order }: OrderModalMainContentsProps) {
   const isAllServed = order.orderProducts.every((orderProduct) => orderProduct.isServed);
 
   const handleIncrease = (orderProduct: OrderProduct) => {
-    if (readOnly) return;
-    if (!orderProduct.isServed) updateOrderProductCount(orderProduct.id, orderProduct.servedCount + 1);
+    if (!readOnly) serve({ orderProductId: orderProduct.id, delta: 1 });
   };
 
   const handleDecrease = (orderProduct: OrderProduct) => {
-    if (readOnly) return;
-    if (orderProduct.servedCount > 0) updateOrderProductCount(orderProduct.id, orderProduct.servedCount - 1);
+    if (!readOnly) serve({ orderProductId: orderProduct.id, delta: -1 });
   };
 
-  const handleComponentIncrease = (component: OrderProductComponent) => {
-    if (readOnly) return;
-    if (!isComponentServed(component)) updateOrderProductComponentCount(component.id, component.servedCount + 1);
+  const handleComponentIncrease = (orderProduct: OrderProduct, component: OrderProductComponent) => {
+    if (!readOnly) serve({ orderProductId: orderProduct.id, componentId: component.id, delta: 1 });
   };
 
-  const handleComponentDecrease = (component: OrderProductComponent) => {
-    if (readOnly) return;
-    if (component.servedCount > 0) updateOrderProductComponentCount(component.id, component.servedCount - 1);
+  const handleComponentDecrease = (orderProduct: OrderProduct, component: OrderProductComponent) => {
+    if (!readOnly) serve({ orderProductId: orderProduct.id, componentId: component.id, delta: -1 });
   };
 
   return (

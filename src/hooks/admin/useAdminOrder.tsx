@@ -1,6 +1,6 @@
 import { useSetAtom } from 'jotai';
 import useApi from '@hooks/useApi';
-import { Order, OrderStatus, OrderSessionWithOrder } from '@@types/index';
+import { Order, OrderProduct, OrderStatus, OrderSessionWithOrder } from '@@types/index';
 import { adminOrdersAtom } from '@jotai/admin/atoms';
 import { notifyActionFailure } from '@utils/actionFailure';
 
@@ -70,17 +70,37 @@ function useAdminOrder(workspaceId: string | undefined) {
   const refundOrder = (orderId: number) =>
     changeOrderStatus(orderId, OrderStatus.NOT_PAID, '결제 완료를 되돌리지 못했습니다. 주문 상세에서 다시 시도해 주세요.');
 
-  const updateOrderProductCount = (orderProductId: number, servedCount: number) => {
-    adminApi.put('/order/product', { workspaceId, orderProductId, servedCount }).catch((error) => {
-      notifyActionFailure(error, '서빙 수량을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.');
-    });
+  const applyOrderProduct = (updatedProduct: OrderProduct) => {
+    setOrders((prevOrders) =>
+      prevOrders.map((order) => {
+        if (!order.orderProducts.some((orderProduct) => orderProduct.id === updatedProduct.id)) return order;
+        return { ...order, orderProducts: order.orderProducts.map((orderProduct) => (orderProduct.id === updatedProduct.id ? updatedProduct : orderProduct)) };
+      }),
+    );
   };
 
-  const updateOrderProductComponentCount = (orderProductComponentId: number, servedCount: number) => {
-    adminApi.put('/order/product/component', { workspaceId, orderProductComponentId, servedCount }).catch((error) => {
-      notifyActionFailure(error, '구성품 서빙 수량을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.');
-    });
-  };
+  // 바뀐 상품을 돌려주고, 실패하면 null을 돌려준다
+  const updateServedCount = (url: string, body: Record<string, number>, failureMessage: string) =>
+    adminApi
+      .put<OrderProduct>(url, { workspaceId, ...body })
+      .then((response) => {
+        applyOrderProduct(response.data);
+        return response.data;
+      })
+      .catch((error) => {
+        notifyActionFailure(error, failureMessage);
+        return null;
+      });
+
+  const updateOrderProductCount = (orderProductId: number, servedCount: number) =>
+    updateServedCount('/order/product', { orderProductId, servedCount }, '서빙 수량을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.');
+
+  const updateOrderProductComponentCount = (orderProductComponentId: number, servedCount: number) =>
+    updateServedCount(
+      '/order/product/component',
+      { orderProductComponentId, servedCount },
+      '구성품 서빙 수량을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.',
+    );
 
   const fetchOrderSession = (orderSessionId: number, options: { skipGlobalLoading?: boolean } = {}) => {
     return adminApi.get<Order[]>('/order/session', { params: { workspaceId, orderSessionId }, skipGlobalLoading: options.skipGlobalLoading });

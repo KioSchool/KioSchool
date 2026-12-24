@@ -104,8 +104,8 @@ interface OrderModalProductListProps {
   isPaidStatus: boolean;
   onIncrease: (orderProduct: OrderProduct) => void;
   onDecrease: (orderProduct: OrderProduct) => void;
-  onComponentIncrease?: (component: OrderProductComponent) => void;
-  onComponentDecrease?: (component: OrderProductComponent) => void;
+  onComponentIncrease?: (orderProduct: OrderProduct, component: OrderProductComponent) => void;
+  onComponentDecrease?: (orderProduct: OrderProduct, component: OrderProductComponent) => void;
 }
 
 function OrderModalProductList({
@@ -153,8 +153,8 @@ function OrderModalProductList({
               <OrderModalSetComponentList
                 components={components}
                 isPaidStatus={isPaidStatus}
-                onIncrease={onComponentIncrease}
-                onDecrease={onComponentDecrease}
+                onIncrease={onComponentIncrease && ((component) => onComponentIncrease(orderProduct, component))}
+                onDecrease={onComponentDecrease && ((component) => onComponentDecrease(orderProduct, component))}
               />
             )}
           </ProductBlock>
