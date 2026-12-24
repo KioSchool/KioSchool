@@ -193,6 +193,36 @@ export interface Workspace {
   memo: string;
 }
 
+export const PRACTICE_STATUS = {
+  RUNNING: 'running',
+  DONE: 'done',
+  SKIPPED: 'skipped',
+} as const;
+
+export type PracticeStatus = typeof PRACTICE_STATUS[keyof typeof PRACTICE_STATUS];
+
+export interface OnboardingPractice {
+  status: PracticeStatus;
+  step: number;
+  sessionId: number | null;
+  // 연습 1단계에 이 기기에서 '사용 시작'으로 연 세션. 이 세션만 연습 세션으로 잡아야 손님 세션 주문을 취소하지 않는다.
+  pendingSessionId: number | null;
+  // 2단계에서 3단계로 넘어갈 때 연습 세션에 있던 주문. 연습을 끝낼 때 이 주문만 취소해야 나중에 들어온 손님 주문이 남는다.
+  orderIds: number[];
+  handledOrderCount: number;
+  // 이 기기에서 연습을 마지막으로 진행한 시각(ms). 연습 주문이 들어오기 전에 오래 멈춘 연습은 진행 중으로 보지 않는다.
+  updatedAt: number;
+}
+
+// 서버에 없는 온보딩 진행 기록. 주점마다 브라우저에 남는다.
+export interface OnboardingLocalProgress {
+  paymentSaved: boolean;
+  qrDownloaded: boolean;
+  deferred: boolean;
+  practice: OnboardingPractice | null;
+  reportedSteps: string[];
+}
+
 export interface FocalPoint {
   x: number;
   y: number;

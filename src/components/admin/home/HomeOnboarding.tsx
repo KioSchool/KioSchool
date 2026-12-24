@@ -56,13 +56,13 @@ function HomeOnboarding() {
     <Container>
       <OnboardingHeader
         eyebrow="ACCOUNT SETUP"
-        title="계좌를 먼저 등록해야 주점을 생성하고 운영할 수 있습니다"
-        description="계좌 정보를 등록하면 주문 결제 안내에 필요한 정보가 연결되고, 그 다음부터 주점을 추가해 운영을 시작할 수 있습니다."
+        title="계좌를 등록하면 주점을 만들 수 있습니다"
+        description="등록한 계좌는 손님 주문 화면의 송금 안내에 표시됩니다. 계좌를 등록한 뒤 주점을 만들고 오픈 준비를 시작합니다."
       />
 
       <HighlightCard>
-        <StepTitle>계좌 정보를 등록해주세요</StepTitle>
-        <StepDescription>계좌 관리 페이지에서 은행, 예금주, 계좌번호와 토스 QR을 입력하면 바로 홈으로 돌아와 주점을 만들 수 있습니다.</StepDescription>
+        <StepTitle>계좌 정보를 등록해 주세요</StepTitle>
+        <StepDescription>은행과 계좌번호를 입력하고 ‘편집 완료’ 버튼을 누르면 홈으로 돌아와 주점을 만들 수 있습니다.</StepDescription>
         <ActionRow>
           <NewCommonButton type="button" size="sm" onClick={handleMoveRegisterAccount}>
             계좌 등록하러 가기
