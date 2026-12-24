@@ -27,5 +27,6 @@ export default meta;
 type Story = StoryObj<typeof PayPreviewPanel>;
 
 export const AllOn: Story = { args: { account: STORY_ACCOUNTS.ALL_ON } };
+export const LongHolder: Story = { args: { account: STORY_ACCOUNTS.LONG_HOLDER } };
 export const BothOff: Story = { args: { account: STORY_ACCOUNTS.BOTH_OFF } };
 export const NoAccount: Story = { args: { account: null } };
