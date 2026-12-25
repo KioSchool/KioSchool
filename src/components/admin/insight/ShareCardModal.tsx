@@ -10,7 +10,6 @@ import useInsightDiscordReport from '@hooks/admin/useInsightDiscordReport';
 import { InsightCardResponse } from '@@types/index';
 import { Color } from '@resources/colors';
 import { renderInsightCardToDataUrl } from './insightCardRenderer';
-import DonationSection from './DonationSection';
 import { InsightDesignTokens } from './insightDesignTokens';
 
 const Overlay = styled.div`
@@ -115,7 +114,7 @@ interface Props {
   onClose: () => void;
 }
 
-function ShareSupportModal({ card, workspaceId, workspaceName, onClose }: Props) {
+function ShareCardModal({ card, workspaceId, workspaceName, onClose }: Props) {
   const { share, download } = useShareCard();
   const { reportShareAction } = useInsightDiscordReport();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -188,8 +187,6 @@ function ShareSupportModal({ card, workspaceId, workspaceName, onClose }: Props)
             이미지 저장
           </ActionButton>
         </ActionRow>
-
-        <DonationSection workspaceId={workspaceId} workspaceName={workspaceName} yesterdayRevenue={card.payload.totalRevenue} />
       </Modal>
     </Overlay>
   );
@@ -198,4 +195,4 @@ function ShareSupportModal({ card, workspaceId, workspaceName, onClose }: Props)
   return modalRoot ? createPortal(modalNode, modalRoot) : modalNode;
 }
 
-export default ShareSupportModal;
+export default ShareCardModal;
