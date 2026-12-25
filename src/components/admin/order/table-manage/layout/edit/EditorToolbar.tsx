@@ -3,6 +3,8 @@ import NewCommonButton from '@components/common/button/NewCommonButton';
 import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
+import { TABLE_PLACEMENT_MODE, TablePlacementMode } from '@utils/tablePlacement';
+import PlacementModeToggle from './PlacementModeToggle';
 
 const Container = styled.div`
   width: 100%;
@@ -28,34 +30,51 @@ const Caption = styled.div`
 `;
 
 const Actions = styled.div`
+  gap: 16px;
+  ${rowFlex({ align: 'center' })};
+`;
+
+const Buttons = styled.div`
   gap: 8px;
   ${rowFlex({ align: 'center' })};
 `;
 
+function getCaption(mode: TablePlacementMode, hasUnplacedTable: boolean) {
+  if (mode === TABLE_PLACEMENT_MODE.DRAG) return '끌어서 빈 칸에 놓거나 옮기세요';
+  if (!hasUnplacedTable) return '옮기려면 끌어서 놓기로 바꾸세요';
+  return '빈 칸을 누르거나 그으면 번호 순서대로 놓여요';
+}
+
 interface EditorToolbarProps {
+  mode: TablePlacementMode;
+  hasUnplacedTable: boolean;
   changeCount: number;
   isSaving: boolean;
   highlightSave: boolean;
+  onChangeMode: (mode: TablePlacementMode) => void;
   onSave: () => void;
   onExit: () => void;
 }
 
-function EditorToolbar({ changeCount, isSaving, highlightSave, onSave, onExit }: EditorToolbarProps) {
+function EditorToolbar({ mode, hasUnplacedTable, changeCount, isSaving, highlightSave, onChangeMode, onSave, onExit }: EditorToolbarProps) {
   return (
     <Container>
       <TitleBlock>
         <Title>배치 편집</Title>
-        <Caption>빈 칸에 끌어 놓으세요</Caption>
+        <Caption>{getCaption(mode, hasUnplacedTable)}</Caption>
       </TitleBlock>
       <Actions>
-        <NewCommonButton size="sm" color="blue_gray" disabled={isSaving} onClick={onExit}>
-          나가기
-        </NewCommonButton>
-        <OnboardingActionHighlight active={highlightSave && !isSaving}>
-          <NewCommonButton size="sm" color="kio_orange" disabled={changeCount === 0 || isSaving} onClick={onSave}>
-            {changeCount > 0 ? `저장 (${changeCount})` : '저장'}
+        <PlacementModeToggle mode={mode} onChange={onChangeMode} />
+        <Buttons>
+          <NewCommonButton size="sm" color="blue_gray" disabled={isSaving} onClick={onExit}>
+            나가기
           </NewCommonButton>
-        </OnboardingActionHighlight>
+          <OnboardingActionHighlight active={highlightSave && !isSaving}>
+            <NewCommonButton size="sm" color="kio_orange" disabled={changeCount === 0 || isSaving} onClick={onSave}>
+              {changeCount > 0 ? `저장 (${changeCount})` : '저장'}
+            </NewCommonButton>
+          </OnboardingActionHighlight>
+        </Buttons>
       </Actions>
     </Container>
   );
