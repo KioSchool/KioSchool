@@ -1,10 +1,12 @@
 ﻿import styled from '@emotion/styled';
 import { RiCheckboxCircleFill } from '@remixicon/react';
-import { OrderProduct, Product } from '@@types/index';
+import { OrderProduct, OrderProductComponent, Product } from '@@types/index';
 import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import defaultProductImage from '@resources/image/defaultWorkspaceImage.png';
+import { getSortedComponents } from '@utils/orderProduct';
 import OrderModalProductButtons from './OrderModalProductButtons';
+import OrderModalSetComponentList from './OrderModalSetComponentList';
 
 const OrderProductContainer = styled.div`
   width: 100%;
@@ -15,6 +17,12 @@ const OrderProductContainer = styled.div`
   border-bottom: 1px solid ${Color.BORDER_GREY};
   box-sizing: border-box;
   ${colFlex({ justify: 'start' })}
+`;
+
+const ProductBlock = styled.div`
+  width: 100%;
+  flex-shrink: 0;
+  ${colFlex()}
 `;
 
 const ProductContainer = styled.div`
@@ -96,39 +104,60 @@ interface OrderModalProductListProps {
   isPaidStatus: boolean;
   onIncrease: (orderProduct: OrderProduct) => void;
   onDecrease: (orderProduct: OrderProduct) => void;
+  onComponentIncrease?: (orderProduct: OrderProduct, component: OrderProductComponent) => void;
+  onComponentDecrease?: (orderProduct: OrderProduct, component: OrderProductComponent) => void;
 }
 
-function OrderModalProductList({ orderProducts, productMap, isPaidStatus, onIncrease, onDecrease }: OrderModalProductListProps) {
+function OrderModalProductList({
+  orderProducts,
+  productMap,
+  isPaidStatus,
+  onIncrease,
+  onDecrease,
+  onComponentIncrease,
+  onComponentDecrease,
+}: OrderModalProductListProps) {
   return (
     <OrderProductContainer>
       {orderProducts.map((orderProduct) => {
         const product = productMap[orderProduct.productId];
         const productImageUrl = product?.imageUrl || defaultProductImage;
+        const components = getSortedComponents(orderProduct);
 
         return (
-          <ProductContainer key={`${orderProduct.id}`}>
-            <ProductLeftContainer>
-              <ProductImage src={productImageUrl} alt={orderProduct.productName} />
-              <ProducDescription>
-                <ProductNameContainer>
-                  <ProductNameLabel isServed={orderProduct.isServed}>{orderProduct.productName}</ProductNameLabel>
-                  {orderProduct.isServed && <CheckIcon />}
-                </ProductNameContainer>
-                <ProductQuantityLabel>{`${orderProduct.quantity}개 · ${orderProduct.totalPrice.toLocaleString()}원`}</ProductQuantityLabel>
-              </ProducDescription>
-            </ProductLeftContainer>
-            {isPaidStatus && (
-              <ProductRightContainer>
-                <OrderModalProductButtons
-                  servedCount={orderProduct.servedCount}
-                  quantity={orderProduct.quantity}
-                  isServed={orderProduct.isServed}
-                  onIncrease={() => onIncrease(orderProduct)}
-                  onDecrease={() => onDecrease(orderProduct)}
-                />
-              </ProductRightContainer>
+          <ProductBlock key={`${orderProduct.id}`}>
+            <ProductContainer>
+              <ProductLeftContainer>
+                <ProductImage src={productImageUrl} alt={orderProduct.productName} />
+                <ProducDescription>
+                  <ProductNameContainer>
+                    <ProductNameLabel isServed={orderProduct.isServed}>{orderProduct.productName}</ProductNameLabel>
+                    {orderProduct.isServed && <CheckIcon />}
+                  </ProductNameContainer>
+                  <ProductQuantityLabel>{`${orderProduct.quantity}개 · ${orderProduct.totalPrice.toLocaleString()}원`}</ProductQuantityLabel>
+                </ProducDescription>
+              </ProductLeftContainer>
+              {isPaidStatus && (
+                <ProductRightContainer>
+                  <OrderModalProductButtons
+                    servedCount={orderProduct.servedCount}
+                    quantity={orderProduct.quantity}
+                    isServed={orderProduct.isServed}
+                    onIncrease={() => onIncrease(orderProduct)}
+                    onDecrease={() => onDecrease(orderProduct)}
+                  />
+                </ProductRightContainer>
+              )}
+            </ProductContainer>
+            {components.length > 0 && (
+              <OrderModalSetComponentList
+                components={components}
+                isPaidStatus={isPaidStatus}
+                onIncrease={onComponentIncrease && ((component) => onComponentIncrease(orderProduct, component))}
+                onDecrease={onComponentDecrease && ((component) => onComponentDecrease(orderProduct, component))}
+              />
             )}
-          </ProductContainer>
+          </ProductBlock>
         );
       })}
     </OrderProductContainer>
