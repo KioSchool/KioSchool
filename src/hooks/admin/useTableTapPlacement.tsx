@@ -122,7 +122,7 @@ function useTableTapPlacement({ isEnabled, scrollRef, gridRef, queue, isOccupied
     onPointerLeave: handlePointerLeave,
   };
 
-  return { previewPlacements: getPreviewPlacements(), gridHandlers: isEnabled ? gridHandlers : undefined };
+  return { previewPlacements: getPreviewPlacements(), isStroking: stroke !== null, gridHandlers: isEnabled ? gridHandlers : undefined };
 }
 
 export default useTableTapPlacement;

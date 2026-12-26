@@ -13,6 +13,7 @@ import {
   TRAY_DROPPABLE_ID,
 } from '@constants/layout';
 import useConfirm from '@hooks/useConfirm';
+import useUndoShortcut from '@hooks/common/useUndoShortcut';
 import useTableLayoutDraft from '@hooks/admin/useTableLayoutDraft';
 import useTableTapPlacement from '@hooks/admin/useTableTapPlacement';
 import { TablePositionUpdate } from '@hooks/admin/useAdminTableLayout';
@@ -115,6 +116,7 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
   const { positionOf, move, placeInOrder, resetAll, undo, canUndo, nextTableNumber, selectNextTable, changes, isDirty } = useTableLayoutDraft(tables);
   const [mode, setMode] = useState<TablePlacementMode>(() => getInitialMode(tables));
   const [activeTableId, setActiveTableId] = useState<number | null>(null);
+  const [isConfirmingExit, setIsConfirmingExit] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
@@ -151,7 +153,7 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
     onPositionChange();
   };
 
-  const { previewPlacements, gridHandlers } = useTableTapPlacement({
+  const { previewPlacements, isStroking, gridHandlers } = useTableTapPlacement({
     isEnabled: isTapMode,
     scrollRef,
     gridRef,
@@ -169,6 +171,10 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveTableId(parseTableDragId(event.active.id));
+  };
+
+  const handleDragCancel = () => {
+    setActiveTableId(null);
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -207,9 +213,18 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
     onPositionChange();
   };
 
+  useUndoShortcut(handleUndo, !isSaving && !isConfirmingExit && !isStroking && activeTableId === null);
+
   const handleExit = async () => {
-    if (isDirty && !(await confirmExit())) return;
-    onExit();
+    if (!isDirty) {
+      onExit();
+      return;
+    }
+
+    setIsConfirmingExit(true);
+    const isConfirmed = await confirmExit();
+    setIsConfirmingExit(false);
+    if (isConfirmed) onExit();
   };
 
   const renderCell = (x: number, y: number) => {
@@ -254,7 +269,7 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
         onSave={handleSave}
         onExit={handleExit}
       />
-      <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+      <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={handleDragCancel}>
         <Container isSaving={isSaving}>
           <UnplacedTableTray
             tables={unplacedTables}
