@@ -4,6 +4,7 @@ import { ReactNode } from 'react';
 import { Color } from '@resources/colors';
 import { rowFlex } from '@styles/flexStyles';
 import { ButtonColor, ButtonSize } from '@@types/index';
+import ButtonSpinner from './ButtonSpinner';
 
 export interface CustomButtonSize {
   width?: number;
@@ -101,6 +102,7 @@ const customColorStyles = (theme: CustomColorTheme | undefined) => {
 };
 
 const StyledButton = styled.button<NewCommonButtonProps>`
+  position: relative;
   border-radius: 40px;
   cursor: pointer;
   padding: 0 14px;
@@ -112,12 +114,22 @@ const StyledButton = styled.button<NewCommonButtonProps>`
   ${({ color = 'kio_orange' }) => colorStyles(color)}
   ${({ customColors }) => customColorStyles(customColors)}
 
-  &:disabled {
+  &:disabled:not([aria-busy='true']) {
     background: ${Color.BORDER_GREY};
     color: ${Color.DISABLED_GREY};
     border: none;
     cursor: not-allowed;
   }
+
+  &[aria-busy='true'] {
+    cursor: progress;
+  }
+`;
+
+const HiddenLabel = styled.span<{ gap?: number }>`
+  opacity: 0;
+  gap: ${({ gap }) => gap ?? 4}px;
+  ${rowFlex({ justify: 'center', align: 'center' })}
 `;
 
 interface NewCommonButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -127,11 +139,24 @@ interface NewCommonButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElem
   customColors?: CustomColorTheme;
   icon?: ReactNode;
   gap?: number;
+  isLoading?: boolean;
 }
 
-function NewCommonButton({ icon, gap, children, ...props }: NewCommonButtonProps) {
+function NewCommonButton({ icon, gap, isLoading = false, disabled, children, ...props }: NewCommonButtonProps) {
+  if (isLoading) {
+    return (
+      <StyledButton gap={gap} {...props} disabled aria-busy>
+        <HiddenLabel gap={gap}>
+          {icon}
+          {children}
+        </HiddenLabel>
+        <ButtonSpinner aria-hidden />
+      </StyledButton>
+    );
+  }
+
   return (
-    <StyledButton gap={gap} {...props}>
+    <StyledButton gap={gap} {...props} disabled={disabled}>
       {icon}
       {children}
     </StyledButton>
