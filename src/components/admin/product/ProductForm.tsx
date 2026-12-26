@@ -14,6 +14,7 @@ import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery, tabletMediaQuery } from '@styles/globalStyles';
 import { ProductStateType } from '@@types/index';
+import { preventEnterSubmit } from '@utils/formEvent';
 
 import ProductCustomerPreview from './ProductCustomerPreview';
 
@@ -271,7 +272,7 @@ function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onD
   };
 
   return (
-    <Form onSubmit={handleSubmit}>
+    <Form onSubmit={handleSubmit} onKeyDown={preventEnterSubmit}>
       <Body>
         <Fields>
           <Section>
