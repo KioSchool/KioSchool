@@ -173,6 +173,8 @@ function MergedLayoutEditor({
   const highlightSave = needsLayoutOnboarding && hasPlacedTable && isDirty;
 
   const handleDragStart = (event: DragStartEvent) => {
+    // 끄는 동안 칸은 포인터를 받지 못한다. 가리키던 칸을 비우지 않으면 놓은 뒤 원래 자리에 다음 번호가 남는다
+    gridHandlers?.onPointerCancel();
     setActiveTableId(parseTableDragId(event.active.id));
   };
 
