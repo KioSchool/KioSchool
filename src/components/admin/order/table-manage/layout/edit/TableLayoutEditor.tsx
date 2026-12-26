@@ -2,12 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { pointerWithin, DndContext, DragEndEvent, DragOverlay, DragStartEvent, MouseSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { Table, TablePosition } from '@@types/index';
-import { Color } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';
 import {
   DRAG_ACTIVATION_DISTANCE_PX,
-  TABLE_GRID_CELL_PX,
-  TABLE_GRID_GAP_PX,
+  TABLE_EDIT_CELL_PX,
   TABLE_GRID_PADDING_PX,
   TABLE_VIEW_HEIGHT_PX,
   TOUCH_DRAG_DELAY_MS,
@@ -15,18 +13,31 @@ import {
   TRAY_DROPPABLE_ID,
 } from '@constants/layout';
 import useConfirm from '@hooks/useConfirm';
+import useUndoShortcut from '@hooks/common/useUndoShortcut';
 import useTableLayoutDraft from '@hooks/admin/useTableLayoutDraft';
+import useTableTapPlacement from '@hooks/admin/useTableTapPlacement';
 import { TablePositionUpdate } from '@hooks/admin/useAdminTableLayout';
+import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
 import TableLayoutCanvas from '@components/admin/order/table-manage/layout/TableLayoutCanvas';
-import TableLayoutCard from '@components/admin/order/table-manage/layout/TableLayoutCard';
+import { ONBOARDING_GUIDE_LABEL } from '@components/admin/workspace/onboarding/onboardingData';
+import {
+  getPlacementQueue,
+  isSamePosition,
+  TABLE_EDIT_STEP_PX,
+  TABLE_PLACEMENT_MODE,
+  TablePlacement,
+  TablePlacementMode,
+  toCellKey,
+} from '@utils/tablePlacement';
+import { parseCellDragId, parseTableDragId } from '@utils/tableDragId';
 import UnplacedTableTray from './UnplacedTableTray';
-import DraggableTableCard from './DraggableTableCard';
-import LayoutGridCell from './LayoutGridCell';
+import PlacedTableCard from './PlacedTableCard';
+import EditorCell from './EditorCell';
 import EditorToolbar from './EditorToolbar';
 
-const CONFLICT_OUTLINE_PX = 2;
-const CONFLICT_OUTLINE_OFFSET_PX = 2;
+const CELL_RADIUS_PX = 8;
 const HALF = 2;
+const GUIDED_CELL: TablePosition = { x: 0, y: 0 };
 
 const Frame = styled.div`
   width: 100%;
@@ -52,30 +63,20 @@ const CanvasArea = styled.div`
   width: 100%;
   flex: 1;
   min-height: 0;
+  user-select: none;
+  -webkit-user-select: none;
 `;
 
 const OverlayCard = styled.div`
-  width: ${TABLE_GRID_CELL_PX}px;
-  height: ${TABLE_GRID_CELL_PX}px;
+  width: ${TABLE_EDIT_CELL_PX}px;
+  height: ${TABLE_EDIT_CELL_PX}px;
+  cursor: grabbing;
 `;
 
-const ConflictedCard = styled.div`
+const GuidedCell = styled(OnboardingActionHighlight)`
   width: 100%;
   height: 100%;
-  border-radius: 10px;
-  outline: ${CONFLICT_OUTLINE_PX}px solid ${Color.RED};
-  outline-offset: ${CONFLICT_OUTLINE_OFFSET_PX}px;
 `;
-
-function parseTableId(id: string | number): number | null {
-  const matched = String(id).match(/^table-(\d+)$/);
-  return matched ? Number(matched[1]) : null;
-}
-
-function parseCellId(id: string | number): TablePosition | null {
-  const matched = String(id).match(/^cell-(\d+)-(\d+)$/);
-  return matched ? { x: Number(matched[1]), y: Number(matched[2]) } : null;
-}
 
 function scrollToPlacedCenter(box: HTMLDivElement | null, positions: TablePosition[]) {
   if (!box || positions.length === 0) return;
@@ -84,10 +85,14 @@ function scrollToPlacedCenter(box: HTMLDivElement | null, positions: TablePositi
   const ys = positions.map((position) => position.y);
   const centerX = (Math.min(...xs) + Math.max(...xs) + 1) / HALF;
   const centerY = (Math.min(...ys) + Math.max(...ys) + 1) / HALF;
-  const step = TABLE_GRID_CELL_PX + TABLE_GRID_GAP_PX;
 
-  box.scrollLeft = Math.max(0, TABLE_GRID_PADDING_PX + centerX * step - box.clientWidth / HALF);
-  box.scrollTop = Math.max(0, TABLE_GRID_PADDING_PX + centerY * step - box.clientHeight / HALF);
+  box.scrollLeft = Math.max(0, TABLE_GRID_PADDING_PX + centerX * TABLE_EDIT_STEP_PX - box.clientWidth / HALF);
+  box.scrollTop = Math.max(0, TABLE_GRID_PADDING_PX + centerY * TABLE_EDIT_STEP_PX - box.clientHeight / HALF);
+}
+
+function getInitialMode(tables: Table[]) {
+  const hasUnplacedTable = tables.some((table) => table.position == null);
+  return hasUnplacedTable ? TABLE_PLACEMENT_MODE.TAP : TABLE_PLACEMENT_MODE.DRAG;
 }
 
 interface TableLayoutEditorProps {
@@ -102,14 +107,19 @@ interface TableLayoutEditorProps {
 
 /**
  * 배치 편집기. 서버 배치를 복사한 로컬 드래프트를 조작하고 저장 시 변경분만 벌크 PATCH로 보낸다.
- * - 트레이(미배치) ↔ 캔버스(빈 칸)로만 드래그한다. 점유된 칸에는 놓을 수 없다.
+ * - 눌러서 놓기는 빈 칸에 남은 번호를 순서대로 놓기만 하고, 놓은 테이블을 옮기는 것은 끌어서 놓기에서만 한다.
+ * - 어느 쪽이든 점유된 칸에는 놓을 수 없다.
  * - 저장 전까지 서버에는 아무것도 반영되지 않는다. 나가기는 미저장 변경이 있으면 확인을 받는다.
  * - 저장이 409(칸 충돌)로 실패하면 서버가 알려준 항목의 칸을 표시하고 드래프트는 유지한다.
  */
 function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving, conflictedPosition, needsLayoutOnboarding }: TableLayoutEditorProps) {
-  const { positionOf, place, resetAll, changes, isDirty } = useTableLayoutDraft(tables);
+  const { positionOf, move, placeInOrder, resetAll, undo, canUndo, modeBeforeReset, nextTableNumber, selectNextTable, changes, isDirty } =
+    useTableLayoutDraft(tables);
+  const [mode, setMode] = useState<TablePlacementMode>(() => getInitialMode(tables));
   const [activeTableId, setActiveTableId] = useState<number | null>(null);
+  const [isConfirmingExit, setIsConfirmingExit] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   const { ConfirmModal: ExitConfirmModal, confirm: confirmExit } = useConfirm({
     title: '편집 나가기',
@@ -134,23 +144,38 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
   const unplacedTables = tables.filter((table) => positionOf(table) === null);
   const activeTable = tables.find((table) => table.id === activeTableId) ?? null;
 
-  // 온보딩은 1개만 배치해도 완료된다 — 놓기 전엔 첫 미배치 테이블을, 놓은 뒤엔 저장 버튼을 유도한다
+  const isTapMode = mode === TABLE_PLACEMENT_MODE.TAP;
+  const placementQueue = getPlacementQueue(unplacedTables, nextTableNumber);
+
+  const tableByCell = new Map(placedTables.map((table) => [toCellKey(positionOf(table)!), table]));
+
+  const handlePlaceInOrder = (placements: TablePlacement[]) => {
+    placeInOrder(placements);
+    onPositionChange();
+  };
+
+  const { previewPlacements, isStroking, gridHandlers } = useTableTapPlacement({
+    isEnabled: isTapMode,
+    scrollRef,
+    gridRef,
+    queue: placementQueue,
+    isOccupied: (position) => tableByCell.has(toCellKey(position)),
+    onPlace: handlePlaceInOrder,
+  });
+
+  const previewNumberByCell = new Map(previewPlacements.map(({ table, position }) => [toCellKey(position), table.tableNumber]));
+
+  // 온보딩은 1개만 배치해도 완료된다 — 놓기 전엔 첫 칸을, 놓은 뒤엔 저장 버튼을 유도한다
   const hasPlacedTable = placedTables.length > 0;
-  const shouldHighlightTable = needsLayoutOnboarding && !hasPlacedTable && activeTableId === null;
-  const highlightTableId = shouldHighlightTable ? unplacedTables[0]?.id : undefined;
+  const shouldGuideCell = needsLayoutOnboarding && !hasPlacedTable && isTapMode;
   const highlightSave = needsLayoutOnboarding && hasPlacedTable && isDirty;
 
-  const tableByCell = new Map(
-    placedTables.map((table) => {
-      const position = positionOf(table)!;
-      return [`${position.x}-${position.y}`, table];
-    }),
-  );
-
-  const isConflictedCell = (x: number, y: number) => conflictedPosition !== null && conflictedPosition.x === x && conflictedPosition.y === y;
-
   const handleDragStart = (event: DragStartEvent) => {
-    setActiveTableId(parseTableId(event.active.id));
+    setActiveTableId(parseTableDragId(event.active.id));
+  };
+
+  const handleDragCancel = () => {
+    setActiveTableId(null);
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -159,19 +184,19 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
     const { active, over } = event;
     if (!over) return;
 
-    const tableId = parseTableId(active.id);
-    if (tableId === null) return;
+    const table = tables.find((item) => item.id === parseTableDragId(active.id));
+    if (!table) return;
 
     if (over.id === TRAY_DROPPABLE_ID) {
-      place(tableId, null);
+      move(table, null);
       onPositionChange();
       return;
     }
 
-    const position = parseCellId(over.id);
+    const position = parseCellDragId(over.id);
     if (!position) return;
 
-    place(tableId, position);
+    move(table, position);
     onPositionChange();
   };
 
@@ -180,45 +205,93 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
   };
 
   const handleResetAll = () => {
-    resetAll();
+    resetAll(mode);
+    setMode(TABLE_PLACEMENT_MODE.TAP);
     onPositionChange();
   };
 
+  const handleUndo = () => {
+    undo();
+    if (modeBeforeReset) setMode(modeBeforeReset);
+    onPositionChange();
+  };
+
+  useUndoShortcut(handleUndo, !isSaving && !isConfirmingExit && !isStroking && activeTableId === null);
+
   const handleExit = async () => {
-    if (isDirty && !(await confirmExit())) return;
-    onExit();
+    if (!isDirty) {
+      onExit();
+      return;
+    }
+
+    setIsConfirmingExit(true);
+    const isConfirmed = await confirmExit();
+    setIsConfirmingExit(false);
+    if (isConfirmed) onExit();
   };
 
   const renderCell = (x: number, y: number) => {
-    const table = tableByCell.get(`${x}-${y}`);
+    const position = { x, y };
+    const cellKey = toCellKey(position);
+    const cell = (
+      <EditorCell
+        position={position}
+        table={tableByCell.get(cellKey)}
+        mode={mode}
+        isDragging={activeTableId !== null}
+        isConflicted={isSamePosition(conflictedPosition, position)}
+        isTappable={isTapMode && unplacedTables.length > 0}
+        previewTableNumber={previewNumberByCell.get(cellKey)}
+      />
+    );
 
-    if (table) {
-      if (!isConflictedCell(x, y)) return <DraggableTableCard table={table} />;
+    if (!isSamePosition(GUIDED_CELL, position)) return cell;
 
-      return (
-        <ConflictedCard>
-          <DraggableTableCard table={table} />
-        </ConflictedCard>
-      );
-    }
-
-    return <LayoutGridCell x={x} y={y} isDragging={activeTableId !== null} isConflicted={isConflictedCell(x, y)} />;
+    return (
+      <GuidedCell
+        active={shouldGuideCell}
+        showGuide={previewPlacements.length === 0}
+        borderRadius={CELL_RADIUS_PX}
+        guideLabel={ONBOARDING_GUIDE_LABEL.TABLE_LAYOUT}
+        guidePlacement="right"
+      >
+        {cell}
+      </GuidedCell>
+    );
   };
 
   return (
     <Frame>
-      <EditorToolbar changeCount={changes.length} isSaving={isSaving} highlightSave={highlightSave} onSave={handleSave} onExit={handleExit} />
-      <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+      <EditorToolbar
+        mode={mode}
+        hasUnplacedTable={unplacedTables.length > 0}
+        changeCount={changes.length}
+        isSaving={isSaving}
+        highlightSave={highlightSave}
+        onChangeMode={setMode}
+        onSave={handleSave}
+        onExit={handleExit}
+      />
+      <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={handleDragCancel}>
         <Container isSaving={isSaving}>
-          <UnplacedTableTray tables={unplacedTables} highlightTableId={highlightTableId} onResetAll={handleResetAll} />
+          <UnplacedTableTray
+            tables={unplacedTables}
+            mode={mode}
+            nextTableId={placementQueue[0]?.id}
+            canUndo={canUndo}
+            canReset={hasPlacedTable}
+            onSelectNext={selectNextTable}
+            onUndo={handleUndo}
+            onResetAll={handleResetAll}
+          />
           <CanvasArea>
-            <TableLayoutCanvas renderCell={renderCell} scrollRef={scrollRef} />
+            <TableLayoutCanvas renderCell={renderCell} cellPx={TABLE_EDIT_CELL_PX} scrollRef={scrollRef} gridRef={gridRef} gridHandlers={gridHandlers} />
           </CanvasArea>
         </Container>
         <DragOverlay>
           {activeTable && (
             <OverlayCard>
-              <TableLayoutCard table={activeTable} showHandle />
+              <PlacedTableCard tableNumber={activeTable.tableNumber} isLifted />
             </OverlayCard>
           )}
         </DragOverlay>
