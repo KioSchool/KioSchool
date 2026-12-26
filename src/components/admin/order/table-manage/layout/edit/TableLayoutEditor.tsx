@@ -113,7 +113,8 @@ interface TableLayoutEditorProps {
  * - 저장이 409(칸 충돌)로 실패하면 서버가 알려준 항목의 칸을 표시하고 드래프트는 유지한다.
  */
 function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving, conflictedPosition, needsLayoutOnboarding }: TableLayoutEditorProps) {
-  const { positionOf, move, placeInOrder, resetAll, undo, canUndo, nextTableNumber, selectNextTable, changes, isDirty } = useTableLayoutDraft(tables);
+  const { positionOf, move, placeInOrder, resetAll, undo, canUndo, modeBeforeReset, nextTableNumber, selectNextTable, changes, isDirty } =
+    useTableLayoutDraft(tables);
   const [mode, setMode] = useState<TablePlacementMode>(() => getInitialMode(tables));
   const [activeTableId, setActiveTableId] = useState<number | null>(null);
   const [isConfirmingExit, setIsConfirmingExit] = useState(false);
@@ -204,12 +205,14 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
   };
 
   const handleResetAll = () => {
-    resetAll();
+    resetAll(mode);
+    setMode(TABLE_PLACEMENT_MODE.TAP);
     onPositionChange();
   };
 
   const handleUndo = () => {
     undo();
+    if (modeBeforeReset) setMode(modeBeforeReset);
     onPositionChange();
   };
 
