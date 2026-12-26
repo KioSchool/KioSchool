@@ -1,6 +1,5 @@
 import useApi from '@hooks/useApi';
 import { InsightCardResponse } from '@@types/index';
-import { PresetOption } from '@components/admin/insight/donation/donationConstants';
 
 type ShareAction = 'share' | 'download';
 
@@ -27,12 +26,7 @@ function useInsightDiscordReport() {
     send(`[InsightCard:${label}] workspaceId=${workspaceId} name=${workspaceName}`);
   };
 
-  const reportDonationAmountClick = (workspaceId: string, workspaceName: string, option: PresetOption) => {
-    const amountLabel = option.amount === 0 ? '자유' : `${option.amount}`;
-    send(`[InsightCard:도네이션 가격 선택] workspaceId=${workspaceId} name=${workspaceName} amount=${amountLabel} character=${option.character}`);
-  };
-
-  return { reportShareClick, reportShareAction, reportDonationAmountClick };
+  return { reportShareClick, reportShareAction };
 }
 
 export default useInsightDiscordReport;

@@ -15,7 +15,7 @@ import HourlySalesChart from '@components/admin/order/statistic/HourlySalesChart
 import PopularProductsSection from '@components/admin/order/statistic/PopularProductsSection';
 import PaymentMethodRatioSection from '@components/admin/order/statistic/PaymentMethodRatioSection';
 import InsightCard from '@components/admin/workspace/dashboard/InsightCard';
-import ShareSupportModal from '@components/admin/insight/ShareSupportModal';
+import ShareCardModal from '@components/admin/insight/ShareCardModal';
 import { ORDER_STATISTICS_SUMMARY_CARD_HEIGHT } from '@constants/layout';
 import { STATISTICS_POLLING_MINUTES, useAdminFetchDailyStatistics } from '@hooks/admin/useAdminFetchDailyStatistics';
 import { adminWorkspaceAtom } from '@jotai/admin/atoms';
@@ -193,7 +193,7 @@ function AdminOrderStatistics() {
           </SectionRow>
         )}
         {shareCard && workspaceId && (
-          <ShareSupportModal card={shareCard} workspaceId={workspaceId} workspaceName={workspace.name} onClose={() => setShareCard(null)} />
+          <ShareCardModal card={shareCard} workspaceId={workspaceId} workspaceName={workspace.name} onClose={() => setShareCard(null)} />
         )}
       </Container>
     </AppContainer>
