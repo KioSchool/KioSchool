@@ -7,7 +7,7 @@ import useAdminDashboard from '@hooks/admin/useAdminDashboard';
 import { colFlex } from '@styles/flexStyles';
 import StatCard from '@components/common/card/StatCard';
 import { getBusinessStartDate } from '@utils/dashboard';
-import ShareSupportModal from '@components/admin/insight/ShareSupportModal';
+import ShareCardModal from '@components/admin/insight/ShareCardModal';
 import { InsightCardResponse } from '@@types/index';
 import NoticeBanner from './NoticeBanner';
 import TopSellingList from './TopSellingList';
@@ -75,7 +75,7 @@ function AdminDashboard() {
       <MemoCard initialMemo={workspace.memo} />
       <NotionGuideSection />
       {shareCard && workspaceId && (
-        <ShareSupportModal card={shareCard} workspaceId={workspaceId} workspaceName={workspace.name} onClose={() => setShareCard(null)} />
+        <ShareCardModal card={shareCard} workspaceId={workspaceId} workspaceName={workspace.name} onClose={() => setShareCard(null)} />
       )}
     </DashboardContainer>
   );
