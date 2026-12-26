@@ -27,6 +27,8 @@ const Container = styled.div<{ isCurrent: boolean }>`
   border: ${({ isCurrent }) => getCardBorder(isCurrent)};
   background: ${Color.WHITE};
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
   gap: 4px;
   ${colFlex()}
 `;
