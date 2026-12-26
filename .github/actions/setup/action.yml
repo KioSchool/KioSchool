@@ -1,0 +1,32 @@
+name: Setup
+description: Node.js와 node_modules를 준비한다. checkout 다음에 부른다
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      id: node
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22.x'
+
+    # yarn 내려받기 캐시는 713MB라 푸는 데만 10초쯤 걸리고 설치도 다시 해야 한다. 설치가 끝난 node_modules(74MB)를 바로 쓴다
+    - name: Restore node_modules
+      id: cache
+      uses: actions/cache/restore@v4
+      with:
+        path: node_modules
+        key: node-modules-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('package.json', 'yarn.lock') }}
+
+    - name: Install dependencies
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: yarn install --frozen-lockfile
+
+    # 작업이 끝난 뒤에 저장하면 빌드가 node_modules에 남긴 파일까지 들어가서, 설치 직후에 저장한다
+    - name: Save node_modules
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: node_modules
+        key: ${{ steps.cache.outputs.cache-primary-key }}

@@ -19,14 +19,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22.x'
-          cache: 'yarn'
-
-      - name: Install dependencies
-        run: yarn install --frozen-lockfile
+      - uses: ./.github/actions/setup
 
       - name: Check ESLint
         run: yarn eslint src
@@ -47,6 +40,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      actions: write # create_cache.yml 실행
     steps:
       # 이 토큰으로 한 머지는 master push 워크플로(deploy-dev 등)를 띄우지 않는다
       - name: Approve & merge
@@ -63,3 +57,5 @@ jobs:
           fi
           gh pr review --approve "$PR_URL"
           gh pr merge --merge "$PR_URL"
+          # yarn.lock이 바뀌었는데 master 캐시가 없으면 그 뒤 PR이 모두 처음부터 설치한다
+          gh workflow run create_cache.yml -R "$GITHUB_REPOSITORY" --ref master
