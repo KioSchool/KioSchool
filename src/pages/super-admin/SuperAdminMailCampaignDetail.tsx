@@ -75,6 +75,8 @@ const ErrorText = styled.span`
   font-size: 13px;
 `;
 
+type CampaignAction = 'stop' | 'retry';
+
 function getScheduleText(detail: MailCampaignDetail): string {
   const { summary, dailyLimit } = detail;
   if (summary.status !== 'SENDING' || summary.pendingCount === 0) return MAIL_CAMPAIGN_STATUS_LABELS[summary.status];
@@ -88,7 +90,8 @@ function SuperAdminMailCampaignDetail() {
   const { fetchCampaign, stopCampaign, retryFailedCampaign } = useSuperAdminMail();
   const [detail, setDetail] = useState<MailCampaignDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isWorking, setIsWorking] = useState(false);
+  const [pendingAction, setPendingAction] = useState<CampaignAction | null>(null);
+  const isWorking = pendingAction !== null;
   const [errorMessage, setErrorMessage] = useState('');
   const numericCampaignId = Number(campaignId);
   const page = Math.max(Number(searchParams.get('page')) || 0, 0);
@@ -128,8 +131,8 @@ function SuperAdminMailCampaignDetail() {
     return () => clearInterval(timer);
   }, [isSending, load]);
 
-  const change = async (request: () => Promise<MailCampaignDetail>, fallbackMessage: string) => {
-    setIsWorking(true);
+  const change = async (action: CampaignAction, request: () => Promise<MailCampaignDetail>, fallbackMessage: string) => {
+    setPendingAction(action);
     setErrorMessage('');
 
     try {
@@ -137,15 +140,15 @@ function SuperAdminMailCampaignDetail() {
     } catch (error) {
       setErrorMessage(getApiErrorMessage(error, fallbackMessage));
     } finally {
-      setIsWorking(false);
+      setPendingAction(null);
     }
   };
 
   const handleStop = async () => {
-    if (await confirm()) await change(() => stopCampaign(numericCampaignId, page, PAGE_SIZE), '발송을 멈추지 못했습니다.');
+    if (await confirm()) await change('stop', () => stopCampaign(numericCampaignId, page, PAGE_SIZE), '발송을 멈추지 못했습니다.');
   };
 
-  const handleRetry = () => change(() => retryFailedCampaign(numericCampaignId, page, PAGE_SIZE), '다시 보내지 못했습니다.');
+  const handleRetry = () => change('retry', () => retryFailedCampaign(numericCampaignId, page, PAGE_SIZE), '다시 보내지 못했습니다.');
 
   const handlePageChange = (nextPage: number) => {
     setSearchParams({ page: nextPage.toString() }, { replace: true });
@@ -211,12 +214,18 @@ function SuperAdminMailCampaignDetail() {
           <Pagination totalPageCount={recipients.totalPages} paginateFunction={handlePageChange} />
           <ButtonRow>
             {summary.status === 'SENDING' && (
-              <NewCommonButton type="button" size="xs" color="blue_gray" disabled={isWorking} onClick={handleStop}>
+              <NewCommonButton type="button" size="xs" color="blue_gray" isLoading={pendingAction === 'stop'} disabled={isWorking} onClick={handleStop}>
                 발송 멈추기
               </NewCommonButton>
             )}
             {summary.status !== 'STOPPED' && summary.failedCount > 0 && (
-              <NewCommonButton type="button" customSize={{ width: 160, height: 32, padding: 0 }} disabled={isWorking} onClick={handleRetry}>
+              <NewCommonButton
+                type="button"
+                customSize={{ width: 160, height: 32, padding: 0 }}
+                isLoading={pendingAction === 'retry'}
+                disabled={isWorking}
+                onClick={handleRetry}
+              >
                 실패한 곳 다시 보내기
               </NewCommonButton>
             )}

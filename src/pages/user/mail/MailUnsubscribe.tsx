@@ -97,7 +97,7 @@ function MailUnsubscribe() {
             <Title>메일 수신 거부</Title>
             <Description>{state.maskedEmail} 주소로 오는 키오스쿨 안내 메일을 받지 않을까요?</Description>
             {hasFailed && <Description role="alert">처리하지 못했어요. 잠시 후 다시 시도해 주세요.</Description>}
-            <NewCommonButton type="button" size="xs" disabled={isSubmitting} onClick={handleUnsubscribe}>
+            <NewCommonButton type="button" size="xs" isLoading={isSubmitting} onClick={handleUnsubscribe}>
               수신 거부하기
             </NewCommonButton>
           </ReadyContent>

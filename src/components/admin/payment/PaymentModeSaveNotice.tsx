@@ -56,7 +56,7 @@ function PaymentModeSaveNotice({ modeLabel, isSaving, onRevert, onSave, highligh
           되돌리기
         </NewCommonButton>
         <OnboardingActionHighlight active={highlightSave}>
-          <NewCommonButton size="sm" disabled={isSaving} onClick={onSave}>
+          <NewCommonButton size="sm" isLoading={isSaving} onClick={onSave}>
             저장
           </NewCommonButton>
         </OnboardingActionHighlight>

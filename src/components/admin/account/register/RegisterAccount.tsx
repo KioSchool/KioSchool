@@ -70,6 +70,7 @@ function RegisterAccount() {
   const accountHolderRef = useRef<HTMLInputElement>(null);
   const [selectedBankId, setSelectedBankId] = useState<string>('');
   const [isHolderInputVisible, setIsHolderInputVisible] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const setExternalSidebar = useSetAtom(externalSidebarAtom);
 
@@ -130,7 +131,9 @@ function RegisterAccount() {
     }
 
     const isFirstRegistration = !hasRegisteredAccount(account);
+    setIsSubmitting(true);
     const response = await registerAccount(Number(selectedBankId), accountNumber, accountHolder, () => setIsHolderInputVisible(true));
+    setIsSubmitting(false);
 
     if (response) {
       alert(
@@ -168,10 +171,10 @@ function RegisterAccount() {
       <BottomContainer>
         <PayAppHint>{ACCOUNT_REGISTER_PAY_APP_HINT}</PayAppHint>
         <SubmitContainer>
-          <NewCommonButton onClick={handleReset} customSize={{ width: 106, height: 40 }} color="blue_gray">
+          <NewCommonButton onClick={handleReset} disabled={isSubmitting} customSize={{ width: 106, height: 40 }} color="blue_gray">
             초기화
           </NewCommonButton>
-          <NewCommonButton onClick={registerHandler} customSize={{ width: 106, height: 40 }}>
+          <NewCommonButton onClick={registerHandler} isLoading={isSubmitting} customSize={{ width: 106, height: 40 }}>
             편집 완료
           </NewCommonButton>
         </SubmitContainer>

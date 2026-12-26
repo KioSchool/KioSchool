@@ -202,8 +202,8 @@ function ContactInquiryForm() {
       {captchaFailureReason && <ContactCaptchaNotice reason={captchaFailureReason} />}
       {formError && <ErrorText role="alert">{formError}</ErrorText>}
       <ButtonRow>
-        <NewCommonButton type="submit" disabled={isSubmitting}>
-          {isSubmitting ? '접수 중...' : '문의 접수하기'}
+        <NewCommonButton type="submit" isLoading={isSubmitting}>
+          문의 접수하기
         </NewCommonButton>
       </ButtonRow>
     </Form>

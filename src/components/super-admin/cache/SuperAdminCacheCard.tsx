@@ -91,6 +91,8 @@ function SuperAdminCacheCard({ cacheName, onCacheCleared }: SuperAdminCacheCardP
   const [isExpanded, setIsExpanded] = useState(false);
   const [keys, setKeys] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isClearing, setIsClearing] = useState(false);
+  const [deletingKeys, setDeletingKeys] = useState<string[]>([]);
   const { fetchCacheKeys, clearCache, deleteCacheKey } = useSuperAdminCache();
 
   const loadKeys = () => {
@@ -110,18 +112,24 @@ function SuperAdminCacheCard({ cacheName, onCacheCleared }: SuperAdminCacheCardP
 
   const handleClearCache = (e: React.MouseEvent) => {
     e.stopPropagation();
-    clearCache(cacheName).then(() => {
-      toast.success(`'${cacheName}' 캐시가 삭제되었습니다.`);
-      setKeys([]);
-      onCacheCleared();
-    });
+    setIsClearing(true);
+    clearCache(cacheName)
+      .then(() => {
+        toast.success(`'${cacheName}' 캐시가 삭제되었습니다.`);
+        setKeys([]);
+        onCacheCleared();
+      })
+      .finally(() => setIsClearing(false));
   };
 
   const handleDeleteKey = (key: string) => {
-    deleteCacheKey(cacheName, key).then(() => {
-      toast.success(`키가 삭제되었습니다.`);
-      setKeys((prev) => prev.filter((k) => k !== key));
-    });
+    setDeletingKeys((prev) => [...prev, key]);
+    deleteCacheKey(cacheName, key)
+      .then(() => {
+        toast.success(`키가 삭제되었습니다.`);
+        setKeys((prev) => prev.filter((k) => k !== key));
+      })
+      .finally(() => setDeletingKeys((prev) => prev.filter((k) => k !== key)));
   };
 
   return (
@@ -132,7 +140,7 @@ function SuperAdminCacheCard({ cacheName, onCacheCleared }: SuperAdminCacheCardP
           <CacheName>{cacheName}</CacheName>
         </HeaderLeft>
         <HeaderActions>
-          <NewCommonButton size="xs" color="blue_gray" onClick={handleClearCache}>
+          <NewCommonButton size="xs" color="blue_gray" isLoading={isClearing} onClick={handleClearCache}>
             캐시 삭제
           </NewCommonButton>
         </HeaderActions>
@@ -155,6 +163,7 @@ function SuperAdminCacheCard({ cacheName, onCacheCleared }: SuperAdminCacheCardP
                       color: Color.RED,
                       hoverBackground: '#ffd6d6',
                     }}
+                    isLoading={deletingKeys.includes(key)}
                     onClick={() => handleDeleteKey(key)}
                   >
                     키 삭제

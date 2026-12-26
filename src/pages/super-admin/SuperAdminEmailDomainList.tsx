@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAtomValue } from 'jotai';
 import AppContainer from '@components/common/container/AppContainer';
@@ -21,6 +21,8 @@ function SuperAdminEmailDomainList() {
   const emailDomain = useAtomValue(superAdminEmailDomainPaginationResponseAtom);
   const { fetchAllEmailDomain, addEmailDomain } = useSuperAdminEmail();
 
+  const [isAdding, setIsAdding] = useState(false);
+
   const { InputConfirmModal, confirm } = useInputConfirm({
     title: '이메일 도메인 추가',
     description: '대학별 허용할 이메일 도메인 정보를 입력해주세요.',
@@ -41,7 +43,8 @@ function SuperAdminEmailDomainList() {
     try {
       const result = await confirm();
       if (result['대학명'] && result['도메인']) {
-        addEmailDomain(result['대학명'], result['도메인']);
+        setIsAdding(true);
+        addEmailDomain(result['대학명'], result['도메인']).finally(() => setIsAdding(false));
       }
     } catch {
       // user cancelled
@@ -61,7 +64,7 @@ function SuperAdminEmailDomainList() {
           title="이메일 도메인 관리"
           description="대학별 허용 이메일 도메인을 추가하고 삭제합니다."
           actions={
-            <NewCommonButton size="xs" onClick={handleAddClick}>
+            <NewCommonButton size="xs" isLoading={isAdding} onClick={handleAddClick}>
               도메인 추가
             </NewCommonButton>
           }

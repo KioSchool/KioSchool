@@ -129,7 +129,7 @@ function useAdminWorkspace() {
   ) => {
     // 이미지 업데이트가 워크스페이스를 다시 읽고 저장하므로, 정보 저장이 먼저 커밋되어야
     // 이미지 저장이 그 결과를 덮어쓰지 않는다. 이미지 응답이 최종 상태다 — 정보 응답은 버린다.
-    updateWorkspaceInfo(workspaceId, name, description, notice)
+    return updateWorkspaceInfo(workspaceId, name, description, notice)
       .then(() => updateWorkspaceImage(workspaceId, imageIds, focalPoints, imageFiles))
       .then((imageResponse) => {
         setAdminWorkspace(imageResponse.data);

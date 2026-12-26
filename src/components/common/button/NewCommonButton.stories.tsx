@@ -63,6 +63,23 @@ export const Disabled = {
   },
 };
 
+export const Loading = {
+  args: {
+    isLoading: true,
+    size: 'sm',
+    children: '저장',
+  },
+};
+
+export const LoadingBlueGray = {
+  args: {
+    isLoading: true,
+    size: 'xs',
+    color: 'blue_gray',
+    children: '미리보기',
+  },
+};
+
 export const CustomColors = {
   args: {
     size: 'sm',

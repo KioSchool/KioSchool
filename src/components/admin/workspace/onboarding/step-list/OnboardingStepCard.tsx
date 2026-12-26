@@ -5,7 +5,7 @@ import { RiCheckLine } from '@remixicon/react';
 import { match } from 'ts-pattern';
 import AppBadge from '@components/common/badge/AppBadge';
 import NewCommonButton from '@components/common/button/NewCommonButton';
-import { StepActionItem, StepCardItem } from '@components/admin/workspace/onboarding/onboardingData';
+import { ONBOARDING_ACTION, StepActionItem, StepCardItem } from '@components/admin/workspace/onboarding/onboardingData';
 import { Color, OnboardingColor } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 
@@ -143,11 +143,12 @@ interface OnboardingStepCardProps {
   actions: StepActionItem[];
   active: boolean;
   completed: boolean;
+  isSkippingPractice: boolean;
   onActionClick: (action: StepActionItem) => void;
   children?: ReactNode;
 }
 
-function OnboardingStepCard({ item, actions, active, completed, onActionClick, children }: OnboardingStepCardProps) {
+function OnboardingStepCard({ item, actions, active, completed, isSkippingPractice, onActionClick, children }: OnboardingStepCardProps) {
   const cardVariant = match(active)
     .with(true, () => 'active' as const)
     .otherwise(() => 'inactive' as const);
@@ -188,7 +189,14 @@ function OnboardingStepCard({ item, actions, active, completed, onActionClick, c
 
           <StepActions>
             {actions.map((action) => (
-              <NewCommonButton key={action.label} type="button" size="xs" color={action.color ?? 'kio_orange'} onClick={() => onActionClick(action)}>
+              <NewCommonButton
+                key={action.label}
+                type="button"
+                size="xs"
+                color={action.color ?? 'kio_orange'}
+                isLoading={isSkippingPractice && action.type === ONBOARDING_ACTION.PRACTICE_SKIP}
+                onClick={() => onActionClick(action)}
+              >
                 {action.label}
               </NewCommonButton>
             ))}

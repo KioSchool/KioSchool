@@ -121,6 +121,7 @@ function AdminWorkspaceEdit() {
   const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
   const [editingSlotIndex, setEditingSlotIndex] = useState<number | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const savedSlots = useMemo(() => initWorkspaceImageSlots(workspace.images), [workspace.images]);
   const [slots, setSlots] = useState<WorkspaceImageSlot[]>(savedSlots);
@@ -245,7 +246,7 @@ function AdminWorkspaceEdit() {
     closePositionModal();
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const { errorMessage } = editedInfo;
 
     if (errorMessage) {
@@ -259,7 +260,9 @@ function AdminWorkspaceEdit() {
     }
 
     const { imageIds, imageFiles, focalPoints } = extractImageSlotPayload(slots);
-    updateWorkspaceInfoAndImage(Number(workspaceId), editedInfo.name, editedInfo.description, editedInfo.notice, imageIds, focalPoints, imageFiles);
+    setIsSubmitting(true);
+    await updateWorkspaceInfoAndImage(Number(workspaceId), editedInfo.name, editedInfo.description, editedInfo.notice, imageIds, focalPoints, imageFiles);
+    setIsSubmitting(false);
   };
 
   return (
@@ -326,7 +329,7 @@ function AdminWorkspaceEdit() {
               />
             </NoticeContainer>
             <ButtonContainer>
-              <NewCommonButton size={'sm'} onClick={handleSubmit}>
+              <NewCommonButton size={'sm'} isLoading={isSubmitting} onClick={handleSubmit}>
                 편집 완료
               </NewCommonButton>
             </ButtonContainer>

@@ -161,7 +161,7 @@ function WithdrawModal({ onClose }: WithdrawModalProps) {
           <NewCommonButton type="button" size="sm" color="blue_gray" onClick={onClose}>
             취소
           </NewCommonButton>
-          <NewCommonButton type="submit" size="sm" color="kio_orange" disabled={!password || isSubmitting}>
+          <NewCommonButton type="submit" size="sm" color="kio_orange" isLoading={isSubmitting} disabled={!password}>
             탈퇴하기
           </NewCommonButton>
         </ButtonContainer>
