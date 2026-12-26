@@ -6,6 +6,9 @@ import { toast } from 'react-toastify';
 import AdminTableList from '@components/admin/order/table-manage/list/AdminTableList';
 import TableLayoutView from '@components/admin/order/table-manage/layout/TableLayoutView';
 import TableLayoutEditor from '@components/admin/order/table-manage/layout/edit/TableLayoutEditor';
+import EditorVariantSwitch from '@components/admin/order/table-manage/layout/mergedEdit/EditorVariantSwitch';
+import MergedLayoutEditor from '@components/admin/order/table-manage/layout/mergedEdit/MergedLayoutEditor';
+import { EDITOR_VARIANT, EditorVariant } from '@components/admin/order/table-manage/layout/mergedEdit/editorVariant';
 import TableDetailPanel from '@components/admin/order/table-manage/detail/TableDetailPanel';
 import TableManageTopBar from '@components/admin/order/table-manage/TableManageTopBar';
 import TableSessionGuideBanner from '@components/admin/order/table-manage/TableSessionGuideBanner';
@@ -102,6 +105,7 @@ function AdminTableRealtime() {
 
   const [noticedTableNo, setNoticedTableNo] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [editorVariant, setEditorVariant] = useState<EditorVariant>(EDITOR_VARIANT.SPLIT);
 
   const fetchTables = () => fetchWorkspaceTables(workspaceId);
 
@@ -179,6 +183,9 @@ function AdminTableRealtime() {
     }
     setNoticedTableNo(tableNo);
   }, [viewMode, selectedTable, tableNo, noticedTableNo]);
+
+  const isLayoutView = viewMode === TABLE_VIEW.LAYOUT;
+  const isMergedEditing = isEditing && isLayoutView && editorVariant === EDITOR_VARIANT.MERGED;
 
   const handleOpenSettings = () => {
     setExternalSidebar({
@@ -280,20 +287,37 @@ function AdminTableRealtime() {
         {isPracticeRunning && <PracticeStepHint page={PRACTICE_PAGE.TABLE} width="1000px" />}
         {!isPracticeRunning && <OnboardingStepHint step={ONBOARDING_STEP.TABLES} width="1000px" />}
         <TableSessionGuideBanner />
-        <TableManageTopBar
-          showFilters={!isEditing}
-          highlightSettings={needsTablesOnboarding || isQrOnboardingStep}
-          highlightLayout={needsTableLayoutOnboarding && viewMode !== TABLE_VIEW.LAYOUT}
-          filterType={filterType}
-          filterCounts={counts}
-          onChangeFilter={setFilterType}
-          onOpenSettings={handleOpenSettings}
-          onRefresh={handleManualRefresh}
-        />
-        <Container>
-          {renderMainColumn()}
-          {renderDetailColumn()}
-        </Container>
+        {isMergedEditing && (
+          <MergedLayoutEditor
+            tables={tables}
+            sidePanel={<FallbackContainer>배치 편집 중에는 테이블 상세를 확인할 수 없습니다</FallbackContainer>}
+            onExit={handleExitEdit}
+            onSave={handleSaveLayout}
+            onPositionChange={clearConflict}
+            isSaving={isSavingLayout}
+            conflictedPosition={conflictedPosition}
+            needsLayoutOnboarding={needsTableLayoutOnboarding}
+          />
+        )}
+        {!isMergedEditing && (
+          <>
+            <TableManageTopBar
+              showFilters={!isEditing}
+              highlightSettings={needsTablesOnboarding || isQrOnboardingStep}
+              highlightLayout={needsTableLayoutOnboarding && viewMode !== TABLE_VIEW.LAYOUT}
+              filterType={filterType}
+              filterCounts={counts}
+              onChangeFilter={setFilterType}
+              onOpenSettings={handleOpenSettings}
+              onRefresh={handleManualRefresh}
+            />
+            <Container>
+              {renderMainColumn()}
+              {renderDetailColumn()}
+            </Container>
+          </>
+        )}
+        {isLayoutView && <EditorVariantSwitch variant={editorVariant} onChange={setEditorVariant} />}
         <RightSidebarModal useExternalControl={{ location }} />
       </>
     </AppContainer>
