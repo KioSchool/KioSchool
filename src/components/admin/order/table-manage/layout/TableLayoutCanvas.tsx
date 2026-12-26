@@ -1,4 +1,4 @@
-import { ReactNode, RefObject } from 'react';
+import { HTMLAttributes, ReactNode, RefObject } from 'react';
 import styled from '@emotion/styled';
 import { Color } from '@resources/colors';
 import { TABLE_GRID_CELL_PX, TABLE_GRID_GAP_PX, TABLE_GRID_PADDING_PX, TABLE_GRID_SIZE } from '@constants/layout';
@@ -22,10 +22,10 @@ const ScrollArea = styled.div`
   display: flex;
 `;
 
-const Grid = styled.div<{ columnCount: number }>`
+const Grid = styled.div<{ columnCount: number; cellPx: number }>`
   display: grid;
-  grid-template-columns: ${({ columnCount }) => `repeat(${columnCount}, ${TABLE_GRID_CELL_PX}px)`};
-  grid-auto-rows: ${TABLE_GRID_CELL_PX}px;
+  grid-template-columns: ${({ columnCount, cellPx }) => `repeat(${columnCount}, ${cellPx}px)`};
+  grid-auto-rows: ${({ cellPx }) => cellPx}px;
   gap: ${TABLE_GRID_GAP_PX}px;
   padding: ${TABLE_GRID_PADDING_PX}px;
   width: max-content;
@@ -40,10 +40,13 @@ const CellSlot = styled.div`
 interface TableLayoutCanvasProps {
   renderCell: (x: number, y: number) => ReactNode;
   cropBounds?: GridCropBounds;
+  cellPx?: number;
   scrollRef?: RefObject<HTMLDivElement>;
+  gridRef?: RefObject<HTMLDivElement>;
+  gridHandlers?: HTMLAttributes<HTMLDivElement>;
 }
 
-function TableLayoutCanvas({ renderCell, cropBounds, scrollRef }: TableLayoutCanvasProps) {
+function TableLayoutCanvas({ renderCell, cropBounds, cellPx = TABLE_GRID_CELL_PX, scrollRef, gridRef, gridHandlers }: TableLayoutCanvasProps) {
   const bounds = cropBounds ?? FULL_BOUNDS;
   const columnCount = bounds.maxX - bounds.minX + 1;
   const rowCount = bounds.maxY - bounds.minY + 1;
@@ -55,7 +58,7 @@ function TableLayoutCanvas({ renderCell, cropBounds, scrollRef }: TableLayoutCan
 
   return (
     <ScrollArea ref={scrollRef}>
-      <Grid columnCount={columnCount}>
+      <Grid ref={gridRef} columnCount={columnCount} cellPx={cellPx} {...gridHandlers}>
         {cells.map(({ x, y }) => (
           <CellSlot key={`${x}-${y}`}>{renderCell(x, y)}</CellSlot>
         ))}
