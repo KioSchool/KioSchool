@@ -7,6 +7,7 @@ import { getTableStatus, TABLE_STATUS, TableStatus } from '@utils/tableStatus';
 import { formatSessionTimeShortLabel, getElapsedPercent } from '@utils/tableTime';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import ProgressRing from '@components/admin/order/table-manage/common/ProgressRing';
+import { quickStartReveal } from '@components/admin/order/table-manage/common/quickStartStyles';
 
 const SELECTED_OUTLINE_PX = 3;
 const SELECTED_OFFSET_PX = 2;
@@ -56,29 +57,6 @@ const exceededPulse = keyframes`
   0% { opacity: 1; }
   50% { opacity: 0.72; }
   100% { opacity: 1; }
-`;
-
-// 터치 기기는 탭이 곧 클릭이라 72px 카드에서 선택하려다 세션을 열기 쉽다. hover가 되는 기기에서만 버튼을 드러낸다
-const quickStartReveal = css`
-  &:focus-within [data-role='quick-start'] {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  &:focus-within [data-role='status'] {
-    opacity: 0;
-  }
-
-  @media (hover: hover) {
-    &:hover [data-role='quick-start'] {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    &:hover [data-role='status'] {
-      opacity: 0;
-    }
-  }
 `;
 
 const Container = styled.div<{ status: TableStatus; isSelected: boolean; isDimmed: boolean; clickable: boolean; hasQuickStart: boolean }>`
