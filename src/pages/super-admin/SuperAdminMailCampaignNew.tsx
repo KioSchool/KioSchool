@@ -70,6 +70,8 @@ const ButtonRow = styled.div`
   ${rowFlex({ justify: 'flex-end', align: 'center' })}
 `;
 
+type CampaignAction = 'preview' | 'test' | 'start';
+
 function SuperAdminMailCampaignNew() {
   const navigate = useNavigate();
   const { fetchAudience, previewCampaign, sendCampaignTest, startCampaign } = useSuperAdminMail();
@@ -83,7 +85,8 @@ function SuperAdminMailCampaignNew() {
   const [pickedIds, setPickedIds] = useState<Set<number>>(new Set());
   const [form, setForm] = useState<MailCampaignFormValues>(EMPTY_FORM);
   const [mailPreview, setMailPreview] = useState<MailCampaignPreviewResult | null>(null);
-  const [isWorking, setIsWorking] = useState(false);
+  const [pendingAction, setPendingAction] = useState<CampaignAction | null>(null);
+  const isWorking = pendingAction !== null;
   const [notice, setNotice] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const targetRows = useMemo(() => (audience?.rows ?? []).filter((row) => pickedIds.has(row.workspaceId)), [audience, pickedIds]);
@@ -167,7 +170,7 @@ function SuperAdminMailCampaignNew() {
       return;
     }
 
-    setIsWorking(true);
+    setPendingAction('preview');
     setErrorMessage('');
     setNotice('');
 
@@ -176,14 +179,14 @@ function SuperAdminMailCampaignNew() {
     } catch (error) {
       setErrorMessage(getApiErrorMessage(error, '미리보기를 만들지 못했습니다.'));
     } finally {
-      setIsWorking(false);
+      setPendingAction(null);
     }
   };
 
   const handleTest = async () => {
     if (!validate()) return;
 
-    setIsWorking(true);
+    setPendingAction('test');
     setErrorMessage('');
     setNotice('');
 
@@ -193,7 +196,7 @@ function SuperAdminMailCampaignNew() {
     } catch (error) {
       setErrorMessage(getApiErrorMessage(error, '테스트 메일을 보내지 못했습니다.'));
     } finally {
-      setIsWorking(false);
+      setPendingAction(null);
     }
   };
 
@@ -201,7 +204,7 @@ function SuperAdminMailCampaignNew() {
     if (!validate()) return;
     if (!(await confirm())) return;
 
-    setIsWorking(true);
+    setPendingAction('start');
     setErrorMessage('');
     setNotice('');
 
@@ -217,7 +220,7 @@ function SuperAdminMailCampaignNew() {
       } else {
         setErrorMessage(message);
       }
-      setIsWorking(false);
+      setPendingAction(null);
     }
   };
 
@@ -266,13 +269,13 @@ function SuperAdminMailCampaignNew() {
           {notice && <Notice role="status">{notice}</Notice>}
           {errorMessage && <ErrorText role="alert">{errorMessage}</ErrorText>}
           <ButtonRow>
-            <NewCommonButton type="button" size="xs" color="blue_gray" disabled={isWorking} onClick={handlePreview}>
+            <NewCommonButton type="button" size="xs" color="blue_gray" isLoading={pendingAction === 'preview'} disabled={isWorking} onClick={handlePreview}>
               미리보기
             </NewCommonButton>
-            <NewCommonButton type="button" size="xs" color="blue_gray" disabled={isWorking} onClick={handleTest}>
+            <NewCommonButton type="button" size="xs" color="blue_gray" isLoading={pendingAction === 'test'} disabled={isWorking} onClick={handleTest}>
               나에게 테스트
             </NewCommonButton>
-            <NewCommonButton type="button" size="xs" disabled={isWorking || targetCount === 0} onClick={handleStart}>
+            <NewCommonButton type="button" size="xs" isLoading={pendingAction === 'start'} disabled={isWorking || targetCount === 0} onClick={handleStart}>
               {targetCount}곳에 보내기
             </NewCommonButton>
           </ButtonRow>

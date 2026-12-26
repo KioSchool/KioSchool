@@ -108,12 +108,6 @@ function createInitialValue(initialValues?: SetProductFormInitialValue): SetProd
   };
 }
 
-function getSubmitButtonText(mode: 'ADD' | 'EDIT', isSubmitting: boolean) {
-  if (isSubmitting) return '저장 중...';
-  if (mode === 'EDIT') return '변경 완료';
-  return '세트 추가';
-}
-
 function SetProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onDirtyChange }: SetProductFormProps) {
   const categories = useAtomValue(adminCategoriesAtom);
   const products = useAtomValue(adminProductsAtom);
@@ -126,6 +120,7 @@ function SetProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, 
   const discountPrice = parseSetPrice(value.discountPrice) ?? 0;
   const salePrice = Math.max(originalPrice - discountPrice, 0);
   const isDirty = !isEqual(value, initialValue);
+  const submitButtonText = mode === 'EDIT' ? '변경 완료' : '세트 추가';
 
   useEffect(() => {
     onDirtyChange?.(isDirty);
@@ -225,8 +220,8 @@ function SetProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, 
           <NewCommonButton type="button" size="sm" color="blue_gray" onClick={onCancel}>
             취소
           </NewCommonButton>
-          <NewCommonButton type="submit" size="sm" disabled={isSubmitting}>
-            {getSubmitButtonText(mode, isSubmitting)}
+          <NewCommonButton type="submit" size="sm" isLoading={isSubmitting}>
+            {submitButtonText}
           </NewCommonButton>
         </SubmitActions>
       </Footer>

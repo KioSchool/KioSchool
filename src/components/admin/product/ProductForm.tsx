@@ -207,12 +207,6 @@ function createInitialState(initialValues?: ProductFormProps['initialValues']): 
   };
 }
 
-function getSubmitButtonText(mode: 'ADD' | 'EDIT', isSubmitting: boolean) {
-  if (isSubmitting) return '저장 중...';
-  if (mode === 'EDIT') return '변경 완료';
-  return '메뉴 추가';
-}
-
 function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onDirtyChange }: ProductFormProps) {
   const productCategories = useAtomValue(adminCategoriesAtom);
   const [initialState] = useState<ProductFormState>(() => createInitialState(initialValues));
@@ -222,6 +216,7 @@ function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onD
   const categoryName = selectedCategory?.name ?? '기본메뉴';
   const price = Number(value.price) || 0;
   const isDirty = !isEqual(value, initialState);
+  const submitButtonText = mode === 'EDIT' ? '변경 완료' : '메뉴 추가';
 
   useEffect(() => {
     onDirtyChange?.(isDirty);
@@ -347,8 +342,8 @@ function ProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, onD
           <NewCommonButton type="button" size="sm" color="blue_gray" onClick={onCancel}>
             취소
           </NewCommonButton>
-          <NewCommonButton type="submit" size="sm" disabled={isSubmitting}>
-            {getSubmitButtonText(mode, isSubmitting)}
+          <NewCommonButton type="submit" size="sm" isLoading={isSubmitting}>
+            {submitButtonText}
           </NewCommonButton>
         </Actions>
       </Footer>

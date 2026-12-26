@@ -36,7 +36,7 @@ function useSuperAdminEmail() {
   const addEmailDomain = (name: string, domain: string) => {
     const params: AddEmailDomainParamsType = { name, domain };
 
-    superAdminApi
+    return superAdminApi
       .post('/email-domain', params)
       .then(() => {
         fetchAllEmailDomain(0, 6);
