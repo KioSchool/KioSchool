@@ -29,7 +29,16 @@ fi
 aws s3 sync "$BUILD_DIR" "s3://$S3_BUCKET" --exclude "assets/*" --delete --cache-control "$HTML_CACHE" --only-show-errors
 
 id=$(aws cloudfront create-invalidation --distribution-id "$CF_DISTRIBUTION" --paths '/*' --query Invalidation.Id --output text)
-aws cloudfront wait invalidation-completed --distribution-id "$CF_DISTRIBUTION" --id "$id"
+# aws cloudfront wait는 20초마다 확인해서 몇 초 만에 끝나도 20초를 채운다. 2초마다 직접 확인하고 10분쯤 지나면 포기한다
+for _ in {1..200}; do
+  status=$(aws cloudfront get-invalidation --distribution-id "$CF_DISTRIBUTION" --id "$id" --query Invalidation.Status --output text)
+  if [ "$status" = "Completed" ]; then break; fi
+  sleep 2
+done
+if [ "$status" != "Completed" ]; then
+  echo "::error::CloudFront 캐시 비우기($id)가 끝나지 않습니다 (상태: $status)"
+  exit 1
+fi
 
 entry=$(grep -o 'assets/index-[^"]*\.js' "$BUILD_DIR/index.html" | head -1)
 served=$(curl -s --max-time 10 "https://$CF_DOMAIN/order")
