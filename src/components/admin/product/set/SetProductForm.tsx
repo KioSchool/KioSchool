@@ -12,6 +12,7 @@ import { colFlex, rowFlex } from '@styles/flexStyles';
 import { tabletMediaQuery } from '@styles/globalStyles';
 import { SetProductRequest } from '@@types/index';
 import { SetProductFormInitialValue, SetProductFormValue } from '@@types/setProduct';
+import { preventEnterSubmit } from '@utils/formEvent';
 import { createEmptySetComponent, parseSetPrice, toSetProductComponentRequests, validateSetProductForm } from '@utils/setProduct';
 
 import SetProductBasicFields from './SetProductBasicFields';
@@ -192,7 +193,7 @@ function SetProductForm({ mode, workspaceId, initialValues, onSubmit, onCancel, 
   };
 
   return (
-    <Form onSubmit={handleSubmit}>
+    <Form onSubmit={handleSubmit} onKeyDown={preventEnterSubmit}>
       <Body>
         <Fields>
           <SetProductBasicFields value={value} categories={categories} onChange={setValue} onImageChange={handleImageChange} />
