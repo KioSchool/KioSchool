@@ -1,16 +1,16 @@
 import styled from '@emotion/styled';
 import { RiAddFill, RiSubtractFill } from '@remixicon/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Color } from '@resources/colors';
 import { rowFlex } from '@styles/flexStyles';
 
-const InputContainer = styled.div<{ disabled?: boolean; maxWidth?: string }>`
+const InputContainer = styled.div<{ disabled?: boolean; maxWidth?: string; height?: number }>`
   box-sizing: border-box;
   padding: 2px 4px;
   border-radius: 45px;
   background-color: ${({ disabled }) => (disabled ? Color.BORDER_GREY : '#ffffff')};
   border: 1px solid ${Color.BORDER_GREY};
-  height: 28px;
+  height: ${({ height }) => (height ? `${height}px` : '28px')};
   width: 100%;
   max-width: ${({ maxWidth }) => maxWidth || '250px'};
   user-select: none;
@@ -34,25 +34,43 @@ const Input = styled.input<{ disabled?: boolean }>`
   }
 `;
 
-const MinusButton = styled(RiSubtractFill)<{ disabled?: boolean }>`
-  width: 18px;
-  height: 18px;
-  color: ${({ disabled }) => (disabled ? Color.DISABLED_GREY : Color.KIO_ORANGE)};
-  background-color: ${({ disabled }) => (disabled ? Color.BORDER_GREY : Color.WHITE)};
-  border: ${({ disabled }) => (disabled ? 'none' : `1px solid ${Color.KIO_ORANGE}`)};
-  border-radius: 50%;
-  cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
+const StepButton = styled.button`
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  ${rowFlex({ justify: 'center', align: 'center' })}
+
+  &:disabled {
+    border-color: ${Color.BORDER_GREY};
+    background: ${Color.BORDER_GREY};
+    color: ${Color.DISABLED_GREY};
+    cursor: not-allowed;
+  }
 `;
 
-const PlusButton = styled(RiAddFill)<{ disabled?: boolean }>`
-  width: 18px;
-  height: 18px;
-  color: ${({ disabled }) => (disabled ? Color.DISABLED_GREY : Color.WHITE)};
-  background-color: ${({ disabled }) => (disabled ? Color.BORDER_GREY : Color.KIO_ORANGE)};
-  border-radius: 50%;
-  cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
-  flex-shrink: 0;
+const MinusButton = styled(StepButton)`
+  border: 1px solid ${Color.KIO_ORANGE};
+  background: ${Color.WHITE};
+  color: ${Color.KIO_ORANGE};
+`;
+
+const PlusButton = styled(StepButton)`
+  border: 1px solid ${Color.KIO_ORANGE};
+  background: ${Color.KIO_ORANGE};
+  color: ${Color.WHITE};
+`;
+
+const MinusIcon = styled(RiSubtractFill)`
+  width: 14px;
+  height: 14px;
+`;
+
+const PlusIcon = styled(RiAddFill)`
+  width: 14px;
+  height: 14px;
 `;
 
 interface NumberInputProps {
@@ -64,15 +82,30 @@ interface NumberInputProps {
   disabled?: boolean;
   readOnly?: boolean;
   maxWidth?: string;
+  height?: number;
+  ariaLabel?: string;
 }
 
-function NumberInput({ value, formatter, onChange, onIncrement, onDecrement, disabled = false, readOnly = false, maxWidth }: NumberInputProps) {
+function NumberInput({
+  value,
+  formatter,
+  onChange,
+  onIncrement,
+  onDecrement,
+  disabled = false,
+  readOnly = false,
+  maxWidth,
+  height,
+  ariaLabel,
+}: NumberInputProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [internalValue, setInternalValue] = useState(String(value));
 
   const handleFocus = () => {
     if (readOnly || disabled) return;
 
+    setInternalValue(String(value));
     setIsEditing(true);
   };
 
@@ -97,9 +130,11 @@ function NumberInput({ value, formatter, onChange, onIncrement, onDecrement, dis
     }
   };
 
-  // 아이콘 연타(더블클릭) 시 브라우저가 인접 텍스트를 선택하는 것을 막는다
-  const preventTextSelection = (e: React.MouseEvent) => {
+  const handleStepMouseDown = (e: React.MouseEvent) => {
+    // 아이콘 연타(더블클릭) 시 브라우저가 인접 텍스트를 선택하는 것을 막는다
     e.preventDefault();
+    // 기본 동작을 막으면 포커스가 남아, 입력 중이던 값이 확정되기 전 값에 더해진다
+    inputRef.current?.blur();
   };
 
   const getDisplayValue = (): string => {
@@ -115,10 +150,16 @@ function NumberInput({ value, formatter, onChange, onIncrement, onDecrement, dis
   };
 
   return (
-    <InputContainer disabled={disabled} maxWidth={maxWidth}>
-      {onDecrement && <MinusButton disabled={disabled} onMouseDown={preventTextSelection} onClick={disabled ? undefined : onDecrement} />}
+    <InputContainer disabled={disabled} maxWidth={maxWidth} height={height}>
+      {onDecrement && (
+        <MinusButton type="button" aria-label="수량 줄이기" disabled={disabled} onMouseDown={handleStepMouseDown} onClick={onDecrement}>
+          <MinusIcon />
+        </MinusButton>
+      )}
       <Input
+        ref={inputRef}
         type="text"
+        aria-label={ariaLabel}
         value={getDisplayValue()}
         onChange={handleChange}
         onFocus={handleFocus}
@@ -127,7 +168,11 @@ function NumberInput({ value, formatter, onChange, onIncrement, onDecrement, dis
         disabled={disabled}
         readOnly={readOnly}
       />
-      {onIncrement && <PlusButton disabled={disabled} onMouseDown={preventTextSelection} onClick={disabled ? undefined : onIncrement} />}
+      {onIncrement && (
+        <PlusButton type="button" aria-label="수량 늘리기" disabled={disabled} onMouseDown={handleStepMouseDown} onClick={onIncrement}>
+          <PlusIcon />
+        </PlusButton>
+      )}
     </InputContainer>
   );
 }
