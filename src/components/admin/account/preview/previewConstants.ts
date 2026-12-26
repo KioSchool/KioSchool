@@ -16,6 +16,8 @@ const BUBBLE_HALF_HEIGHT = 16;
 export const BUBBLE_TOP = LABEL_ROW_HEIGHT + COLUMN_GAP + PHONE_FRAME_INSET + Math.round(METHOD_LIST_CENTER_Y * PREVIEW_SCALE) - BUBBLE_HALF_HEIGHT;
 
 export const SAMPLE_AMOUNT = 27000;
+export const SAMPLE_AMOUNT_IN_KOREAN = '2만 7,000원';
+export const SAMPLE_BALANCE = 152000;
 export const SAMPLE_SUMMARY = '닭꼬치 외 2개';
 
 const sampleProduct = (id: number, productName: string, price: number): OrderProduct => ({
