@@ -14,7 +14,7 @@ function useSuperAdminBank() {
   };
 
   const addBank = (name: string, code: string) => {
-    superAdminApi.post('/bank', { name, code }).then(() => {
+    return superAdminApi.post('/bank', { name, code }).then(() => {
       fetchAllBank(0, 6);
     });
   };

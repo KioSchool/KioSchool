@@ -1,6 +1,5 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import styled from '@emotion/styled';
-import { match } from 'ts-pattern';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import NewAppInput from '@components/common/input/NewAppInput';
 import NewAppTextarea from '@components/common/input/NewAppTextarea';
@@ -127,12 +126,6 @@ function createPreviewHtml(content: string, inquiryTitle: string, inquiryContent
   return `<!DOCTYPE html>${document.documentElement.outerHTML}`;
 }
 
-function getReplyButtonText(isSubmitting: boolean): string {
-  return match(isSubmitting)
-    .with(true, () => '발송 중...')
-    .otherwise(() => '답변 이메일 발송');
-}
-
 function InquiryReplyComposer({ inquiry, onReplyComplete, onConflict }: InquiryReplyComposerProps) {
   const { replyInquiry } = useSuperAdminInquiry();
   const [subject, setSubject] = useState(DEFAULT_INQUIRY_REPLY_SUBJECT);
@@ -235,8 +228,8 @@ function InquiryReplyComposer({ inquiry, onReplyComplete, onConflict }: InquiryR
         </PreviewContainer>
         {errorMessage && <ErrorText role="alert">{errorMessage}</ErrorText>}
         <ButtonRow>
-          <NewCommonButton type="submit" size="xs" disabled={isSubmitting}>
-            {getReplyButtonText(isSubmitting)}
+          <NewCommonButton type="submit" size="xs" isLoading={isSubmitting}>
+            답변 이메일 발송
           </NewCommonButton>
         </ButtonRow>
       </Form>

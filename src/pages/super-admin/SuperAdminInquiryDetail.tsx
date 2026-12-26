@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import styled from '@emotion/styled';
 import { useNavigate, useParams } from 'react-router-dom';
-import { match } from 'ts-pattern';
 import AppContainer from '@components/common/container/AppContainer';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import PageHeader from '@components/common/page/PageHeader';
@@ -155,12 +154,6 @@ const MessageCard = styled.div`
   gap: 16px;
   ${colFlex({ align: 'center' })}
 `;
-
-function getCloseButtonText(isClosing: boolean): string {
-  return match(isClosing)
-    .with(true, () => '종결 중...')
-    .otherwise(() => '문의 종결');
-}
 
 function SuperAdminInquiryDetail() {
   const { inquiryId } = useParams();
@@ -318,8 +311,8 @@ function SuperAdminInquiryDetail() {
               <>
                 <InquiryReplyComposer inquiry={inquiry} onReplyComplete={setInquiry} onConflict={refreshInquiryAfterConflict} />
                 <ActionRow>
-                  <NewCommonButton type="button" size="xs" color="blue_gray" disabled={isClosing} onClick={handleClose}>
-                    {getCloseButtonText(isClosing)}
+                  <NewCommonButton type="button" size="xs" color="blue_gray" isLoading={isClosing} onClick={handleClose}>
+                    문의 종결
                   </NewCommonButton>
                 </ActionRow>
               </>
