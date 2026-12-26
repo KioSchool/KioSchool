@@ -13,6 +13,8 @@ export const STATUS_OPTIONS: StatusOption[] = [
   { label: '숨김', value: ProductStatus.HIDDEN, color: Color.BORDER_GREY },
 ];
 
+export const PRODUCT_NAME_MAX_LENGTH = 12;
+
 export const MAX_PRODUCT_IMAGE_SIZE = 1024 * 1024 * 5;
 
 export const DROPDOWN_EVENT_KEY = 'admin-product-selector-dropdown';
