@@ -52,7 +52,7 @@ function EditorToolbar({ changeCount, isSaving, highlightSave, onSave, onExit }:
           나가기
         </NewCommonButton>
         <OnboardingActionHighlight active={highlightSave && !isSaving}>
-          <NewCommonButton size="sm" color="kio_orange" disabled={changeCount === 0 || isSaving} onClick={onSave}>
+          <NewCommonButton size="sm" color="kio_orange" isLoading={isSaving} disabled={changeCount === 0} onClick={onSave}>
             {changeCount > 0 ? `저장 (${changeCount})` : '저장'}
           </NewCommonButton>
         </OnboardingActionHighlight>

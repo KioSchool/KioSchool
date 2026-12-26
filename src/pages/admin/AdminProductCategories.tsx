@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { RiArrowRightLine } from '@remixicon/react';
 import useAdminProducts from '@hooks/admin/useAdminProducts';
@@ -72,11 +72,9 @@ function AdminProductCategories() {
   const navigate = useNavigate();
   const { addCategory } = useAdminProducts(workspaceId);
   const categoryInputRef = useRef<HTMLInputElement>(null);
-  const isAddingRef = useRef(false);
+  const [isAdding, setIsAdding] = useState(false);
 
   const addCategoryHandler = async () => {
-    if (isAddingRef.current) return;
-
     const userInput = categoryInputRef.current?.value;
 
     if (!userInput) {
@@ -84,11 +82,9 @@ function AdminProductCategories() {
       return;
     }
 
-    // 등록이 끝날 때까지 막아 두지 않으면 연달아 눌렀을 때 같은 카테고리가 두 번 생긴다
-    isAddingRef.current = true;
-    const isAdded = await addCategory(userInput).finally(() => {
-      isAddingRef.current = false;
-    });
+    setIsAdding(true);
+    const isAdded = await addCategory(userInput);
+    setIsAdding(false);
     if (isAdded && categoryInputRef.current) categoryInputRef.current.value = '';
   };
 
@@ -120,7 +116,7 @@ function AdminProductCategories() {
           <SectionTitle>등록할 카테고리명</SectionTitle>
           <InputRow>
             <CategoryInput ref={categoryInputRef} type="text" placeholder="카테고리 이름을 입력해주세요" />
-            <NewCommonButton onClick={addCategoryHandler} size="sm">
+            <NewCommonButton onClick={addCategoryHandler} size="sm" isLoading={isAdding}>
               등록
             </NewCommonButton>
           </InputRow>

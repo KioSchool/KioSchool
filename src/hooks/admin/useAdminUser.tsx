@@ -44,15 +44,18 @@ function useAdminUser() {
       .catch((error) => console.error('Failed to fetch workspaces:', error));
   };
 
-  const createWorkspaces = (name: string, description: string) => {
+  const createWorkspaces = (name: string, description: string) =>
     adminApi
       .post<Workspace>('/workspace', { name, description })
       .then((res) => {
         setWorkspaces((prev) => [...prev, res.data]);
         trackEvent(GA_EVENT.WORKSPACE_CREATED, { workspace_id: res.data.id });
+        return true;
       })
-      .catch((error) => notifyActionFailure(error, '주점을 생성하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
-  };
+      .catch((error) => {
+        notifyActionFailure(error, '주점을 생성하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        return false;
+      });
 
   const leaveWorkspace = (workspaceId: number) => {
     adminApi
