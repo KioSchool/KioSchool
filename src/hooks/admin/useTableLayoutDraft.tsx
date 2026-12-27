@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Table, TablePosition } from '@@types/index';
 import { TablePositionUpdate } from '@hooks/admin/useAdminTableLayout';
-import { isSamePosition, TablePlacement, TablePlacementMode } from '@utils/tablePlacement';
+import { isSamePosition, TablePlacement } from '@utils/tablePlacement';
 
 interface LayoutDraft {
   positions: Map<number, TablePosition | null>;
   nextTableNumber: number;
-  modeBeforeReset?: TablePlacementMode;
 }
 
 const FIRST_TABLE_NUMBER = 1;
@@ -14,7 +13,7 @@ const INITIAL_DRAFT: LayoutDraft = { positions: new Map(), nextTableNumber: FIRS
 
 function useTableLayoutDraft(tables: Table[]) {
   const [history, setHistory] = useState<LayoutDraft[]>([INITIAL_DRAFT]);
-  const { positions, nextTableNumber, modeBeforeReset } = history[history.length - 1];
+  const { positions, nextTableNumber } = history[history.length - 1];
 
   const positionOf = (table: Table) => {
     if (positions.has(table.id)) return positions.get(table.id)!;
@@ -38,8 +37,8 @@ function useTableLayoutDraft(tables: Table[]) {
     pushDraft({ positions: nextPositions, nextTableNumber: placements[placements.length - 1].table.tableNumber + 1 });
   };
 
-  const resetAll = (currentMode: TablePlacementMode) => {
-    pushDraft({ positions: new Map(tables.map((table) => [table.id, null])), nextTableNumber: FIRST_TABLE_NUMBER, modeBeforeReset: currentMode });
+  const resetAll = () => {
+    pushDraft({ positions: new Map(tables.map((table) => [table.id, null])), nextTableNumber: FIRST_TABLE_NUMBER });
   };
 
   const undo = () => {
@@ -73,7 +72,6 @@ function useTableLayoutDraft(tables: Table[]) {
     resetAll,
     undo,
     canUndo: history.length > 1,
-    modeBeforeReset,
     nextTableNumber,
     selectNextTable,
     changes,

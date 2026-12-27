@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { pointerWithin, DndContext, DragEndEvent, DragOverlay, DragStartEvent, MouseSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { Table, TablePosition } from '@@types/index';
 import { colFlex } from '@styles/flexStyles';
 import {
   DRAG_ACTIVATION_DISTANCE_PX,
+  TABLE_DETAIL_COLUMN_PX,
   TABLE_EDIT_CELL_PX,
   TABLE_GRID_PADDING_PX,
   TABLE_VIEW_HEIGHT_PX,
@@ -20,15 +21,7 @@ import { TablePositionUpdate } from '@hooks/admin/useAdminTableLayout';
 import OnboardingActionHighlight from '@components/admin/order/table-manage/common/OnboardingActionHighlight';
 import TableLayoutCanvas from '@components/admin/order/table-manage/layout/TableLayoutCanvas';
 import { ONBOARDING_GUIDE_LABEL } from '@components/admin/workspace/onboarding/onboardingData';
-import {
-  getPlacementQueue,
-  isSamePosition,
-  TABLE_EDIT_STEP_PX,
-  TABLE_PLACEMENT_MODE,
-  TablePlacement,
-  TablePlacementMode,
-  toCellKey,
-} from '@utils/tablePlacement';
+import { getPlacementQueue, isSamePosition, TABLE_EDIT_STEP_PX, TablePlacement, toCellKey } from '@utils/tablePlacement';
 import { parseCellDragId, parseTableDragId } from '@utils/tableDragId';
 import UnplacedTableTray from './UnplacedTableTray';
 import PlacedTableCard from './PlacedTableCard';
@@ -40,17 +33,22 @@ const HALF = 2;
 const GUIDED_CELL: TablePosition = { x: 0, y: 0 };
 
 const Frame = styled.div`
-  width: 100%;
-  min-width: 0;
-  height: ${TABLE_VIEW_HEIGHT_PX}px;
+  width: 95%;
   ${colFlex()};
+`;
+
+const Body = styled.div`
+  width: 100%;
+  height: ${TABLE_VIEW_HEIGHT_PX}px;
+  display: grid;
+  grid-template-columns: 1fr ${TABLE_DETAIL_COLUMN_PX}px;
+  gap: 10px;
 `;
 
 const SAVING_OPACITY = 0.6;
 
 const Container = styled.div<{ isSaving: boolean }>`
-  width: 100%;
-  flex: 1;
+  min-width: 0;
   min-height: 0;
   gap: 12px;
   pointer-events: ${({ isSaving }) => (isSaving ? 'none' : 'auto')};
@@ -90,13 +88,9 @@ function scrollToPlacedCenter(box: HTMLDivElement | null, positions: TablePositi
   box.scrollTop = Math.max(0, TABLE_GRID_PADDING_PX + centerY * TABLE_EDIT_STEP_PX - box.clientHeight / HALF);
 }
 
-function getInitialMode(tables: Table[]) {
-  const hasUnplacedTable = tables.some((table) => table.position == null);
-  return hasUnplacedTable ? TABLE_PLACEMENT_MODE.TAP : TABLE_PLACEMENT_MODE.DRAG;
-}
-
 interface TableLayoutEditorProps {
   tables: Table[];
+  detailPanel: ReactNode;
   onExit: () => void;
   onSave: (changes: TablePositionUpdate[]) => void;
   onPositionChange: () => void;
@@ -107,15 +101,22 @@ interface TableLayoutEditorProps {
 
 /**
  * 배치 편집기. 서버 배치를 복사한 로컬 드래프트를 조작하고 저장 시 변경분만 벌크 PATCH로 보낸다.
- * - 눌러서 놓기는 빈 칸에 남은 번호를 순서대로 놓기만 하고, 놓은 테이블을 옮기는 것은 끌어서 놓기에서만 한다.
+ * - 빈 칸을 누르거나 그으면 남은 번호를 순서대로 놓고, 놓은 테이블과 남은 번호는 끌어서 옮긴다.
  * - 어느 쪽이든 점유된 칸에는 놓을 수 없다.
  * - 저장 전까지 서버에는 아무것도 반영되지 않는다. 나가기는 미저장 변경이 있으면 확인을 받는다.
  * - 저장이 409(칸 충돌)로 실패하면 서버가 알려준 항목의 칸을 표시하고 드래프트는 유지한다.
  */
-function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving, conflictedPosition, needsLayoutOnboarding }: TableLayoutEditorProps) {
-  const { positionOf, move, placeInOrder, resetAll, undo, canUndo, modeBeforeReset, nextTableNumber, selectNextTable, changes, isDirty } =
-    useTableLayoutDraft(tables);
-  const [mode, setMode] = useState<TablePlacementMode>(() => getInitialMode(tables));
+function TableLayoutEditor({
+  tables,
+  detailPanel,
+  onExit,
+  onSave,
+  onPositionChange,
+  isSaving,
+  conflictedPosition,
+  needsLayoutOnboarding,
+}: TableLayoutEditorProps) {
+  const { positionOf, move, placeInOrder, resetAll, undo, canUndo, nextTableNumber, selectNextTable, changes, isDirty } = useTableLayoutDraft(tables);
   const [activeTableId, setActiveTableId] = useState<number | null>(null);
   const [isConfirmingExit, setIsConfirmingExit] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -144,7 +145,6 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
   const unplacedTables = tables.filter((table) => positionOf(table) === null);
   const activeTable = tables.find((table) => table.id === activeTableId) ?? null;
 
-  const isTapMode = mode === TABLE_PLACEMENT_MODE.TAP;
   const placementQueue = getPlacementQueue(unplacedTables, nextTableNumber);
 
   const tableByCell = new Map(placedTables.map((table) => [toCellKey(positionOf(table)!), table]));
@@ -154,8 +154,8 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
     onPositionChange();
   };
 
-  const { previewPlacements, isStroking, gridHandlers } = useTableTapPlacement({
-    isEnabled: isTapMode,
+  const { previewPlacements, isStroking, cancelPlacement, gridHandlers } = useTableTapPlacement({
+    isEnabled: activeTableId === null,
     scrollRef,
     gridRef,
     queue: placementQueue,
@@ -167,10 +167,12 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
 
   // 온보딩은 1개만 배치해도 완료된다 — 놓기 전엔 첫 칸을, 놓은 뒤엔 저장 버튼을 유도한다
   const hasPlacedTable = placedTables.length > 0;
-  const shouldGuideCell = needsLayoutOnboarding && !hasPlacedTable && isTapMode;
+  const shouldGuideCell = needsLayoutOnboarding && !hasPlacedTable;
   const highlightSave = needsLayoutOnboarding && hasPlacedTable && isDirty;
 
   const handleDragStart = (event: DragStartEvent) => {
+    // 끄는 동안 칸은 포인터를 받지 못해, 가리키던 칸을 비우지 않으면 옮긴 뒤 원래 자리에 다음 번호가 보인다
+    cancelPlacement();
     setActiveTableId(parseTableDragId(event.active.id));
   };
 
@@ -205,14 +207,12 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
   };
 
   const handleResetAll = () => {
-    resetAll(mode);
-    setMode(TABLE_PLACEMENT_MODE.TAP);
+    resetAll();
     onPositionChange();
   };
 
   const handleUndo = () => {
     undo();
-    if (modeBeforeReset) setMode(modeBeforeReset);
     onPositionChange();
   };
 
@@ -237,10 +237,9 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
       <EditorCell
         position={position}
         table={tableByCell.get(cellKey)}
-        mode={mode}
         isDragging={activeTableId !== null}
         isConflicted={isSamePosition(conflictedPosition, position)}
-        isTappable={isTapMode && unplacedTables.length > 0}
+        isTappable={unplacedTables.length > 0}
         previewTableNumber={previewNumberByCell.get(cellKey)}
       />
     );
@@ -263,31 +262,31 @@ function TableLayoutEditor({ tables, onExit, onSave, onPositionChange, isSaving,
   return (
     <Frame>
       <EditorToolbar
-        mode={mode}
         hasUnplacedTable={unplacedTables.length > 0}
         changeCount={changes.length}
         isSaving={isSaving}
         highlightSave={highlightSave}
-        onChangeMode={setMode}
         onSave={handleSave}
         onExit={handleExit}
       />
       <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={handleDragCancel}>
-        <Container isSaving={isSaving}>
-          <UnplacedTableTray
-            tables={unplacedTables}
-            mode={mode}
-            nextTableId={placementQueue[0]?.id}
-            canUndo={canUndo}
-            canReset={hasPlacedTable}
-            onSelectNext={selectNextTable}
-            onUndo={handleUndo}
-            onResetAll={handleResetAll}
-          />
-          <CanvasArea>
-            <TableLayoutCanvas renderCell={renderCell} cellPx={TABLE_EDIT_CELL_PX} scrollRef={scrollRef} gridRef={gridRef} gridHandlers={gridHandlers} />
-          </CanvasArea>
-        </Container>
+        <Body>
+          <Container isSaving={isSaving}>
+            <UnplacedTableTray
+              tables={unplacedTables}
+              nextTableId={placementQueue[0]?.id}
+              canUndo={canUndo}
+              canReset={hasPlacedTable}
+              onSelectNext={selectNextTable}
+              onUndo={handleUndo}
+              onResetAll={handleResetAll}
+            />
+            <CanvasArea>
+              <TableLayoutCanvas renderCell={renderCell} cellPx={TABLE_EDIT_CELL_PX} scrollRef={scrollRef} gridRef={gridRef} gridHandlers={gridHandlers} />
+            </CanvasArea>
+          </Container>
+          {detailPanel}
+        </Body>
         <DragOverlay>
           {activeTable && (
             <OverlayCard>

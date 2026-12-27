@@ -5,7 +5,6 @@ import { Table } from '@@types/index';
 import { Color } from '@resources/colors';
 import { rowFlex } from '@styles/flexStyles';
 import { TRAY_DROPPABLE_ID } from '@constants/layout';
-import { TablePlacementMode } from '@utils/tablePlacement';
 import UnplacedNumberList from './UnplacedNumberList';
 
 const Container = styled.div<{ isOver: boolean }>`
@@ -77,7 +76,6 @@ const EraserIcon = styled(RiEraserLine)`
 
 interface UnplacedTableTrayProps {
   tables: Table[];
-  mode: TablePlacementMode;
   nextTableId: number | undefined;
   canUndo: boolean;
   canReset: boolean;
@@ -86,7 +84,7 @@ interface UnplacedTableTrayProps {
   onResetAll: () => void;
 }
 
-function UnplacedTableTray({ tables, mode, nextTableId, canUndo, canReset, onSelectNext, onUndo, onResetAll }: UnplacedTableTrayProps) {
+function UnplacedTableTray({ tables, nextTableId, canUndo, canReset, onSelectNext, onUndo, onResetAll }: UnplacedTableTrayProps) {
   const { setNodeRef, isOver } = useDroppable({ id: TRAY_DROPPABLE_ID });
 
   return (
@@ -97,7 +95,7 @@ function UnplacedTableTray({ tables, mode, nextTableId, canUndo, canReset, onSel
       {tables.length === 0 ? (
         <EmptyText>모든 테이블이 배치되었습니다</EmptyText>
       ) : (
-        <UnplacedNumberList tables={tables} mode={mode} nextTableId={nextTableId} onSelectNext={onSelectNext} />
+        <UnplacedNumberList tables={tables} nextTableId={nextTableId} onSelectNext={onSelectNext} />
       )}
       <TextButton type="button" disabled={!canUndo} onClick={onUndo}>
         <UndoIcon />

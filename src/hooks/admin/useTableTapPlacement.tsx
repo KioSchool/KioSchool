@@ -98,7 +98,7 @@ function useTableTapPlacement({ isEnabled, scrollRef, gridRef, queue, isOccupied
     setStroke(null);
   };
 
-  const handlePointerCancel = () => {
+  const cancelPlacement = () => {
     setStroke(null);
     setHoveredCell(null);
   };
@@ -118,11 +118,11 @@ function useTableTapPlacement({ isEnabled, scrollRef, gridRef, queue, isOccupied
     onPointerDown: handlePointerDown,
     onPointerMove: handlePointerMove,
     onPointerUp: handlePointerUp,
-    onPointerCancel: handlePointerCancel,
+    onPointerCancel: cancelPlacement,
     onPointerLeave: handlePointerLeave,
   };
 
-  return { previewPlacements: getPreviewPlacements(), isStroking: stroke !== null, gridHandlers: isEnabled ? gridHandlers : undefined };
+  return { previewPlacements: getPreviewPlacements(), isStroking: stroke !== null, cancelPlacement, gridHandlers: isEnabled ? gridHandlers : undefined };
 }
 
 export default useTableTapPlacement;

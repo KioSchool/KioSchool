@@ -1,7 +1,6 @@
 import styled from '@emotion/styled';
 import { Table, TablePosition } from '@@types/index';
 import { Color } from '@resources/colors';
-import { TABLE_PLACEMENT_MODE, TablePlacementMode } from '@utils/tablePlacement';
 import DraggableTable from './DraggableTable';
 import LayoutGridCell from './LayoutGridCell';
 import PlacedTableCard from './PlacedTableCard';
@@ -20,14 +19,13 @@ const PlacedSlot = styled.div<{ isConflicted: boolean }>`
 interface EditorCellProps {
   position: TablePosition;
   table: Table | undefined;
-  mode: TablePlacementMode;
   isDragging: boolean;
   isConflicted: boolean;
   isTappable: boolean;
   previewTableNumber: number | undefined;
 }
 
-function EditorCell({ position, table, mode, isDragging, isConflicted, isTappable, previewTableNumber }: EditorCellProps) {
+function EditorCell({ position, table, isDragging, isConflicted, isTappable, previewTableNumber }: EditorCellProps) {
   if (!table) {
     return (
       <LayoutGridCell
@@ -41,12 +39,11 @@ function EditorCell({ position, table, mode, isDragging, isConflicted, isTappabl
     );
   }
 
-  const card = <PlacedTableCard tableNumber={table.tableNumber} />;
-
   return (
     <PlacedSlot isConflicted={isConflicted}>
-      {mode === TABLE_PLACEMENT_MODE.TAP && card}
-      {mode === TABLE_PLACEMENT_MODE.DRAG && <DraggableTable table={table}>{card}</DraggableTable>}
+      <DraggableTable table={table}>
+        <PlacedTableCard tableNumber={table.tableNumber} />
+      </DraggableTable>
     </PlacedSlot>
   );
 }

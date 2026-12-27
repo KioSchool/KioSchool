@@ -1,18 +1,6 @@
 import { Table, TablePosition } from '@@types/index';
 import { TABLE_EDIT_CELL_PX, TABLE_GRID_GAP_PX, TABLE_GRID_PADDING_PX, TABLE_GRID_SIZE } from '@constants/layout';
 
-export const TABLE_PLACEMENT_MODE = {
-  TAP: 'TAP',
-  DRAG: 'DRAG',
-} as const;
-
-export type TablePlacementMode = typeof TABLE_PLACEMENT_MODE[keyof typeof TABLE_PLACEMENT_MODE];
-
-export const TABLE_PLACEMENT_MODE_LABEL: Record<TablePlacementMode, string> = {
-  [TABLE_PLACEMENT_MODE.TAP]: '눌러서 놓기',
-  [TABLE_PLACEMENT_MODE.DRAG]: '끌어서 놓기',
-};
-
 export interface TablePlacement {
   table: Table;
   position: TablePosition;
