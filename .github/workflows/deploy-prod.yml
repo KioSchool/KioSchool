@@ -31,20 +31,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22.x'
-          cache: 'yarn'
+      - uses: ./.github/actions/setup
 
-      - name: Install dependencies
-        run: yarn install --frozen-lockfile
-
+      # 타입 검사와 묶기를 동시에 돌린다. 하나라도 실패하면 여기서 멈춰 배포하지 않는다.
       # 토큰이 없으면 Sentry 플러그인은 소스맵 올리기만 건너뛰고 빌드는 그대로 끝난다
       - name: Build
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: yarn build
+        run: |
+          yarn typecheck & typecheck=$!
+          yarn bundle
+          wait "$typecheck"
 
       # 받을 수 있는 브랜치가 release 하나로 묶인 역할이고, prod 버킷 쓰기·prod 배포 캐시 비우기·prod 경로 함수 게시만 된다
       - name: Configure AWS credentials

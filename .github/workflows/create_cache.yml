@@ -1,31 +1,21 @@
-name: Check PR
+name: Create cache
+
+# PR은 자기 브랜치와 master에서 만든 캐시만 읽을 수 있어, master에 node_modules 캐시를 만들어 둔다
 on:
   push:
     branches:
       - master
       - release
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Create Cache
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: '22.x'
-          cache: 'yarn'
-
-      - name: Cache node modules
-        uses: actions/cache@v3
-        id: cache
-        with:
-          path: '**/node_modules'
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-
-      - name: Install dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: yarn install
+      - uses: ./.github/actions/setup

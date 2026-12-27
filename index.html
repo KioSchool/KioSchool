@@ -11,6 +11,12 @@
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
+    <!-- 크롬이 로드 직후에 보내는 이벤트라, 앱 코드에서 등록하면 놓쳐서 설치 배너가 뜰 수 있다 -->
+    <script>
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+      });
+    </script>
     <title>키오스쿨</title>
     <style>
       #app-splash {

@@ -57,6 +57,7 @@ function TableSettingsSidebar() {
   const [tableCount, setTableCount] = useState(workspace.tableCount || 1);
   const [isTimeLimited, setIsTimeLimited] = useState(workspace.workspaceSetting?.useOrderSessionTimeLimit ?? false);
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(workspace.workspaceSetting?.orderSessionTimeLimitMinutes ?? 60);
+  const [isSaving, setIsSaving] = useState(false);
 
   const isDirty =
     tableCount !== workspace.tableCount ||
@@ -104,6 +105,7 @@ function TableSettingsSidebar() {
     const shouldContinueTableOnboarding = isOnboardingActive(workspace, progress) && tableCount >= ONBOARDING_MIN_TABLE_COUNT;
     const shouldReturnToOnboarding = shouldContinueTableOnboarding && hasPlacedRemainingTable && progress.qrDownloaded;
 
+    setIsSaving(true);
     try {
       await Promise.all([updateWorkspaceTableCount(workspaceId, tableCount), updateWorkspaceOrderSetting(workspaceId, isTimeLimited, timeLimitMinutes)]);
 
@@ -118,6 +120,8 @@ function TableSettingsSidebar() {
       }
     } catch (error) {
       notifyActionFailure(error, '테이블 설정을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -147,7 +151,7 @@ function TableSettingsSidebar() {
       />
 
       <SaveHighlight active={highlightSave}>
-        <SaveButton size={'xs'} onClick={handleSave} disabled={!isDirty}>
+        <SaveButton size={'xs'} onClick={handleSave} isLoading={isSaving} disabled={!isDirty}>
           적용
         </SaveButton>
       </SaveHighlight>

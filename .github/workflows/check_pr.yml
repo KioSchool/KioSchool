@@ -7,29 +7,20 @@ jobs:
     name: Check ESLint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: '22.x'
-          cache: 'yarn'
-
-      - name: Cache node modules
-        uses: actions/cache@v3
-        id: cache
-        with:
-          path: '**/node_modules'
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-
-      - name: Install dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: yarn install
+      - uses: ./.github/actions/setup
 
       - name: Check ESLint
         run: yarn eslint src
+
+  e2e-code:
+    name: Check E2E code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup
 
       # Docker가 필요한 실행(yarn e2e)은 빼고, e2e 코드의 린트와 타입만 본다
       - name: Check E2E code

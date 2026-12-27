@@ -131,7 +131,7 @@ function useOnboardingPractice(workspaceId: string | undefined) {
   const handleSkipPractice = () => {
     const sessionId = practice?.sessionId;
 
-    runBusy(async () => {
+    return runBusy(async () => {
       if (practice && practiceStep > 0 && sessionId) await closePracticeSession(practice, sessionId);
 
       skipPractice();
@@ -172,10 +172,9 @@ function useOnboardingPractice(workspaceId: string | undefined) {
     }, '연습을 그만두지 못했습니다. 잠시 후 다시 시도해 주세요.');
   };
 
-  const handleQuitPractice = () => {
-    quitPractice().then((isQuit) => {
-      if (isQuit) navigate(getAdminWorkspacePath(practiceWorkspaceId));
-    });
+  const handleQuitPractice = async () => {
+    const isQuit = await quitPractice();
+    if (isQuit) navigate(getAdminWorkspacePath(practiceWorkspaceId));
   };
 
   const applyEvaluation = (currentPractice: OnboardingPractice, evaluation: PracticeEvaluation) => {

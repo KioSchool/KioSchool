@@ -129,10 +129,11 @@ interface TableBillModalProps {
   orders: Order[];
   onClose: () => void;
   onSettle: () => void;
+  isSettling: boolean;
   highlightSettle?: boolean;
 }
 
-function TableBillModal({ workspaceId, tableNumber, session, orders, onClose, onSettle, highlightSettle = false }: TableBillModalProps) {
+function TableBillModal({ workspaceId, tableNumber, session, orders, onClose, onSettle, isSettling, highlightSettle = false }: TableBillModalProps) {
   const { fetchWorkspace } = useAdminWorkspace();
   const account = getWorkspaceOwnerAccount(useAtomValue(adminWorkspaceAtom), workspaceId);
   const [view, setView] = useState<OrderView>(ORDER_VIEW.MENU);
@@ -198,7 +199,7 @@ function TableBillModal({ workspaceId, tableNumber, session, orders, onClose, on
               닫기
             </NewCommonButton>
             <OnboardingActionHighlight active={highlightSettle}>
-              <NewCommonButton size="sm" onClick={handleSettle}>
+              <NewCommonButton size="sm" isLoading={isSettling} onClick={handleSettle}>
                 계산 완료
               </NewCommonButton>
             </OnboardingActionHighlight>

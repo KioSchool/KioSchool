@@ -9,11 +9,18 @@ export interface TableWait {
   oldestOrderId: number;
 }
 
+export interface ComponentRemaining {
+  name: string;
+  displayOrder: number;
+  remaining: number;
+}
+
 export interface ProductQueue {
   productId: number;
   productName: string;
   remaining: number;
   tables: TableWait[];
+  components: ComponentRemaining[];
 }
 
 function minutesSince(createdAt: string, now: number) {
@@ -38,8 +45,21 @@ export function buildProductQueues(paidOrders: Order[], now: number): ProductQue
         productName: orderProduct.productName,
         remaining: 0,
         tables: [],
+        components: [],
       };
       queue.remaining += remaining;
+
+      orderProduct.components?.forEach((component) => {
+        const componentRemaining = component.totalQuantity - component.servedCount;
+        if (componentRemaining <= 0) return;
+
+        const queueComponent = queue.components.find((item) => item.name === component.name);
+        if (queueComponent) {
+          queueComponent.remaining += componentRemaining;
+        } else {
+          queue.components.push({ name: component.name, displayOrder: component.displayOrder, remaining: componentRemaining });
+        }
+      });
 
       const tableWait = queue.tables.find((table) => table.tableNumber === order.tableNumber);
       if (tableWait) {
@@ -51,6 +71,8 @@ export function buildProductQueues(paidOrders: Order[], now: number): ProductQue
       queues.set(orderProduct.productId, queue);
     });
   });
+
+  queues.forEach((queue) => queue.components.sort((a, b) => a.displayOrder - b.displayOrder));
 
   const longestWait = (queue: ProductQueue) => queue.tables[0].waitMinutes;
   return [...queues.values()].sort((a, b) => longestWait(b) - longestWait(a) || b.remaining - a.remaining);

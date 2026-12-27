@@ -106,12 +106,6 @@ const StateText = styled.p`
   font-size: 13px;
 `;
 
-function getSaveButtonText(isSaving: boolean): string {
-  return match(isSaving)
-    .with(true, () => '저장하는 중...')
-    .otherwise(() => '저장하기');
-}
-
 function SuperAdminMailSettings() {
   const navigate = useNavigate();
   const { fetchMailSettings, saveMailSignature, previewMailSignature } = useSuperAdminMailSettings();
@@ -120,6 +114,7 @@ function SuperAdminMailSettings() {
   const [scope, setScope] = useState<MailSignatureScope>('mine');
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isPreviewing, setIsPreviewing] = useState(false);
   const [savedNotice, setSavedNotice] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -145,12 +140,15 @@ function SuperAdminMailSettings() {
 
   const handlePreview = async () => {
     if (!forms) return;
+    setIsPreviewing(true);
     setErrorMessage('');
 
     try {
       setPreviewHtml(await previewMailSignature(forms[scope]));
     } catch (error) {
       setErrorMessage(getApiErrorMessage(error, '미리보기를 만들지 못했습니다.'));
+    } finally {
+      setIsPreviewing(false);
     }
   };
 
@@ -203,11 +201,11 @@ function SuperAdminMailSettings() {
           {!forms && <StateText>불러오는 중...</StateText>}
           {errorMessage && <ErrorText role="alert">{errorMessage}</ErrorText>}
           <ButtonRow>
-            <NewCommonButton type="button" size="xs" color="blue_gray" disabled={!forms || isSaving} onClick={handlePreview}>
+            <NewCommonButton type="button" size="xs" color="blue_gray" isLoading={isPreviewing} disabled={!forms || isSaving} onClick={handlePreview}>
               미리보기
             </NewCommonButton>
-            <NewCommonButton type="button" size="xs" disabled={!forms || isSaving} onClick={handleSave}>
-              {getSaveButtonText(isSaving)}
+            <NewCommonButton type="button" size="xs" isLoading={isSaving} disabled={!forms} onClick={handleSave}>
+              저장하기
             </NewCommonButton>
           </ButtonRow>
         </Content>

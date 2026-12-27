@@ -1,4 +1,4 @@
-import { OrderProduct } from '@@types/index';
+import { OrderProduct, OrderProductComponent } from '@@types/index';
 
 export function formatProductSummary(orderProducts: OrderProduct[] | undefined): string {
   if (!orderProducts || orderProducts.length === 0) return '상품 없음';
@@ -11,4 +11,17 @@ export function formatProductSummary(orderProducts: OrderProduct[] | undefined):
 export function getDisplayedQuantity(orderProduct: OrderProduct): number {
   if (orderProduct.isServed) return orderProduct.quantity;
   return orderProduct.quantity - orderProduct.servedCount;
+}
+
+export function getSortedComponents(orderProduct: OrderProduct): OrderProductComponent[] {
+  return [...(orderProduct.components ?? [])].sort((a, b) => a.displayOrder - b.displayOrder);
+}
+
+export function isComponentServed(component: OrderProductComponent): boolean {
+  return component.servedCount >= component.totalQuantity;
+}
+
+export function getDisplayedComponentQuantity(component: OrderProductComponent): number {
+  if (isComponentServed(component)) return component.totalQuantity;
+  return component.totalQuantity - component.servedCount;
 }

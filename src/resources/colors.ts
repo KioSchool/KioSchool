@@ -10,6 +10,8 @@ export const Color = {
   GREEN: '#0CAF60',
   RED: '#FF5A5A',
   LIGHT_RED: '#FFEBEB',
+  // 어두운 툴팁 위에서 읽히는 품절 글자색
+  SOFT_RED: '#FF9A9A',
   BLUE: '#46ADFF',
 
   TEXT_STRONG: '#25282b',

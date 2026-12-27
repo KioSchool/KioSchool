@@ -1,7 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import styled from '@emotion/styled';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { match } from 'ts-pattern';
 import AppContainer from '@components/common/container/AppContainer';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import NewAppInput from '@components/common/input/NewAppInput';
@@ -54,12 +53,6 @@ const ButtonRow = styled.div`
   ${rowFlex({ justify: 'flex-end' })}
 `;
 
-function getSendButtonText(isSending: boolean): string {
-  return match(isSending)
-    .with(true, () => '보내는 중...')
-    .otherwise(() => '보내기');
-}
-
 function getRecipientText(workspace: MailTargetWorkspace | null, ownerEmail: string | null): string {
   if (!workspace) return '주점을 골라 주세요';
   return ownerEmail ?? '이메일 없음';
@@ -76,6 +69,7 @@ function SuperAdminMailNew() {
   const [content, setContent] = useState('');
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
+  const [isPreviewing, setIsPreviewing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const workspaceIdParam = Number(searchParams.get('workspaceId'));
   const ownerEmail = workspace?.ownerEmail ?? null;
@@ -103,12 +97,15 @@ function SuperAdminMailNew() {
       return;
     }
 
+    setIsPreviewing(true);
     setErrorMessage('');
 
     try {
       setPreviewHtml(await previewMail(content));
     } catch (error) {
       setErrorMessage(getApiErrorMessage(error, '미리보기를 만들지 못했습니다.'));
+    } finally {
+      setIsPreviewing(false);
     }
   };
 
@@ -201,11 +198,11 @@ function SuperAdminMailNew() {
           </Field>
           {errorMessage && <ErrorText role="alert">{errorMessage}</ErrorText>}
           <ButtonRow>
-            <NewCommonButton type="button" size="xs" color="blue_gray" disabled={isSending} onClick={handlePreview}>
+            <NewCommonButton type="button" size="xs" color="blue_gray" isLoading={isPreviewing} disabled={isSending} onClick={handlePreview}>
               미리보기
             </NewCommonButton>
-            <NewCommonButton type="submit" size="xs" disabled={isSending || (Boolean(workspace) && !ownerEmail)}>
-              {getSendButtonText(isSending)}
+            <NewCommonButton type="submit" size="xs" isLoading={isSending} disabled={Boolean(workspace) && !ownerEmail}>
+              보내기
             </NewCommonButton>
           </ButtonRow>
         </Form>

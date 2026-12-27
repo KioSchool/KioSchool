@@ -125,6 +125,7 @@ Sentry 소스맵 업로드에는 Sentry 인증 토큰(`SENTRY_AUTH_TOKEN` 또는
 |---|---|
 | `yarn start` | 개발 서버 (3000) |
 | `yarn build`, `yarn build:dev`, `yarn build:local` | 빌드 (위 표 참고) |
+| `yarn typecheck`, `yarn bundle`, `yarn bundle:dev` | 빌드의 타입 검사와 묶기를 따로 실행. 배포 워크플로가 둘을 동시에 돌린다 |
 | `yarn preview` | 빌드 결과 띄우기 (3000) |
 | `yarn storybook` | Storybook (6006) |
 | `yarn build-storybook` | Storybook 정적 빌드 |

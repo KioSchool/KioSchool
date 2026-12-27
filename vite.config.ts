@@ -100,13 +100,18 @@ export default defineConfig({
   build: {
     outDir: 'build',
     sourcemap: true,
+    // Vite 8 기본값은 safari16.4·chrome111부터라, 그보다 오래된 손님 폰에서도 열리게 Vite 7 때 기준을 지킨다
+    target: ['chrome107', 'edge107', 'firefox104', 'safari16'],
     rollupOptions: {
       output: {
         // 직접 둬야 vite-prerender-plugin 기본 묶음(react-dom/server+랜딩을 진입점이 import)이 꺼지고, react를 안 빼면 server 청크로 끌려가 앱이 다시 받는다
-        manualChunks(id) {
-          if (/node_modules\/react-dom\/.*server/.test(id)) return 'prerender-server';
-          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
-          return undefined;
+        codeSplitting: {
+          // 켜 두면 여러 청크가 함께 쓰는 react까지 server 청크에 들어가 첫 화면이 react-dom/server를 받는다
+          includeDependenciesRecursively: false,
+          groups: [
+            { name: 'prerender-server', test: /node_modules\/react-dom\/.*server/, priority: 2 },
+            { name: 'react', test: /node_modules\/(react|react-dom|scheduler)\//, priority: 1 },
+          ],
         },
       },
     },

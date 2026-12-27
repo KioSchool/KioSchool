@@ -94,7 +94,7 @@ function AdminPrivacyConsent() {
         <PrivacyConsentFields variant="admin" value={consent} onChange={setConsent} refusalNotice={ADMIN_PRIVACY_REFUSAL_NOTICE} />
         <AdminWithdrawalNotice />
         <ErrorMessage role="alert">{errorMessage}</ErrorMessage>
-        <NewCommonButton type="button" size={'sm'} disabled={!isConsentChecked || isSubmitting} onClick={handleSubmit}>
+        <NewCommonButton type="button" size={'sm'} isLoading={isSubmitting} disabled={!isConsentChecked} onClick={handleSubmit}>
           동의하고 계속하기
         </NewCommonButton>
       </Container>

@@ -1,6 +1,5 @@
 import { FormEvent, useState } from 'react';
 import styled from '@emotion/styled';
-import { match } from 'ts-pattern';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import { API_ERROR_CODES } from '@constants/errorCodes';
 import useMailComposeDefaults from '@hooks/super-admin/useMailComposeDefaults';
@@ -36,26 +35,22 @@ const ButtonRow = styled.div`
   ${rowFlex({ justify: 'flex-end' })}
 `;
 
-function getSendButtonText(isSending: boolean): string {
-  return match(isSending)
-    .with(true, () => '보내는 중...')
-    .otherwise(() => '답장 보내기');
-}
-
 interface MailReplyFormProps {
   thread: MailThreadDetail;
   onReplied: (thread: MailThreadDetail) => void;
   onStale: (message: string) => Promise<void>;
   onResolve: () => void;
+  isResolving: boolean;
   isChanging: boolean;
 }
 
-function MailReplyForm({ thread, onReplied, onStale, onResolve, isChanging }: MailReplyFormProps) {
+function MailReplyForm({ thread, onReplied, onStale, onResolve, isResolving, isChanging }: MailReplyFormProps) {
   const { previewReply, replyThread } = useSuperAdminMail();
   const composeDefaults = useMailComposeDefaults('mine');
   const [content, setContent] = useState('');
   const [resetKey, setResetKey] = useState(0);
   const [isSending, setIsSending] = useState(false);
+  const [isPreviewing, setIsPreviewing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
   const { ConfirmModal, confirm } = useConfirm({
@@ -72,12 +67,15 @@ function MailReplyForm({ thread, onReplied, onStale, onResolve, isChanging }: Ma
       return;
     }
 
+    setIsPreviewing(true);
     setErrorMessage('');
 
     try {
       setPreviewHtml(await previewReply(thread.id, content));
     } catch (error) {
       setErrorMessage(getApiErrorMessage(error, '미리보기를 만들지 못했습니다.'));
+    } finally {
+      setIsPreviewing(false);
     }
   };
 
@@ -138,15 +136,15 @@ function MailReplyForm({ thread, onReplied, onStale, onResolve, isChanging }: Ma
       {errorMessage && <ErrorText role="alert">{errorMessage}</ErrorText>}
       <ButtonRow>
         {thread.status !== 'RESOLVED' && (
-          <NewCommonButton type="button" size="xs" color="blue_gray" disabled={isChanging || isSending} onClick={onResolve}>
+          <NewCommonButton type="button" size="xs" color="blue_gray" isLoading={isResolving} disabled={isChanging || isSending} onClick={onResolve}>
             답장 없이 완료
           </NewCommonButton>
         )}
-        <NewCommonButton type="button" size="xs" color="blue_gray" disabled={isSending} onClick={handlePreview}>
+        <NewCommonButton type="button" size="xs" color="blue_gray" isLoading={isPreviewing} disabled={isSending} onClick={handlePreview}>
           미리보기
         </NewCommonButton>
-        <NewCommonButton type="submit" size="xs" disabled={isSending}>
-          {getSendButtonText(isSending)}
+        <NewCommonButton type="submit" size="xs" isLoading={isSending}>
+          답장 보내기
         </NewCommonButton>
       </ButtonRow>
     </Form>

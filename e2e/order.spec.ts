@@ -22,7 +22,7 @@ test('손님 주문이 운영진 화면에 바로 뜨고 입금 확인과 서빙
   await expect(admin.getByText('총 10,000원')).toBeVisible();
 
   await admin.getByText('홍길동').click();
-  await admin.getByRole('button', { name: '결제 완료' }).click();
+  await admin.locator('#kioschool-modal-root').getByRole('button', { name: '결제 확인' }).click();
   await expect(admin.getByText('1번 테이블')).toBeVisible();
   expect(await shop.getOrderStatus(orderId)).toBe('PAID');
   await expect(customer).toHaveURL(/\/order-complete/, { timeout: WAIT_POLL_TIMEOUT_MS });

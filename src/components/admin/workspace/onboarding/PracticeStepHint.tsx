@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
@@ -36,12 +37,19 @@ function PracticeStepHint({ page, width }: PracticeStepHintProps) {
   const tables = useAtomValue(adminTablesAtom);
   const isBusy = useAtomValue(adminPracticeBusyAtom);
   const { practice, practiceStep, practiceSteps, handleQuitPractice } = useOnboardingPractice(workspaceId);
+  const [isQuitting, setIsQuitting] = useState(false);
   const copy = practiceSteps[practiceStep - 1];
 
   if (!practice || !copy) return null;
 
+  const quitPractice = async () => {
+    setIsQuitting(true);
+    await handleQuitPractice();
+    setIsQuitting(false);
+  };
+
   const actions = [
-    <HintButton key="quit" type="button" size="xs" color="blue_gray" disabled={isBusy} onClick={handleQuitPractice}>
+    <HintButton key="quit" type="button" size="xs" color="blue_gray" isLoading={isQuitting} disabled={isBusy} onClick={quitPractice}>
       연습 그만두기
     </HintButton>,
   ];

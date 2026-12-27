@@ -77,16 +77,19 @@ interface AddWorkspaceModalContentProps {
 function AddWorkspaceModalContent({ closeModal }: AddWorkspaceModalContentProps) {
   const { createWorkspaces } = useAdminUser();
   const [workspaceName, setWorkspaceName] = useState('');
+  const [isCreating, setIsCreating] = useState(false);
   const isButtonDisabled = workspaceName.length === 0;
 
-  const createHandler = (e: React.FormEvent) => {
+  const createHandler = async (e: React.FormEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
     if (!workspaceName) return;
 
-    createWorkspaces(workspaceName, '');
-    closeModal();
+    setIsCreating(true);
+    const isCreated = await createWorkspaces(workspaceName, '');
+    setIsCreating(false);
+    if (isCreated) closeModal();
   };
 
   return (
@@ -100,7 +103,7 @@ function AddWorkspaceModalContent({ closeModal }: AddWorkspaceModalContentProps)
         maxLength={MAX_WORKSPACE_NAME_LENGTH}
         autoFocus
       />
-      <NewCommonButton size="sm" onClick={createHandler} disabled={isButtonDisabled}>
+      <NewCommonButton size="sm" onClick={createHandler} isLoading={isCreating} disabled={isButtonDisabled}>
         생성하기
       </NewCommonButton>
     </ModalContentContainer>

@@ -7,16 +7,11 @@ import { isPayApp } from '@utils/payMethods';
 import OrderWaitHeader from '@components/user/order/wait/OrderWaitHeader';
 import BankAccountCard from '@components/user/order/wait/BankAccountCard';
 import OrderItemsCard from '@components/user/order/wait/OrderItemsCard';
-import tossExample from '@resources/image/admin/payPreview/toss.png';
-import kakaoPayExample from '@resources/image/admin/payPreview/kakaopay.png';
+import KakaoPaySendScreen from './payApp/KakaoPaySendScreen';
+import TossSendScreen from './payApp/TossSendScreen';
 import ScaledPhone from './ScaledPhone';
 import PreviewNavBar from './PreviewNavBar';
 import { LABEL_ROW_HEIGHT, COLUMN_GAP, SAMPLE_AMOUNT, SAMPLE_PRODUCTS } from './previewConstants';
-
-const APP_EXAMPLES: Record<PaymentMethod.TOSS | PaymentMethod.KAKAOPAY, string> = {
-  [PaymentMethod.TOSS]: tossExample,
-  [PaymentMethod.KAKAOPAY]: kakaoPayExample,
-};
 
 const getTagVisibility = (isSpaceOnly: boolean) =>
   match(isSpaceOnly)
@@ -36,10 +31,7 @@ const OpenedVisual = styled.div`
   ${rowFlex({ justify: 'center', align: 'start' })}
 `;
 
-const ExampleImage = styled.img`
-  width: 220px;
-  height: 460px;
-`;
+const AppExample = styled.div``;
 
 const ExampleTag = styled.span<{ isSpaceOnly?: boolean }>`
   visibility: ${({ isSpaceOnly }) => getTagVisibility(Boolean(isSpaceOnly))};
@@ -71,7 +63,14 @@ function PreviewOpenedScreen({ method, account }: PreviewOpenedScreenProps) {
   return (
     <RightColumn>
       <OpenedVisual>
-        {isPayApp(method) && <ExampleImage src={APP_EXAMPLES[method]} alt={`${PAY_METHOD_STYLE[method].label} 송금 화면 예시`} />}
+        {isPayApp(method) && (
+          <AppExample role="img" aria-label={`${PAY_METHOD_STYLE[method].label} 송금 화면 예시`}>
+            <ScaledPhone dark>
+              {method === PaymentMethod.TOSS && <TossSendScreen account={account} />}
+              {method === PaymentMethod.KAKAOPAY && <KakaoPaySendScreen account={account} />}
+            </ScaledPhone>
+          </AppExample>
+        )}
         {!isPayApp(method) && (
           <ScaledPhone>
             <ScreenTop>

@@ -116,6 +116,7 @@ function AcquisitionSurvey() {
   const [selectedChannel, setSelectedChannel] = useState<AcquisitionChannel | null>(null);
   const [channelEtcInput, setChannelEtcInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSkipping, setIsSkipping] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
   const hasTrackedViewRef = useRef(false);
@@ -130,7 +131,7 @@ function AcquisitionSurvey() {
   const isEtcSelected = selectedChannel === ACQUISITION_CHANNEL.ETC;
 
   const handleSubmit = async () => {
-    if (!selectedChannel || isSubmitting) return;
+    if (!selectedChannel || isSubmitting || isSkipping) return;
 
     setIsSubmitting(true);
     setErrorMessage('');
@@ -150,9 +151,9 @@ function AcquisitionSurvey() {
 
   // 저장에 실패해도 통과시킨다. 답하지 않겠다는 유저를 실패한 요청 때문에 홈에 못 들어가게 둘 수는 없다.
   const handleSkip = async () => {
-    if (isSubmitting) return;
+    if (isSubmitting || isSkipping) return;
 
-    setIsSubmitting(true);
+    setIsSkipping(true);
     trackEvent(GA_EVENT.ACQUISITION_SURVEY_SKIPPED, {});
     await saveSurvey(null, null);
     markAnswered();
@@ -184,10 +185,10 @@ function AcquisitionSurvey() {
       <ErrorMessageContainer>{errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}</ErrorMessageContainer>
 
       <ActionArea>
-        <NewCommonButton type="button" size={'sm'} disabled={!selectedChannel || isSubmitting} onClick={handleSubmit}>
+        <NewCommonButton type="button" size={'sm'} isLoading={isSubmitting} disabled={!selectedChannel || isSkipping} onClick={handleSubmit}>
           완료
         </NewCommonButton>
-        <SkipButton type="button" disabled={isSubmitting} onClick={handleSkip}>
+        <SkipButton type="button" disabled={isSubmitting || isSkipping} onClick={handleSkip}>
           건너뛰기
         </SkipButton>
       </ActionArea>

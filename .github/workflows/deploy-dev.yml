@@ -35,20 +35,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22.x'
-          cache: 'yarn'
+      - uses: ./.github/actions/setup
 
-      - name: Install dependencies
-        run: yarn install --frozen-lockfile
-
-      # dev와 preview는 같은 build:dev라, 화면 위 환경 표시(DEV / PREVIEW)는 배포 브랜치로 가른다
+      # 타입 검사와 묶기를 동시에 돌린다. 하나라도 실패하면 여기서 멈춰 배포하지 않는다.
+      # dev와 preview는 같은 bundle:dev라, 화면 위 환경 표시(DEV / PREVIEW)는 배포 브랜치로 가른다
       - name: Build
         env:
           VITE_DEPLOY_BRANCH: ${{ github.ref_name }}
-        run: yarn build:dev
+        run: |
+          yarn typecheck & typecheck=$!
+          yarn bundle:dev
+          wait "$typecheck"
 
       - name: Remove source maps
         run: find build -name '*.map' -delete
