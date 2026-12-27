@@ -33,6 +33,29 @@ const TABLE_LAYOUT_HINT_COPY: StepHintCopy = {
   description: '오른쪽 위 ‘배치 보기’ 아이콘을 누른 뒤 ‘배치 편집’ 버튼을 눌러 테이블을 실제 자리에 놓고 ‘저장’ 버튼을 눌러 주세요.',
 };
 
+// 편집 중에는 '배치 보기'·'테이블 설정' 버튼이 없다. 안내를 숨기면 편집에 들어갈 때 표가 위로 밀려 문구만 바꾼다
+const LAYOUT_EDITING_HINT_COPY = {
+  tableCount: {
+    title: '테이블을 2개 이상 만들어 주세요',
+    description: '배치 편집에서 나간 뒤 ‘테이블 설정’ 버튼을 눌러 테이블 개수를 2개 이상으로 정해 주세요.',
+  },
+  layout: {
+    title: TABLE_LAYOUT_HINT_COPY.title,
+    description: '빈 칸을 눌러 테이블을 실제 자리에 놓고 ‘저장’ 버튼을 눌러 주세요.',
+  },
+  qr: {
+    title: ONBOARDING_HINT_COPY.qr.title,
+    description: '배치 편집에서 나간 뒤 ‘테이블 설정’ 버튼을 누르고 ‘전체 QR’의 ‘다운로드’ 버튼을 눌러 주세요.',
+  },
+};
+
+function getLayoutEditingHintCopy(workspace: Workspace, tables: Table[]): StepHintCopy {
+  if (workspace.tableCount < ONBOARDING_MIN_TABLE_COUNT) return LAYOUT_EDITING_HINT_COPY.tableCount;
+  if (!isTableLayoutCompleted(workspace, tables)) return LAYOUT_EDITING_HINT_COPY.layout;
+
+  return LAYOUT_EDITING_HINT_COPY.qr;
+}
+
 function getHintCopy(step: OnboardingStep, workspace: Workspace, tables: Table[]): StepHintCopy | undefined {
   if (step !== ONBOARDING_STEP.TABLES || workspace.tableCount < ONBOARDING_MIN_TABLE_COUNT) return STEP_HINT_COPY[step];
   if (!isTableLayoutCompleted(workspace, tables)) return TABLE_LAYOUT_HINT_COPY;
@@ -44,13 +67,14 @@ interface OnboardingStepHintProps {
   step: OnboardingStep;
   width?: string;
   action?: ReactNode;
+  isLayoutEditing?: boolean;
 }
 
-function OnboardingStepHint({ step, width = '100%', action }: OnboardingStepHintProps) {
+function OnboardingStepHint({ step, width = '100%', action, isLayoutEditing = false }: OnboardingStepHintProps) {
   const workspace = useAtomValue(adminWorkspaceAtom);
   const tables = useAtomValue(adminTablesAtom);
   const { progress } = useOnboardingProgress();
-  const copy = getHintCopy(step, workspace, tables);
+  const copy = isLayoutEditing ? getLayoutEditingHintCopy(workspace, tables) : getHintCopy(step, workspace, tables);
 
   if (!copy) return null;
   if (!isOnboardingActive(workspace, progress)) return null;

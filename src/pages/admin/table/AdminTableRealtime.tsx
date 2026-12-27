@@ -263,7 +263,7 @@ function AdminTableRealtime() {
     <AppContainer useFlex={colFlex({ justify: 'start', align: 'center' })}>
       <>
         {isPracticeRunning && <PracticeStepHint page={PRACTICE_PAGE.TABLE} width="1000px" />}
-        {!isPracticeRunning && <OnboardingStepHint step={ONBOARDING_STEP.TABLES} width="1000px" />}
+        {!isPracticeRunning && <OnboardingStepHint step={ONBOARDING_STEP.TABLES} width="1000px" isLayoutEditing={isLayoutEditing} />}
         <TableSessionGuideBanner />
         {isLayoutEditing && (
           <TableLayoutEditor
