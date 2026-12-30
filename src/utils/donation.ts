@@ -31,29 +31,3 @@ export function resolveThanksCount({ justDonated, rank, todayCount }: ThanksCoun
   if (todayCount == null || todayCount <= 0) return null;
   return { prefix: '오늘 ', count: todayCount, suffix: '명이 함께하고 있어요' };
 }
-
-const DONATION_BANK_NAME = '토스뱅크';
-const DONATION_BANK_CODE = '092';
-const DONATION_ACCOUNT_NO = '100127738116';
-// 송금 앱 확인 화면에는 예금주 개인 이름이 뜬다. 통장을 바꾸면 계좌번호와 같이 고친다.
-export const DONATION_ACCOUNT_HOLDER = { name: '박지인', team: '키오스쿨 운영팀' } as const;
-const KAKAOPAY_SEND_TO_BANK_URL = 'https://link.kakaopay.com/t/money/to/bank';
-
-export function buildDonationTossUrl(amount?: number): string {
-  const params = new URLSearchParams();
-  params.set('bank', DONATION_BANK_NAME);
-  params.set('accountNo', DONATION_ACCOUNT_NO);
-  params.set('origin', 'qr');
-  if (amount && amount > 0) {
-    params.set('amount', String(amount));
-  }
-  return `supertoss://send?${params.toString()}`;
-}
-
-// 토스 딥링크와 같은 계좌. 금액은 usePayAppPopup이 &amount=로 붙인다.
-export function buildDonationKakaoPayUrl(): string {
-  const params = new URLSearchParams();
-  params.set('bank_code', DONATION_BANK_CODE);
-  params.set('bank_account_number', DONATION_ACCOUNT_NO);
-  return `${KAKAOPAY_SEND_TO_BANK_URL}?${params.toString()}`;
-}
