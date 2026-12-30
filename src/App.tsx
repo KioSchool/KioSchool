@@ -26,6 +26,7 @@ import OrderWait from '@pages/user/order/OrderWait';
 import { ADMIN_ROUTES, ORDER_ROUTES, SUPER_ADMIN_ROUTES, TEST_ROUTES, USER_ROUTES } from '@constants/routes';
 import {
   AdminAccount,
+  AdminFestivalPass,
   AdminHome,
   AdminMyInfo,
   AdminOrderRealtime,
@@ -155,6 +156,7 @@ function App() {
             <Route element={<AdminPrivacyConsentGate />}>
               <Route path={ADMIN_ROUTES.HOME} element={<AdminHome />} />
               <Route path={ADMIN_ROUTES.REGISTER_ACCOUNT} element={<AdminAccount />} />
+              <Route path={ADMIN_ROUTES.FESTIVAL_PASS} element={<AdminFestivalPass />} />
               <Route path={ADMIN_ROUTES.WORKSPACE} element={<AdminWorkspace />} />
               <Route path={ADMIN_ROUTES.WORKSPACE_EDIT} element={<AdminWorkspaceEdit />} />
               <Route path={ADMIN_ROUTES.ORDER_REALTIME} element={<AdminOrderRealtime />} />
