@@ -9,6 +9,7 @@ export const USER_ROUTES = {
   INFO: '/info',
   CONTACT: '/contact',
   PRIVACY: '/privacy',
+  REFUND_POLICY: '/refund-policy',
   DEMO: '/demo',
   EMAIL_DOMAINS: '/email-domains',
   MAIL_UNSUBSCRIBE: '/mail/unsubscribe',
@@ -73,7 +74,14 @@ export const TEST_ROUTES = {
 } as const;
 
 // 열 때 API를 부르지 않는 화면이라 서버가 내려가도 그대로 보여 주고 서버 상태도 확인하지 않는다
-export const SERVER_INDEPENDENT_ROUTES: readonly string[] = [USER_ROUTES.HOME, USER_ROUTES.INFO, USER_ROUTES.CONTACT, USER_ROUTES.PRIVACY, USER_ROUTES.DEMO];
+export const SERVER_INDEPENDENT_ROUTES: readonly string[] = [
+  USER_ROUTES.HOME,
+  USER_ROUTES.INFO,
+  USER_ROUTES.CONTACT,
+  USER_ROUTES.PRIVACY,
+  USER_ROUTES.REFUND_POLICY,
+  USER_ROUTES.DEMO,
+];
 
 export const DEMO_STEP_PARAM = 'step';
 

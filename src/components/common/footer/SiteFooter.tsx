@@ -184,6 +184,9 @@ function SiteFooter() {
                 <FooterLink to={USER_ROUTES.CONTACT}>문의하기</FooterLink>
               </li>
               <li>
+                <FooterLink to={USER_ROUTES.REFUND_POLICY}>환불 규정</FooterLink>
+              </li>
+              <li>
                 <PrivacyLink to={USER_ROUTES.PRIVACY}>개인정보처리방침</PrivacyLink>
               </li>
             </LinkList>
