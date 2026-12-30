@@ -21,8 +21,6 @@ const Row = styled.div`
   ${rowFlex({ justify: 'space-between', align: 'center' })};
 `;
 
-const Spacer = styled.div``;
-
 const Actions = styled.div`
   gap: 8px;
   ${rowFlex({ align: 'center' })};
@@ -34,7 +32,6 @@ const SettingIcon = styled(RiSettings3Fill)`
 `;
 
 interface TableManageTopBarProps {
-  showFilters: boolean;
   highlightSettings: boolean;
   highlightLayout: boolean;
   filterType: TableFilterType;
@@ -45,7 +42,6 @@ interface TableManageTopBarProps {
 }
 
 function TableManageTopBar({
-  showFilters,
   highlightSettings,
   highlightLayout,
   filterType,
@@ -57,19 +53,17 @@ function TableManageTopBar({
   return (
     <Container>
       <Row>
-        {showFilters ? <TableFilterBar activeFilter={filterType} counts={filterCounts} onChange={onChangeFilter} /> : <Spacer />}
+        <TableFilterBar activeFilter={filterType} counts={filterCounts} onChange={onChangeFilter} />
         <Actions>
           <OnboardingActionHighlight active={highlightSettings}>
             <NewCommonButton size="sm" color="blue_gray" icon={<SettingIcon />} onClick={onOpenSettings}>
               테이블 설정
             </NewCommonButton>
           </OnboardingActionHighlight>
-          {showFilters && (
-            <OnboardingActionHighlight active={highlightLayout} borderRadius={VIEW_TOGGLE_RADIUS_PX}>
-              <ViewToggle />
-            </OnboardingActionHighlight>
-          )}
-          {showFilters && <TableRefreshButton onClick={onRefresh} />}
+          <OnboardingActionHighlight active={highlightLayout} borderRadius={VIEW_TOGGLE_RADIUS_PX}>
+            <ViewToggle />
+          </OnboardingActionHighlight>
+          <TableRefreshButton onClick={onRefresh} />
         </Actions>
       </Row>
     </Container>

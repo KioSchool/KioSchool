@@ -102,6 +102,7 @@ function AdminTableRealtime() {
 
   const [noticedTableNo, setNoticedTableNo] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const isLayoutEditing = isEditing && viewMode === TABLE_VIEW.LAYOUT;
 
   const fetchTables = () => fetchWorkspaceTables(workspaceId);
 
@@ -224,24 +225,9 @@ function AdminTableRealtime() {
     }
   };
 
-  // 편집도 좌측 영역만 인라인 교체한다 — 우측 상세 구역까지 갈아엎으면 별도 페이지로 이동한 느낌을 준다
   const renderMainColumn = () => {
     if (viewMode !== TABLE_VIEW.LAYOUT) {
       return <AdminTableList tables={filteredTables} startingTableNumber={startingTableNumber} onQuickStart={quickStartSession} />;
-    }
-
-    if (isEditing) {
-      return (
-        <TableLayoutEditor
-          tables={tables}
-          onExit={handleExitEdit}
-          onSave={handleSaveLayout}
-          onPositionChange={clearConflict}
-          isSaving={isSavingLayout}
-          conflictedPosition={conflictedPosition}
-          needsLayoutOnboarding={needsTableLayoutOnboarding}
-        />
-      );
     }
 
     return (
@@ -259,7 +245,6 @@ function AdminTableRealtime() {
   };
 
   const renderDetailColumn = () => {
-    if (isEditing) return <FallbackContainer>배치 편집 중에는 테이블 상세를 확인할 수 없습니다</FallbackContainer>;
     if (!selectedTable) return <FallbackContainer>테이블을 선택하면 상세 정보가 여기에 표시됩니다</FallbackContainer>;
 
     return (
@@ -278,22 +263,37 @@ function AdminTableRealtime() {
     <AppContainer useFlex={colFlex({ justify: 'start', align: 'center' })}>
       <>
         {isPracticeRunning && <PracticeStepHint page={PRACTICE_PAGE.TABLE} width="1000px" />}
-        {!isPracticeRunning && <OnboardingStepHint step={ONBOARDING_STEP.TABLES} width="1000px" />}
+        {!isPracticeRunning && <OnboardingStepHint step={ONBOARDING_STEP.TABLES} width="1000px" isLayoutEditing={isLayoutEditing} />}
         <TableSessionGuideBanner />
-        <TableManageTopBar
-          showFilters={!isEditing}
-          highlightSettings={needsTablesOnboarding || isQrOnboardingStep}
-          highlightLayout={needsTableLayoutOnboarding && viewMode !== TABLE_VIEW.LAYOUT}
-          filterType={filterType}
-          filterCounts={counts}
-          onChangeFilter={setFilterType}
-          onOpenSettings={handleOpenSettings}
-          onRefresh={handleManualRefresh}
-        />
-        <Container>
-          {renderMainColumn()}
-          {renderDetailColumn()}
-        </Container>
+        {isLayoutEditing && (
+          <TableLayoutEditor
+            tables={tables}
+            detailPanel={<FallbackContainer>배치 편집 중에는 테이블 상세를 확인할 수 없습니다</FallbackContainer>}
+            onExit={handleExitEdit}
+            onSave={handleSaveLayout}
+            onPositionChange={clearConflict}
+            isSaving={isSavingLayout}
+            conflictedPosition={conflictedPosition}
+            needsLayoutOnboarding={needsTableLayoutOnboarding}
+          />
+        )}
+        {!isLayoutEditing && (
+          <TableManageTopBar
+            highlightSettings={needsTablesOnboarding || isQrOnboardingStep}
+            highlightLayout={needsTableLayoutOnboarding && viewMode !== TABLE_VIEW.LAYOUT}
+            filterType={filterType}
+            filterCounts={counts}
+            onChangeFilter={setFilterType}
+            onOpenSettings={handleOpenSettings}
+            onRefresh={handleManualRefresh}
+          />
+        )}
+        {!isLayoutEditing && (
+          <Container>
+            {renderMainColumn()}
+            {renderDetailColumn()}
+          </Container>
+        )}
         <RightSidebarModal useExternalControl={{ location }} />
       </>
     </AppContainer>

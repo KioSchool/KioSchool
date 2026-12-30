@@ -63,6 +63,7 @@ export const ONBOARDING_HEADER_COPY = {
 export const ONBOARDING_GUIDE_LABEL = {
   DEFAULT: '여기를 눌러 주세요',
   TABLE_COUNT: '2개 이상으로 정해 주세요',
+  TABLE_LAYOUT: '빈 칸을 눌러 주세요',
 };
 
 export const ONBOARDING_ACTION = {
