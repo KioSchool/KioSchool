@@ -67,3 +67,31 @@ export const LandingColor = {
   TINT: '#fff4eb',
   SHADOW: 'rgba(25, 31, 40, 0.1)',
 } as const;
+
+export const FestivalPassColor = {
+  TEXT: '#25282b',
+  SUB_TEXT: '#464a4d',
+  CAPTION: '#697278',
+  ACCENT: Color.KIO_ORANGE,
+  ACCENT_DARK: Color.KIO_ORANGE_DARK,
+  // 흰 배경 위 작은 주황 글자용
+  ACCENT_TEXT: '#eb6d09',
+  TINT: '#fff1e6',
+  EXAMPLE_BG: '#fff6ed',
+  EXAMPLE_HEAD: '#ffe1cb',
+  DARK: '#191f28',
+  DARK_SURFACE: '#28303b',
+  DARK_LINE: '#3a4250',
+  DARK_TEXT: '#e5e8eb',
+  DARK_CAPTION: '#c4cad2',
+  BAR: '#cfd6dc',
+  BAR_LIGHT: '#dce3e9',
+  BAR_TRACK: '#f3f5f7',
+  LINE: '#e8ecef',
+  SURFACE: '#f7f7f7',
+  FREE_LINE: '#c4d0da',
+  FREE_HEAD: '#e8edf5',
+  RECAP_YELLOW: '#ffcd0f',
+  RECAP_PINK: '#ff3b7f',
+  GOOD: '#0caf60',
+} as const;
