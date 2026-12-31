@@ -30,7 +30,7 @@ export interface FilterTab<T extends string> {
 }
 
 interface SuperAdminFilterTabsProps<T extends string> {
-  label: string;
+  label?: string;
   tabs: FilterTab<T>[];
   value: T;
   onChange: (value: T) => void;
@@ -39,7 +39,7 @@ interface SuperAdminFilterTabsProps<T extends string> {
 function SuperAdminFilterTabs<T extends string>({ label, tabs, value, onChange }: SuperAdminFilterTabsProps<T>) {
   return (
     <TabContainer>
-      <TabLabel>{label}</TabLabel>
+      {label && <TabLabel>{label}</TabLabel>}
       {tabs.map((tab) => (
         <TabButton key={tab.value} type="button" isActive={value === tab.value} onClick={() => onChange(tab.value)}>
           {tab.label}
