@@ -86,8 +86,7 @@ function PaidPrepView({ workspace, festival, today }: PaidPrepViewProps) {
       <PrepHero festival={festival} today={today} taskCount={tasks.length} similarSales={similarSales}>
         <TableTaskCard
           workspaceId={workspaceId}
-          tableCount={tableCount}
-          dailySales={dailySales.data}
+          revenuePerExtraTable={dailySales.data.revenuePerExtraTable}
           order={tasks.includes('tables') ? getOrder('tables') : null}
           onDismiss={() => dismissTask('tables')}
         />
