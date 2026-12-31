@@ -25,6 +25,9 @@ const isSpringSeason = (expiresOn: string): boolean => parseISO(expiresOn).getMo
 /** 2027년 봄 축제 */
 const getSeasonLabel = (expiresOn: string): string => `${parseISO(expiresOn).getFullYear()}년 ${isSpringSeason(expiresOn) ? '봄' : '가을'} 축제`;
 
+/** 2027 봄 축제 RECAP */
+export const getRecapTitle = (startDate: string): string => `${parseISO(startDate).getFullYear()} ${isSpringSeason(startDate) ? '봄' : '가을'} 축제 RECAP`;
+
 const getNextSeasonLabel = (expiresOn: string): string => (isSpringSeason(expiresOn) ? '가을 축제' : '다음 봄 축제');
 
 export interface FestivalPassOffer {

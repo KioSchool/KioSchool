@@ -13,6 +13,7 @@ export const USER_ROUTES = {
   DEMO: '/demo',
   EMAIL_DOMAINS: '/email-domains',
   MAIL_UNSUBSCRIBE: '/mail/unsubscribe',
+  SHARED_RECAP: '/recap/:shareToken',
 } as const;
 
 export const ORDER_ROUTES = {
@@ -94,6 +95,8 @@ export const getDemoEntryPath = (entry: string, step?: number) => {
   if (step !== undefined) params.set(DEMO_STEP_PARAM, String(step));
   return `${USER_ROUTES.DEMO}?${params.toString()}`;
 };
+
+export const getSharedRecapPath = (shareToken: string) => `/recap/${shareToken}`;
 
 export const getAdminWorkspacePath = (workspaceId: string | number) => `/admin/workspace/${workspaceId}`;
 

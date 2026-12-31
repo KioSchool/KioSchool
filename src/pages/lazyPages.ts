@@ -9,6 +9,7 @@ export const Privacy = lazyWithPreload(() => import('@pages/user/privacy/Privacy
 export const RefundPolicy = lazyWithPreload(() => import('@pages/user/refund-policy/RefundPolicy'));
 export const Demo = lazyWithPreload(() => import('@pages/user/demo/Demo'));
 export const MailUnsubscribe = lazyWithPreload(() => import('@pages/user/mail/MailUnsubscribe'));
+export const SharedRecap = lazyWithPreload(() => import('@pages/user/recap/SharedRecap'));
 
 export const Login = lazyWithPreload(() => import('@pages/user/Login'));
 export const Register = lazyWithPreload(() => import('@pages/user/Register'));
