@@ -1,3 +1,4 @@
+import HeroOffer from './HeroOffer';
 import UnpaidHero from './UnpaidHero';
 import WaitingHero from './WaitingHero';
 import { getHeroCopy, HeroStory } from './heroStory';
@@ -13,7 +14,7 @@ interface UnpaidHeroSwitchProps {
 }
 
 function UnpaidHeroSwitch({ story, dayWord, infoSteps, unpaidOffer, note }: UnpaidHeroSwitchProps) {
-  const { offer, isOwner, depositStatus, onStart } = unpaidOffer;
+  const { offer, isOwner, depositStatus, missingPassNotice, onStart } = unpaidOffer;
 
   if (depositStatus) {
     const { titleLines, waitingDescription } = getHeroCopy(story, dayWord);
@@ -24,7 +25,11 @@ function UnpaidHeroSwitch({ story, dayWord, infoSteps, unpaidOffer, note }: Unpa
     );
   }
 
-  return <UnpaidHero story={story} dayWord={dayWord} infoSteps={infoSteps} offer={offer} isOwner={isOwner} note={note} onStart={onStart} />;
+  return (
+    <UnpaidHero story={story} dayWord={dayWord} infoSteps={infoSteps}>
+      {missingPassNotice || <HeroOffer offer={offer} isOwner={isOwner} note={note} onStart={onStart} />}
+    </UnpaidHero>
+  );
 }
 
 export default UnpaidHeroSwitch;
