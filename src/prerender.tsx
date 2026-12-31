@@ -9,6 +9,7 @@ import type { PrerenderArguments, PrerenderResult } from 'vite-prerender-plugin'
 import Home from '@pages/user/home/Home';
 import Info from '@pages/user/info/Info';
 import Privacy from '@pages/user/privacy/Privacy';
+import RefundPolicy from '@pages/user/refund-policy/RefundPolicy';
 import Demo from '@pages/user/demo/Demo';
 import { getMarketingHeadElements, getMarketingSeoByPathname } from '@constants/marketingSeo';
 import { PRERENDERED_PATH_META_NAME } from '@constants/appShell';
@@ -21,6 +22,7 @@ const PRERENDER_PAGES: Record<PrerenderRoute, ComponentType> = {
   [USER_ROUTES.HOME]: Home,
   [USER_ROUTES.INFO]: Info,
   [USER_ROUTES.PRIVACY]: Privacy,
+  [USER_ROUTES.REFUND_POLICY]: RefundPolicy,
   [USER_ROUTES.DEMO]: Demo,
 };
 

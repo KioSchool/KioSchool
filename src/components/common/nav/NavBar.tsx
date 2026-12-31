@@ -10,6 +10,7 @@ import { expandButtonStyle } from '@styles/buttonStyles';
 import { USER_ROUTES } from '@constants/routes';
 import { adminUserAtom } from '@jotai/admin/atoms';
 import { isFestivalPassOpen } from '@utils/festivalPassStatus';
+import FestivalPassNavBadge from '@components/admin/festival-pass/layout/FestivalPassNavBadge';
 import { sideNavIsOpenAtom } from '@jotai/atoms';
 import { adminNavData } from '@constants/data/adminNavData';
 import { superAdminNavData } from '@constants/data/superAdminNavData';
@@ -137,6 +138,7 @@ function NavBar({ useBackground = false }: NavBarProps) {
             문의하기
           </NavLinkItem>
           <AuthenticationButton />
+          {isAdminWorkspace && workspaceId && <FestivalPassNavBadge workspaceId={workspaceId} />}
         </NavLinkContainer>
 
         {!isShowHamburger && (

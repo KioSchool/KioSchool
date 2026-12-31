@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { match } from 'ts-pattern';
-import { buildDonationKakaoPayUrl, buildDonationTossUrl } from '@utils/donation';
+import { buildTeamKakaoPayUrl, buildTeamTossUrl } from '@utils/teamAccount';
 import { DONATION_PAY_METHOD, DonationMethod } from '@constants/data/customerDonationCopy';
 import { PAY_METHOD_STYLE } from '@constants/data/payMethods';
 import usePayAppPopup from './usePayAppPopup';
@@ -10,8 +10,9 @@ const buildOpenErrorMessage = (method: DonationMethod) =>
 
 const buildDonationUrl = (method: DonationMethod) =>
   match(method)
-    .with('toss', () => buildDonationTossUrl())
-    .with('kakaopay', () => buildDonationKakaoPayUrl())
+    .with('toss', () => buildTeamTossUrl())
+    // 금액은 usePayAppPopup이 &amount=로 붙인다
+    .with('kakaopay', () => buildTeamKakaoPayUrl())
     .exhaustive();
 
 interface UseCustomerDonationActionParams {
