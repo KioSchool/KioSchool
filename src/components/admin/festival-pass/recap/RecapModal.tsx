@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import CardMessage from '@components/admin/festival-pass/common/CardMessage';
-import PassModal from '@components/admin/festival-pass/common/PassModal';
+import PassModal from '@components/common/modal/PassModal';
 import useRecap from '@hooks/admin/useRecap';
 import { FestivalPassColor } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';

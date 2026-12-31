@@ -4,7 +4,7 @@ import { useAtomValue } from 'jotai';
 import { useNavigate } from 'react-router-dom';
 import PassBadge from '@components/admin/festival-pass/common/PassBadge';
 import PassButton from '@components/admin/festival-pass/common/PassButton';
-import PassModal from '@components/admin/festival-pass/common/PassModal';
+import PassModal from '@components/common/modal/PassModal';
 import { trackEvent } from '@utils/analytics';
 import { FESTIVAL_PASS_LOCATION, GA_EVENT } from '@constants/analytics';
 import { FREE_TABLE_COUNT } from '@constants/festivalPass';

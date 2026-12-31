@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { Color, FestivalPassColor } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';
 import PassButton from '@components/admin/festival-pass/common/PassButton';
-import PassModal from '@components/admin/festival-pass/common/PassModal';
+import PassModal from '@components/common/modal/PassModal';
 
 const MODAL_WIDTH = 480;
 

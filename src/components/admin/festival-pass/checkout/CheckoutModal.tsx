@@ -9,7 +9,7 @@ import { notifyActionFailure } from '@utils/actionFailure';
 import { trackEvent } from '@utils/analytics';
 import type { FestivalPassOffer } from '@utils/festivalPass';
 import CardMessage from '@components/admin/festival-pass/common/CardMessage';
-import PassModal from '@components/admin/festival-pass/common/PassModal';
+import PassModal from '@components/common/modal/PassModal';
 import CheckoutSteps from './CheckoutSteps';
 import PaymentPanel from './PaymentPanel';
 
