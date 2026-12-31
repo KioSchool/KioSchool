@@ -3,11 +3,12 @@ import { useSearchParams } from 'react-router-dom';
 import type { Festival } from '@@types/festivalPass';
 import type { Workspace } from '@@types/index';
 import ViewPlaceholder from '@components/admin/festival-pass/common/ViewPlaceholder';
+import MissingPassNotice from '@components/admin/festival-pass/unpaid/MissingPassNotice';
 import useFestivalPassAccess from '@hooks/admin/useFestivalPassAccess';
 import useFestivalPassCheckout from '@hooks/admin/useFestivalPassCheckout';
 import useFestivalPassFetch from '@hooks/admin/useFestivalPassFetch';
 import { adminUserAtom } from '@jotai/admin/atoms';
-import { getFestivalPassOffer, getToday, pickCurrentFestival } from '@utils/festivalPass';
+import { getFestivalPassOffer, getToday, isFestivalAfterSeason, pickCurrentFestival } from '@utils/festivalPass';
 import { FESTIVAL_PASS_TAB_PARAM, FestivalPassTab, resolveTab } from '@utils/festivalPassTab';
 import FestivalPassContent from './FestivalPassContent';
 import FestivalPassHeader from './FestivalPassHeader';
@@ -33,6 +34,7 @@ function FestivalPassPanel({ workspace }: FestivalPassPanelProps) {
     return <ViewPlaceholder hasError={festivals.hasError || access === 'error'} onRetry={festivals.refetch} />;
   }
 
+  const expiresOn = festivalPass?.expiresOn ?? null;
   const tab = resolveTab(searchParams.get(FESTIVAL_PASS_TAB_PARAM), festival, today);
 
   const handleTabChange = (nextTab: FestivalPassTab) =>
@@ -49,9 +51,12 @@ function FestivalPassPanel({ workspace }: FestivalPassPanelProps) {
       tab={tab}
       unpaidOffer={{
         offer: getFestivalPassOffer(festivalPass),
-        expiresOn: festivalPass?.expiresOn ?? null,
+        expiresOn,
         isOwner,
         depositStatus: null,
+        missingPassNotice: festival && expiresOn && isFestivalAfterSeason(festival, expiresOn) && (
+          <MissingPassNotice workspaceId={workspaceId} festival={festival} expiresOn={expiresOn} today={today} onDatesSaved={festivals.refetch} />
+        ),
         onStart: openCheckout,
       }}
     />

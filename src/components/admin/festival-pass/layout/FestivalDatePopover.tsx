@@ -7,7 +7,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { toast } from 'react-toastify';
 import PassButton from '@components/admin/festival-pass/common/PassButton';
 import CustomDatePickerHeader from '@components/common/date-picker/CustomDatePickerHeader';
-import { MAX_OPERATING_DAYS, OPERATING_DAYS_RANGE } from '@constants/festivalPass';
+import { FESTIVAL_DATE_POPOVER_WIDTH, MAX_OPERATING_DAYS, OPERATING_DAYS_RANGE } from '@constants/festivalPass';
 import useClickOutside from '@hooks/common/useClickOutside';
 import useApi from '@hooks/useApi';
 import { Color, FestivalPassColor } from '@resources/colors';
@@ -22,7 +22,7 @@ const Container = styled.div`
   top: calc(100% + 10px);
   right: 0;
   z-index: 20;
-  width: 372px;
+  width: ${FESTIVAL_DATE_POPOVER_WIDTH}px;
   box-sizing: border-box;
   padding: 24px;
   border: 1px solid ${FestivalPassColor.LINE};
