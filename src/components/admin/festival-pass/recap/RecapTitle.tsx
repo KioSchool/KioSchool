@@ -2,9 +2,11 @@ import styled from '@emotion/styled';
 import { match } from 'ts-pattern';
 import { Color, FestivalPassColor } from '@resources/colors';
 import { rowFlex } from '@styles/flexStyles';
+import RollingBox from './RollingBox';
 import type { RecapSceneType } from './recapScenes';
 
-const QUESTION_BOX_COUNT = 3;
+// 칸이 모두 멈춘 뒤 2.5초부터 동영상 속 키오짱이 웃는다
+const ROLLING_STOPS_MS = [1000, 1500, 2000];
 
 const Title = styled.h2<{ isOnLight: boolean; size: number }>`
   margin: 0;
@@ -34,15 +36,6 @@ const TeamRow = styled.span<{ size: number }>`
   ${rowFlex({ align: 'flex-end' })}
 `;
 
-const QuestionBox = styled.span<{ size: number }>`
-  width: ${({ size }) => size * 1.7}px;
-  height: ${({ size }) => size * 1.95}px;
-  border-radius: 16px;
-  background: ${Color.WHITE};
-  color: ${FestivalPassColor.RECAP_PINK};
-  ${rowFlex({ justify: 'center', align: 'center' })}
-`;
-
 interface RecapTitleProps {
   type: RecapSceneType;
   size: number;
@@ -68,10 +61,8 @@ function RecapTitle({ type, size }: RecapTitleProps) {
       <TeamTitle size={size}>
         우리 주점에 온 손님
         <TeamRow size={size}>
-          {Array.from({ length: QUESTION_BOX_COUNT }, (_, index) => (
-            <QuestionBox key={index} size={size}>
-              ?
-            </QuestionBox>
+          {ROLLING_STOPS_MS.map((stopMs, order) => (
+            <RollingBox key={stopMs} size={size} order={order} stopMs={stopMs} />
           ))}
           팀
         </TeamRow>

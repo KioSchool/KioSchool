@@ -6,21 +6,23 @@ import useSceneRotation from '@hooks/common/useSceneRotation';
 import { Color, FestivalPassColor } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';
 import type { FestivalPassOffer } from '@utils/festivalPass';
+import RecapBackground from './RecapBackground';
 import RecapTitle from './RecapTitle';
 import SceneDots from './SceneDots';
 import { RECAP_SCENES } from './recapScenes';
 
 const TITLE_SIZE = 56;
 
-const Container = styled.section<{ image: string }>`
+const Container = styled.section`
   position: relative;
+  isolation: isolate;
   width: 100%;
   height: 600px;
   box-sizing: border-box;
   padding: 52px 48px 48px;
   overflow: hidden;
   border-radius: 24px;
-  background: url(${({ image }) => image}) center / cover no-repeat;
+  background: ${FestivalPassColor.DARK};
   word-break: keep-all;
   ${colFlex({ justify: 'space-between', align: 'start' })}
 `;
@@ -45,11 +47,12 @@ interface RecapUnpaidHeroProps {
 }
 
 function RecapUnpaidHero({ offer, isOwner, note, onStart }: RecapUnpaidHeroProps) {
-  const { sceneIndex, selectScene, pauseProps } = useSceneRotation(RECAP_SCENES.map(() => RECAP_SCENE_MS));
-  const { type, tone, image, unpaidDescription } = RECAP_SCENES[sceneIndex];
+  const { sceneIndex, isPaused, isMotionReduced, selectScene, pauseProps } = useSceneRotation(RECAP_SCENES.map(() => RECAP_SCENE_MS));
+  const { type, tone, unpaidDescription } = RECAP_SCENES[sceneIndex];
 
   return (
-    <Container image={image} {...pauseProps}>
+    <Container {...pauseProps}>
+      <RecapBackground variant="unpaid" sceneIndex={sceneIndex} isPaused={isPaused} isMotionReduced={isMotionReduced} />
       <TextGroup>
         <PassBadge tone="dark">축제 RECAP</PassBadge>
         <RecapTitle type={type} size={TITLE_SIZE} />

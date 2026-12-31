@@ -2,7 +2,6 @@ import styled from '@emotion/styled';
 import { Color } from '@resources/colors';
 import { rowFlex } from '@styles/flexStyles';
 
-// 배경 이미지에 그려진 점을 덮으려고 바탕을 불투명하게 둔다
 const Container = styled.div`
   position: absolute;
   right: 24px;
