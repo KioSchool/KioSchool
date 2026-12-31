@@ -12,6 +12,7 @@ import PassAdminDialogSwitch from '@components/super-admin/festival-pass/dialog/
 import SeasonSection from '@components/super-admin/festival-pass/season/SeasonSection';
 import usePassAdminOverview from '@hooks/super-admin/usePassAdminOverview';
 import { colFlex } from '@styles/flexStyles';
+import { getBusinessDate } from '@utils/dashboard';
 import { PASS_ADMIN_TAB, resolvePassAdminTab } from '@utils/festivalPassAdmin';
 import { formatDateToYmd } from '@utils/formatDate';
 
@@ -37,7 +38,7 @@ function SuperAdminFestivalPass() {
       <>
         <PassAdminTabs tab={tab} pendingCount={summary.pendingCount} onChange={(next) => setSearchParams({ [TAB_PARAM]: next })} />
         {tab === PASS_ADMIN_TAB.SEASON ? (
-          <SeasonSection seasons={seasons} today={formatDateToYmd(loadedAt)} onHandled={reload} />
+          <SeasonSection seasons={seasons} today={formatDateToYmd(getBusinessDate(loadedAt))} onHandled={reload} />
         ) : (
           <DepositTab
             summary={summary}
