@@ -40,6 +40,10 @@ const Title = styled.h2`
 const Calendar = styled.div`
   display: flow-root;
   ${datePickerCalendarStyles}
+
+  .react-datepicker__day:not(.react-datepicker__day--disabled):not(.react-datepicker__day--outside-month) {
+    font-weight: 700;
+  }
 `;
 
 const Footer = styled.div`
