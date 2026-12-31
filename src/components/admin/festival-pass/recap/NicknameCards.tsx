@@ -12,7 +12,6 @@ const Stage = styled.div<{ textEdge: NicknameCardsLayout['textEdge'] }>`
   position: absolute;
   top: 0;
   left: 50%;
-  z-index: -1;
   width: ${STAGE_WIDTH}px;
   height: 100%;
   margin-left: -${STAGE_WIDTH / 2}px;
@@ -50,7 +49,7 @@ interface NicknameCardsProps {
 
 function NicknameCards({ layout, isPaused }: NicknameCardsProps) {
   return (
-    <Stage textEdge={layout.textEdge} aria-hidden>
+    <Stage textEdge={layout.textEdge}>
       <Grid layout={layout}>
         {NICKNAME_CARDS.map((card, order) => (
           <Card key={card.image} {...card} popDelay={getPopDelay(order)} isPaused={isPaused} />

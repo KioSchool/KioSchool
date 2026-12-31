@@ -7,6 +7,7 @@ import cardOpen from '@resources/image/festival-pass/recapCardOpen.webp';
 import cardSeat from '@resources/image/festival-pass/recapCardSeat.webp';
 import cardStay from '@resources/image/festival-pass/recapCardStay.webp';
 import { getLightKeyframes } from './nicknameCardMotion';
+import type { RecapHeroVariant } from './recapScenes';
 
 // 가운데 물음표 카드를 시계 방향으로 도는 순서
 const CLOCKWISE_CARDS = [
@@ -35,5 +36,7 @@ export interface NicknameCardsLayout {
   textEdge: { top: number; bottom: number };
 }
 
-export const UNPAID_CARDS_LAYOUT: NicknameCardsLayout = { left: 336, top: 14, scale: 1.2, textEdge: { top: 489, bottom: 560 } };
-export const PAID_CARDS_LAYOUT: NicknameCardsLayout = { left: 402, top: -49, scale: 1, textEdge: { top: 410, bottom: 470 } };
+export const NICKNAME_CARDS_LAYOUT: Record<RecapHeroVariant, NicknameCardsLayout> = {
+  unpaid: { left: 336, top: 14, scale: 1.2, textEdge: { top: 489, bottom: 560 } },
+  paid: { left: 402, top: -49, scale: 1, textEdge: { top: 410, bottom: 470 } },
+};

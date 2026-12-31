@@ -2,20 +2,18 @@ import styled from '@emotion/styled';
 import PassBadge from '@components/admin/festival-pass/common/PassBadge';
 import HeroOffer from '@components/admin/festival-pass/unpaid/HeroOffer';
 import { RECAP_SCENE_MS } from '@constants/festivalPass';
-import usePreloadImages from '@hooks/common/usePreloadImages';
 import useSceneRotation from '@hooks/common/useSceneRotation';
 import { Color, FestivalPassColor } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';
 import type { FestivalPassOffer } from '@utils/festivalPass';
-import NicknameCards from './NicknameCards';
+import RecapBackground from './RecapBackground';
 import RecapTitle from './RecapTitle';
 import SceneDots from './SceneDots';
-import { NICKNAME_CARD_IMAGES, UNPAID_CARDS_LAYOUT } from './nicknameCardList';
 import { RECAP_SCENES } from './recapScenes';
 
 const TITLE_SIZE = 56;
 
-const Container = styled.section<{ image?: string }>`
+const Container = styled.section`
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -24,7 +22,7 @@ const Container = styled.section<{ image?: string }>`
   padding: 52px 48px 48px;
   overflow: hidden;
   border-radius: 24px;
-  background: ${FestivalPassColor.DARK} ${({ image }) => (image ? `url(${image})` : 'none')} center / cover no-repeat;
+  background: ${FestivalPassColor.DARK};
   word-break: keep-all;
   ${colFlex({ justify: 'space-between', align: 'start' })}
 `;
@@ -49,13 +47,12 @@ interface RecapUnpaidHeroProps {
 }
 
 function RecapUnpaidHero({ offer, isOwner, note, onStart }: RecapUnpaidHeroProps) {
-  const { sceneIndex, isPaused, selectScene, pauseProps } = useSceneRotation(RECAP_SCENES.map(() => RECAP_SCENE_MS));
-  const { type, tone, image, unpaidDescription } = RECAP_SCENES[sceneIndex];
-  usePreloadImages(NICKNAME_CARD_IMAGES);
+  const { sceneIndex, isPaused, isMotionReduced, selectScene, pauseProps } = useSceneRotation(RECAP_SCENES.map(() => RECAP_SCENE_MS));
+  const { type, tone, unpaidDescription } = RECAP_SCENES[sceneIndex];
 
   return (
-    <Container image={image} {...pauseProps}>
-      {type === 'nickname' && <NicknameCards layout={UNPAID_CARDS_LAYOUT} isPaused={isPaused} />}
+    <Container {...pauseProps}>
+      <RecapBackground variant="unpaid" sceneIndex={sceneIndex} isPaused={isPaused} isMotionReduced={isMotionReduced} />
       <TextGroup>
         <PassBadge tone="dark">축제 RECAP</PassBadge>
         <RecapTitle type={type} size={TITLE_SIZE} />
