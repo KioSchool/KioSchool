@@ -167,6 +167,6 @@ export const EXAMPLE_SETTLEMENT: SettlementInput = {
     { kind: 'EXPENSE', name: '테이블, 천막 대여', unitPrice: 246_000, quantity: 1 },
   ],
   reserveAmount: 0,
-  memberCount: 8,
+  memberCount: 0,
   memo: '',
 };
