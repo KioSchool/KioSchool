@@ -1,7 +1,7 @@
 import { DndContext, DragOverlay } from '@dnd-kit/core';
 import { useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 
 import ProductAdd from '@components/admin/product/ProductAdd';
 import ProductCard from '@components/admin/product/ProductCard';
@@ -14,6 +14,7 @@ import OnboardingStepHint from '@components/admin/workspace/onboarding/Onboardin
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import AppContainer from '@components/common/container/AppContainer';
 import { API_ERROR_CODES } from '@constants/errorCodes';
+import { PRODUCT_EDITOR_PARAM, PRODUCT_EDITOR_VALUE } from '@constants/routes';
 import useAdminProductDnd from '@hooks/admin/useAdminProductDnd';
 import useAdminProducts from '@hooks/admin/useAdminProducts';
 import useConfirm from '@hooks/useConfirm';
@@ -87,9 +88,17 @@ const DragHintText = styled.div`
 
 type ProductEditorState = { mode: 'ADD'; productType: ProductType } | { mode: 'EDIT'; productId: number; productType: ProductType } | null;
 
+/** 다른 화면의 "세트 메뉴 만들기" 같은 버튼이 주소로 추가 창을 연다 */
+function getRequestedEditor(raw: string | null): ProductEditorState {
+  if (raw === PRODUCT_EDITOR_VALUE.SET) return { mode: 'ADD', productType: ProductType.SET };
+  if (raw === PRODUCT_EDITOR_VALUE.SINGLE) return { mode: 'ADD', productType: ProductType.SINGLE };
+  return null;
+}
+
 function AdminProduct() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
-  const [editorState, setEditorState] = useState<ProductEditorState>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [editorState, setEditorState] = useState<ProductEditorState>(() => getRequestedEditor(searchParams.get(PRODUCT_EDITOR_PARAM)));
   const isEditorDirtyRef = useRef(false);
   const isConfirmingCloseRef = useRef(false);
 
@@ -106,6 +115,18 @@ function AdminProduct() {
   useEffect(() => {
     fetchProducts();
     fetchCategories();
+  }, []);
+
+  useEffect(() => {
+    if (!searchParams.has(PRODUCT_EDITOR_PARAM)) return;
+    // 창을 닫고 새로고침했을 때 다시 열리지 않게 한다
+    setSearchParams(
+      (prev) => {
+        prev.delete(PRODUCT_EDITOR_PARAM);
+        return prev;
+      },
+      { replace: true },
+    );
   }, []);
 
   const handleOpenAddProduct = (productType: ProductType) => {
