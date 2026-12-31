@@ -34,7 +34,6 @@ export function buildSettlementTable(orderRevenue: number, draft: SettlementInpu
     }));
   const incomeRows = itemRows.filter(({ kind }) => kind === 'INCOME').map(({ cells }) => cells);
   const expenseRows = itemRows.filter(({ kind }) => kind === 'EXPENSE').map(({ cells }) => cells);
-  const shareRow = totals.perMember === null ? [] : [['', `한 명에 (${draft.memberCount}명)`, '', '', formatCurrency(totals.perMember)]];
 
   return {
     title: '수입과 지출',
@@ -46,9 +45,8 @@ export function buildSettlementTable(orderRevenue: number, draft: SettlementInpu
       ['', '수입 합계', '', '', formatCurrency(totals.income)],
       ...expenseRows,
       ['', '지출 합계', '', '', formatCurrency(totals.expense)],
-      ...shareRow,
     ],
-    footer: ['', '남은 돈', '', '', formatCurrency(totals.remaining)],
+    footer: ['', '순수익', '', '', formatCurrency(totals.remaining)],
   };
 }
 

@@ -1,10 +1,10 @@
 import styled from '@emotion/styled';
+import { MAX_RANK_BARS } from '@constants/festivalPass';
 import { Color, FestivalPassColor } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 
 const BAR_MAX_PERCENT = 100;
 const BAR_MIN_PERCENT = 25;
-const MAX_BARS = 60;
 
 const Card = styled.div`
   position: relative;
@@ -66,7 +66,7 @@ interface RankTeaserProps {
 }
 
 function RankTeaser({ title, workspaceCount }: RankTeaserProps) {
-  const barCount = Math.min(workspaceCount, MAX_BARS);
+  const barCount = Math.min(workspaceCount, MAX_RANK_BARS);
 
   return (
     <Card>

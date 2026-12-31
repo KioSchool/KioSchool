@@ -27,7 +27,7 @@ function SettlementLayout({ orderRevenue, dayCount, draft, notice, actions, chil
     <SectionCard title="결산" description="지출만 적으면 결산이 끝나요" isLargeTitle isExample={isExample} rightAction={actions}>
       <Row>
         <SettlementSheet orderRevenue={orderRevenue} dayCount={dayCount} draft={draft} isDisabled={isExample} onChange={onChange} />
-        <SettlementSummary orderRevenue={orderRevenue} draft={draft} isDisabled={isExample} notice={notice} onChange={onChange} />
+        <SettlementSummary orderRevenue={orderRevenue} draft={draft} notice={notice} />
       </Row>
       {children}
     </SectionCard>
