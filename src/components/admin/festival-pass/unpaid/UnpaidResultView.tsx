@@ -82,7 +82,7 @@ function UnpaidResultView({ workspaceId, festival, unpaidOffer }: UnpaidResultVi
       )}
       <SettlementNotice>
         <NoticeTitle>결산도 할 수 있어요</NoticeTitle>
-        <NoticeText>매출에서 지출을 빼고 남은 돈을 계산해 드려요.</NoticeText>
+        <NoticeText>매출에서 지출을 뺀 순수익을 계산해 드려요.</NoticeText>
       </SettlementNotice>
     </ViewStack>
   );

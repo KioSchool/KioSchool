@@ -1,7 +1,8 @@
 import type { DailySalesRow } from '@@types/festivalPass';
 import { MAX_TABLE_COUNT } from '@constants/layout';
 
-const TABLE_COUNT_STEPS = [-10, 0, 10, 20];
+export const TABLE_COUNT_GAP = 10;
+const TABLE_COUNT_STEPS = [-TABLE_COUNT_GAP, 0, TABLE_COUNT_GAP, TABLE_COUNT_GAP * 2];
 
 export interface ComparedDailySales extends DailySalesRow {
   revenue: NonNullable<DailySalesRow['revenue']>;

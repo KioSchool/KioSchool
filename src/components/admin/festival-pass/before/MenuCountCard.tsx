@@ -19,16 +19,18 @@ function MenuCountCard({ workspaceId, menuCount, median }: MenuCountCardProps) {
       title="메뉴 수"
       headline={`다른 주점은\n메뉴가 보통 ${median}개예요`}
       rightAction={
-        <PassButton
-          data-pass-feature={FESTIVAL_PASS_FEATURE.MENU_ADD}
-          width={132}
-          height={36}
-          font={13}
-          variant="outline"
-          onClick={() => navigate(getAdminProductAddPath(workspaceId, PRODUCT_EDITOR_VALUE.SINGLE))}
-        >
-          메뉴 추가하기
-        </PassButton>
+        menuCount < median && (
+          <PassButton
+            data-pass-feature={FESTIVAL_PASS_FEATURE.MENU_ADD}
+            width={132}
+            height={36}
+            font={13}
+            variant="outline"
+            onClick={() => navigate(getAdminProductAddPath(workspaceId, PRODUCT_EDITOR_VALUE.SINGLE))}
+          >
+            메뉴 추가하기
+          </PassButton>
+        )
       }
     >
       <BarComparison

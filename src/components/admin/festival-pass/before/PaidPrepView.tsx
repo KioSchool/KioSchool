@@ -14,14 +14,12 @@ import { getAdminProductAddPath, PRODUCT_EDITOR_VALUE } from '@constants/routes'
 import useFestivalPassFetch from '@hooks/admin/useFestivalPassFetch';
 import { adminProductsAtom } from '@jotai/admin/atoms';
 import { festivalPassDismissedTasksAtom } from '@jotai/admin/festivalPassAtoms';
-import { colFlex } from '@styles/flexStyles';
 import { getComparedTableCounts, hasRevenue } from '@utils/dailySales';
 import { formatCurrency, formatNumber } from '@utils/formatNumber';
 import { getComparedMenus, getQuantityShareLabel, isExpensiveMenu } from '@utils/menuPrice';
 import MenuCountCard from './MenuCountCard';
 import MenuTile from './MenuTile';
 import PrepHero from './PrepHero';
-import TableGrowthCard from './TableGrowthCard';
 import TableTaskCard from './TableTaskCard';
 import TaskCard from './TaskCard';
 
@@ -35,11 +33,6 @@ const PriceSection = styled.div`
   & > section {
     height: 100%;
   }
-`;
-
-const SideColumn = styled.div`
-  gap: 20px;
-  ${colFlex()}
 `;
 
 interface PaidPrepViewProps {
@@ -86,8 +79,7 @@ function PaidPrepView({ workspace, festival, today }: PaidPrepViewProps) {
       <PrepHero festival={festival} today={today} taskCount={tasks.length} similarSales={similarSales}>
         <TableTaskCard
           workspaceId={workspaceId}
-          tableCount={tableCount}
-          dailySales={dailySales.data}
+          revenuePerExtraTable={dailySales.data.revenuePerExtraTable}
           order={tasks.includes('tables') ? getOrder('tables') : null}
           onDismiss={() => dismissTask('tables')}
         />
@@ -135,10 +127,7 @@ function PaidPrepView({ workspace, festival, today }: PaidPrepViewProps) {
         <PriceSection ref={priceSectionRef}>
           <MenuPriceCard menus={menus} workspaceId={workspaceId} />
         </PriceSection>
-        <SideColumn>
-          {menuCount.median !== null && <MenuCountCard workspaceId={workspaceId} menuCount={menuCount.value} median={menuCount.median} />}
-          <TableGrowthCard growth={dailySales.data.lastDayGrowth} />
-        </SideColumn>
+        {menuCount.median !== null && <MenuCountCard workspaceId={workspaceId} menuCount={menuCount.value} median={menuCount.median} />}
       </SplitRow>
     </ViewStack>
   );

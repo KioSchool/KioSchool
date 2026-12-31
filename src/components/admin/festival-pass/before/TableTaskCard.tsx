@@ -1,13 +1,11 @@
 import styled from '@emotion/styled';
 import { useNavigate } from 'react-router-dom';
 import { FESTIVAL_PASS_FEATURE } from '@constants/analytics';
-import type { DailySalesComparison } from '@@types/festivalPass';
 import { getAdminTableRealtimePath } from '@constants/routes';
 import { Color, FestivalPassColor } from '@resources/colors';
-import { colFlex, rowFlex } from '@styles/flexStyles';
-import { hasRevenue } from '@utils/dailySales';
+import { colFlex } from '@styles/flexStyles';
+import { TABLE_COUNT_GAP } from '@utils/dailySales';
 import { formatManwon } from '@utils/formatNumber';
-import DailySalesBars from './DailySalesBars';
 import TaskActions from './TaskActions';
 import TaskHeader from './TaskHeader';
 
@@ -20,11 +18,6 @@ const Container = styled.div`
   background: ${Color.WHITE};
   color: ${FestivalPassColor.TEXT};
   ${colFlex()}
-`;
-
-const Row = styled.div`
-  gap: 20px;
-  ${rowFlex({ justify: 'space-between', align: 'flex-end' })}
 `;
 
 const TextGroup = styled.div`
@@ -45,27 +38,22 @@ const Rest = styled.strong`
 
 interface TableTaskCardProps {
   workspaceId: number;
-  tableCount: number;
-  dailySales: DailySalesComparison;
+  revenuePerExtraTable: number;
   order: number | null;
   onDismiss: () => void;
 }
 
-function TableTaskCard({ workspaceId, tableCount, dailySales, order, onDismiss }: TableTaskCardProps) {
+function TableTaskCard({ workspaceId, revenuePerExtraTable, order, onDismiss }: TableTaskCardProps) {
   const navigate = useNavigate();
-  const { rows, revenuePerExtraTable } = dailySales;
 
   return (
     <Container>
-      <TaskHeader order={order} title={order === null ? '테이블 개수별 하루 매출' : '테이블을 더 놓을 자리가 있나요?'} />
-      <Row>
-        <TextGroup>
-          테이블이 하나 더 많은 주점은 하루에
-          <Amount>{formatManwon(revenuePerExtraTable)}쯤</Amount>
-          <Rest>더 팔았어요</Rest>
-        </TextGroup>
-        <DailySalesBars rows={rows.filter(hasRevenue)} tableCount={tableCount} />
-      </Row>
+      <TaskHeader order={order} title={order === null ? '테이블 개수와 하루 매출' : '테이블을 더 놓을 자리가 있나요?'} />
+      <TextGroup>
+        테이블이 {TABLE_COUNT_GAP}개 더 많은 주점은 하루에
+        <Amount>{formatManwon(revenuePerExtraTable * TABLE_COUNT_GAP)}쯤</Amount>
+        <Rest>더 팔았어요</Rest>
+      </TextGroup>
       {order !== null && (
         <TaskActions
           feature={FESTIVAL_PASS_FEATURE.TABLE_COUNT}

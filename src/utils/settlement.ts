@@ -20,13 +20,15 @@ export const getItemAmount = ({ unitPrice, quantity }: SettlementItem): number =
 const sumItems = (items: SettlementItem[], kind: SettlementItemKind): number =>
   items.filter((item) => item.kind === kind).reduce((sum, item) => sum + getItemAmount(item), 0);
 
+interface SettlementTotals {
+  income: number;
+  expense: number;
+  remaining: number;
+}
+
 /** 저장을 기다리지 않고 바로 보여 주려고 서버와 같은 식으로 계산한다 */
-export function getSettlementTotals(orderRevenue: number, { items, reserveAmount, memberCount }: SettlementInput): Settlement['totals'] {
+export function getSettlementTotals(orderRevenue: number, { items }: SettlementInput): SettlementTotals {
   const income = orderRevenue + sumItems(items, 'INCOME');
   const expense = sumItems(items, 'EXPENSE');
-  const remaining = income - expense;
-  const shareable = remaining - reserveAmount;
-  if (memberCount === 0 || shareable <= 0) return { income, expense, remaining, perMember: null, leftover: null };
-
-  return { income, expense, remaining, perMember: Math.floor(shareable / memberCount), leftover: shareable % memberCount };
+  return { income, expense, remaining: income - expense };
 }
