@@ -3,6 +3,7 @@ import type { Workspace } from '@@types/index';
 import PaidPrepView from '@components/admin/festival-pass/before/PaidPrepView';
 import PaidDayView from '@components/admin/festival-pass/during/PaidDayView';
 import PrepSection from '@components/admin/festival-pass/during/PrepSection';
+import PaidResultView from '@components/admin/festival-pass/result/PaidResultView';
 import UnpaidDayView from '@components/admin/festival-pass/unpaid/UnpaidDayView';
 import UnpaidPrepView from '@components/admin/festival-pass/unpaid/UnpaidPrepView';
 import UnpaidResultView from '@components/admin/festival-pass/unpaid/UnpaidResultView';
@@ -31,7 +32,13 @@ function FestivalPassContent({ workspace, festival, today, tab, isUnlocked, unpa
 
   if (!festival || tab === FESTIVAL_PASS_TAB.PREP) return prepView;
 
-  if (tab === FESTIVAL_PASS_TAB.RESULT) return <UnpaidResultView workspaceId={workspace.id} festival={festival} unpaidOffer={unpaidOffer} />;
+  if (tab === FESTIVAL_PASS_TAB.RESULT) {
+    return isUnlocked ? (
+      <PaidResultView workspace={workspace} festival={festival} expiresOn={unpaidOffer.expiresOn} />
+    ) : (
+      <UnpaidResultView workspaceId={workspace.id} festival={festival} unpaidOffer={unpaidOffer} />
+    );
+  }
 
   const isToday = tab === today && festival.phase !== 'ENDED';
   const recordDate = isToday ? getPreviousFestivalDate(festival, tab) : tab;
