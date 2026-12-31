@@ -13,6 +13,7 @@ import { buildTeamKakaoPayUrl, buildTeamTossUrl, TEAM_ACCOUNT } from '@utils/tea
 import PassButton from '@components/admin/festival-pass/common/PassButton';
 
 const QR_SIZE = 168;
+const RECIPIENT = `${TEAM_ACCOUNT.holder.name}(${TEAM_ACCOUNT.holder.team})`;
 const BUTTON = { width: 256, height: 43, font: 14 };
 
 const PAY_APPS = {
@@ -74,6 +75,10 @@ const QrBox = styled.div`
 const Guide = styled.strong`
   margin-top: 4px;
   font-size: 15px;
+`;
+
+const Recipient = styled.span`
+  font-size: 14px;
 `;
 
 const Caption = styled.span`
@@ -140,8 +145,8 @@ function PaymentPanel({ workspaceId, amount }: PaymentPanelProps) {
           <Value>{TEAM_ACCOUNT.accountNumber}</Value>
         </AccountRow>
         <AccountRow>
-          <Label>예금주</Label>
-          <Value>{`${TEAM_ACCOUNT.holder.name}(${TEAM_ACCOUNT.holder.team})`}</Value>
+          <Label>받는 사람</Label>
+          <Value>{RECIPIENT}</Value>
         </AccountRow>
         <AccountRow>
           <Label>금액</Label>
@@ -172,6 +177,9 @@ function PaymentPanel({ workspaceId, amount }: PaymentPanelProps) {
         <QRCodeSVG value={buildUrl(amount)} size={QR_SIZE} />
       </QrBox>
       <Guide>{guide}</Guide>
+      <Recipient>
+        받는 사람 <Value>{RECIPIENT}</Value>
+      </Recipient>
       <Caption>계좌와 금액은 이미 들어가 있습니다</Caption>
       <PassButton {...BUTTON} variant="outline" onClick={handleAccountOpen}>
         QR이 안 되면 계좌로 송금하기

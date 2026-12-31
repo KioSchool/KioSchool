@@ -7,14 +7,15 @@ import { Color } from '@resources/colors';
 import { isFestivalPassActive } from '@utils/festivalPassStatus';
 
 const Badge = styled(Link)`
+  align-self: center;
   margin: -4px 0;
-  padding: 4px 12px;
+  padding: 5px 12px 3px;
   border-radius: 100px;
   background: ${Color.KIO_ORANGE};
   color: ${Color.WHITE};
   font-size: 13px;
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 20px;
   text-decoration: none;
 `;
 

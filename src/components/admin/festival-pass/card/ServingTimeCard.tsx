@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import type { ServingTimes } from '@@types/festivalPass';
+import type { BenchmarkGroup, ServingTimes } from '@@types/festivalPass';
 import CardMessage from '@components/admin/festival-pass/common/CardMessage';
 import PassBadge from '@components/admin/festival-pass/common/PassBadge';
 import SectionCard from '@components/admin/festival-pass/common/SectionCard';
@@ -59,13 +59,15 @@ function getDifferenceLabel(difference: number): string {
 
 interface ServingTimeCardProps {
   serving: ServingTimes;
-  // 다른 주점의 가운데 값과의 차이(분). 비교할 주점이 없으면 null
-  difference: number | null;
+  // 다른 주점의 가운데 값과 비교할 수 없으면 undefined
+  peerGroup: BenchmarkGroup | undefined;
   missedRevenue: number;
 }
 
-function ServingTimeCard({ serving, difference, missedRevenue }: ServingTimeCardProps) {
+function ServingTimeCard({ serving, peerGroup, missedRevenue }: ServingTimeCardProps) {
   const { medianMinutes, hours, unavailableReason } = serving;
+  const difference = peerGroup?.differenceFromMedian ?? null;
+  const peerLabel = peerGroup?.group === 'ALL_TIME' ? '역대 주점은' : '같은 날 다른 주점은';
 
   if (medianMinutes === null || hours.length === 0) {
     return (
@@ -89,7 +91,7 @@ function ServingTimeCard({ serving, difference, missedRevenue }: ServingTimeCard
       <Summary>
         <Minutes>{medianMinutes}분</Minutes>
         {difference !== null && <PassBadge tone="tint">{getDifferenceLabel(difference)}</PassBadge>}
-        {difference !== null && `같은 날 다른 주점은 보통 ${medianMinutes - difference}분`}
+        {difference !== null && `${peerLabel} 보통 ${medianMinutes - difference}분`}
       </Summary>
       <Chart>
         {hours.map(({ startAt, medianMinutes: minutes }) => {

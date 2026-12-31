@@ -99,18 +99,25 @@ export const findMetric = (metrics: BenchmarkMetric[], type: BenchmarkMetricType
 export const findGroup = (metric: BenchmarkMetric | undefined, type: BenchmarkGroup['group']): BenchmarkGroup | undefined =>
   metric?.groups.find(({ group, rank }) => group === type && rank !== null);
 
+/** 그날 영업한 주점 수에는 우리도 들어 있어서, 1곳이면 비교할 주점이 없다 */
+export const isAloneOnDay = (sameDay: BenchmarkGroup | undefined): boolean => sameDay?.workspaceCount === 1;
+
 /** 그날 영업한 주점이 적으면 역대 주점과 비교한 값을 쓴다 */
 export function pickRankGroup(metric: BenchmarkMetric | undefined): BenchmarkGroup | undefined {
   const sameDay = findGroup(metric, 'SAME_DAY');
   if (sameDay && (sameDay.workspaceCount ?? 0) >= MIN_PEER_COUNT) return sameDay;
-  return findGroup(metric, 'ALL_TIME') ?? sameDay;
+  return findGroup(metric, 'ALL_TIME') ?? (isAloneOnDay(sameDay) ? undefined : sameDay);
+}
+
+/** 가운데 값과 비교할 주점들. 그날 영업한 주점이 적으면 역대 주점이다 */
+export function findMedianGroup(metric: BenchmarkMetric | undefined): BenchmarkGroup | undefined {
+  const findByType = (type: BenchmarkGroup['group']) =>
+    metric?.groups.find(({ group, differenceFromMedian }) => group === type && differenceFromMedian !== null);
+  return findByType('SAME_DAY') ?? findByType('ALL_TIME');
 }
 
 /** 우리 값에서 다른 주점의 가운데 값을 뺀 차이. 비교할 주점이 없으면 null이다 */
-export function getMedianDifference(metric: BenchmarkMetric | undefined): number | null {
-  const findDifference = (type: BenchmarkGroup['group']) => metric?.groups.find(({ group }) => group === type)?.differenceFromMedian ?? null;
-  return findDifference('SAME_DAY') ?? findDifference('ALL_TIME');
-}
+export const getMedianDifference = (metric: BenchmarkMetric | undefined): number | null => findMedianGroup(metric)?.differenceFromMedian ?? null;
 
 export const BENCHMARK_SIDE_LABEL = { TOP: '상위', BOTTOM: '하위' } as const;
 
