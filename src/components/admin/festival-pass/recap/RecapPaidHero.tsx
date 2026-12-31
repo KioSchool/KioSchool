@@ -2,17 +2,21 @@ import styled from '@emotion/styled';
 import { FESTIVAL_PASS_FEATURE } from '@constants/analytics';
 import PassButton from '@components/admin/festival-pass/common/PassButton';
 import { RECAP_SCENE_MS } from '@constants/festivalPass';
+import usePreloadImages from '@hooks/common/usePreloadImages';
 import useSceneRotation from '@hooks/common/useSceneRotation';
 import { Color, FestivalPassColor } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';
+import NicknameCards from './NicknameCards';
 import RecapTitle from './RecapTitle';
 import SceneDots from './SceneDots';
+import { NICKNAME_CARD_IMAGES, PAID_CARDS_LAYOUT } from './nicknameCardList';
 import { RECAP_SCENES } from './recapScenes';
 
 const TITLE_SIZE = 48;
 
-const Container = styled.section<{ image: string }>`
+const Container = styled.section<{ image?: string }>`
   position: relative;
+  isolation: isolate;
   width: 100%;
   height: 380px;
   box-sizing: border-box;
@@ -20,7 +24,7 @@ const Container = styled.section<{ image: string }>`
   gap: 24px;
   overflow: hidden;
   border-radius: 24px;
-  background: url(${({ image }) => image}) center / cover no-repeat;
+  background: ${FestivalPassColor.DARK} ${({ image }) => (image ? `url(${image})` : 'none')} center / cover no-repeat;
   word-break: keep-all;
   ${colFlex({ justify: 'center', align: 'start' })}
 `;
@@ -38,12 +42,14 @@ interface RecapPaidHeroProps {
 }
 
 function RecapPaidHero({ dayCount, onOpen }: RecapPaidHeroProps) {
-  const { sceneIndex, selectScene, pauseProps } = useSceneRotation(RECAP_SCENES.map(() => RECAP_SCENE_MS));
+  const { sceneIndex, isPaused, selectScene, pauseProps } = useSceneRotation(RECAP_SCENES.map(() => RECAP_SCENE_MS));
   const { type, tone, paidImage, getPaidDescription, paidButtonLabel } = RECAP_SCENES[sceneIndex];
+  usePreloadImages(NICKNAME_CARD_IMAGES);
   const periodLabel = dayCount === 1 ? '하루' : `${dayCount}일`;
 
   return (
     <Container image={paidImage} {...pauseProps}>
+      {type === 'nickname' && <NicknameCards layout={PAID_CARDS_LAYOUT} isPaused={isPaused} />}
       <RecapTitle type={type} size={TITLE_SIZE} />
       <Description isOnLight={tone === 'yellow'}>{getPaidDescription(periodLabel)}</Description>
       <PassButton

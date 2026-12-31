@@ -93,5 +93,6 @@ export const FestivalPassColor = {
   FREE_HEAD: '#e8edf5',
   RECAP_YELLOW: '#ffcd0f',
   RECAP_PINK: '#ff3b7f',
+  RECAP_CARD_YELLOW: '#ffd426',
   GOOD: '#0caf60',
 } as const;
