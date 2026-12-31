@@ -6,7 +6,7 @@ import { Color, FestivalPassColor } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { notifyActionFailure } from '@utils/actionFailure';
 import PassButton from '@components/admin/festival-pass/common/PassButton';
-import PassModal from '@components/admin/festival-pass/common/PassModal';
+import PassModal from '@components/common/modal/PassModal';
 
 const MODAL_WIDTH = 560;
 const NAME_MAX_LENGTH = 50;

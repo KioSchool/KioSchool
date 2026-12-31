@@ -15,6 +15,7 @@ export const superAdminNavData: SideNavCategory[] = [
       { name: '축제 달력', path: stripPrefix(SUPER_ADMIN_ROUTES.FESTIVAL_CALENDAR) },
       { name: '유입 경로 설문', path: stripPrefix(SUPER_ADMIN_ROUTES.ACQUISITION_SURVEY) },
       { name: '후원 클릭 현황', path: stripPrefix(SUPER_ADMIN_ROUTES.DONATION_CLICKS) },
+      { name: '축제 패스 관리', path: stripPrefix(SUPER_ADMIN_ROUTES.FESTIVAL_PASS) },
     ],
   },
   {
