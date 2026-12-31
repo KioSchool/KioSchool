@@ -7,7 +7,6 @@ import { colFlex, rowFlex } from '@styles/flexStyles';
 import { toPercent } from '@utils/festivalPass';
 import { formatCurrency } from '@utils/formatNumber';
 import { getSettlementTotals } from '@utils/settlement';
-import MemberStepper from './MemberStepper';
 
 const Container = styled.aside`
   flex: 1;
@@ -16,11 +15,11 @@ const Container = styled.aside`
   ${colFlex()}
 `;
 
-const Box = styled.div<{ isAccent?: boolean }>`
+const Box = styled.div`
   padding: 24px;
   gap: 10px;
   border-radius: 12px;
-  background: ${({ isAccent }) => (isAccent ? FestivalPassColor.TINT : FestivalPassColor.SURFACE)};
+  background: ${FestivalPassColor.TINT};
   ${colFlex()}
 `;
 
@@ -35,27 +34,22 @@ const Value = styled.strong`
   color: ${FestivalPassColor.TEXT};
 `;
 
-const Divider = styled.hr<{ isAccent?: boolean }>`
+const Divider = styled.hr`
   width: 100%;
   margin: 6px 0;
   border: none;
-  border-top: 1px solid ${({ isAccent }) => (isAccent ? '#ffd9bd' : FestivalPassColor.LINE)};
+  border-top: 1px solid #ffd9bd;
 `;
 
 const Label = styled.strong`
   font-size: 16px;
 `;
 
-const Remaining = styled.strong`
+const Profit = styled.strong`
   color: ${FestivalPassColor.ACCENT_TEXT};
   font-size: 42px;
   line-height: 1.25;
   overflow-wrap: anywhere;
-`;
-
-const Share = styled.strong`
-  color: ${FestivalPassColor.ACCENT_TEXT};
-  font-size: 24px;
 `;
 
 const Caption = styled.span`
@@ -70,48 +64,34 @@ const Notice = styled.div`
   white-space: pre-line;
 `;
 
-function getRemainingCaption(income: number, remaining: number): string | null {
-  if (remaining < 0) return '지출이 수입보다 많아요';
-  return income > 0 ? `수입의 ${toPercent(remaining / income)}%` : null;
+function getProfitCaption(income: number, expense: number): string | null {
+  if (expense === 0) return '지출을 적으면 순수익을 알 수 있어요';
+  if (expense > income) return '지출이 수입보다 많아요';
+  return income > 0 ? `수입의 ${toPercent((income - expense) / income)}%` : null;
 }
 
 interface SettlementSummaryProps {
   orderRevenue: number;
   draft: SettlementInput;
-  isDisabled: boolean;
   notice: ReactNode;
-  onChange: (draft: SettlementInput) => void;
 }
 
-function SettlementSummary({ orderRevenue, draft, isDisabled, notice, onChange }: SettlementSummaryProps) {
-  const { income, expense, remaining, perMember, leftover } = getSettlementTotals(orderRevenue, draft);
+function SettlementSummary({ orderRevenue, draft, notice }: SettlementSummaryProps) {
+  const { income, expense, remaining } = getSettlementTotals(orderRevenue, draft);
 
   return (
     <Container data-pass-feature={FESTIVAL_PASS_FEATURE.SETTLEMENT}>
-      <Box isAccent>
+      <Box>
         <Row>
           수입 <Value>{formatCurrency(income)}</Value>
         </Row>
         <Row>
           지출 <Value>{expense > 0 ? `− ${formatCurrency(expense)}` : formatCurrency(0)}</Value>
         </Row>
-        <Divider isAccent />
-        <Label>남은 돈</Label>
-        <Remaining>{formatCurrency(remaining)}</Remaining>
-        <Caption>{getRemainingCaption(income, remaining)}</Caption>
-      </Box>
-      <Box>
-        <Label>남은 돈을 똑같이 나누면</Label>
-        <Row>
-          나눌 사람
-          <MemberStepper value={draft.memberCount} isDisabled={isDisabled} onChange={(memberCount) => onChange({ ...draft, memberCount })} />
-        </Row>
         <Divider />
-        <Row>
-          <Label>한 명에</Label>
-          <Share>{perMember === null ? '-' : formatCurrency(perMember)}</Share>
-        </Row>
-        {leftover !== null && leftover > 0 && <Caption>나누고 {formatCurrency(leftover)}이 남아요</Caption>}
+        <Label>순수익</Label>
+        <Profit>{formatCurrency(remaining)}</Profit>
+        <Caption>{getProfitCaption(income, expense)}</Caption>
       </Box>
       <Notice role="status">{notice}</Notice>
     </Container>

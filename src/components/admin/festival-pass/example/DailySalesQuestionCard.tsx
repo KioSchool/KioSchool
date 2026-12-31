@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import PassBadge from '@components/admin/festival-pass/common/PassBadge';
 import { Color, FestivalPassColor } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import { getComparedTableCounts } from '@utils/dailySales';
+import { getComparedTableCounts, TABLE_COUNT_GAP } from '@utils/dailySales';
 
 const Container = styled.section`
   padding: 36px;
@@ -95,7 +95,7 @@ function DailySalesQuestionCard({ tableCount }: DailySalesQuestionCardProps) {
           <PassBadge tone="tint">시작하면 보여요</PassBadge>
         </LabelRow>
         <Title>
-          테이블이 하나 더 많은 주점은
+          테이블이 {TABLE_COUNT_GAP}개 더 많은 주점은
           <br />
           하루에 <Accent>얼마를 더</Accent> 팔았을까요?
         </Title>
