@@ -89,7 +89,7 @@ function RefundPolicy() {
         <PageContent>
           <Header>
             <Eyebrow>REFUND</Eyebrow>
-            <Title>환불 규정</Title>
+            <Title>축제 패스 환불 규정</Title>
             <EffectiveDate>시행일 {REFUND_POLICY_EFFECTIVE_DATE}</EffectiveDate>
           </Header>
           <Section>

@@ -120,7 +120,7 @@ export const MARKETING_SEO: MarketingSeoConfig = {
     structuredData: [ORGANIZATION_SCHEMA],
   },
   refundPolicy: {
-    title: '환불 규정 | 키오스쿨',
+    title: '축제 패스 환불 규정 | 키오스쿨',
     description: '축제 패스를 환불받을 수 있는 때와 환불받는 방법을 안내합니다.',
     canonicalUrl: `${URLS.EXTERNAL.KIO_SCHOOL}/refund-policy`,
     ogImageUrl: MARKETING_OG_IMAGE_URL,
