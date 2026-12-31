@@ -6,6 +6,7 @@ import type { Workspace } from '@@types/index';
 import DepositStep from '@components/admin/festival-pass/checkout/DepositStep';
 import ViewPlaceholder from '@components/admin/festival-pass/common/ViewPlaceholder';
 import DepositStatusCard from '@components/admin/festival-pass/unpaid/DepositStatusCard';
+import MissingPassNotice from '@components/admin/festival-pass/unpaid/MissingPassNotice';
 import useDepositPolling from '@hooks/admin/useDepositPolling';
 import useFestivalPassAccess from '@hooks/admin/useFestivalPassAccess';
 import useFestivalPassCheckout from '@hooks/admin/useFestivalPassCheckout';
@@ -13,7 +14,7 @@ import useFestivalPassFetch from '@hooks/admin/useFestivalPassFetch';
 import useFestivalPassRequest from '@hooks/admin/useFestivalPassRequest';
 import { adminUserAtom } from '@jotai/admin/atoms';
 import { getBusinessDate } from '@utils/dashboard';
-import { getFestivalPassOffer, getToday, isWaitingDeposit, pickCurrentFestival } from '@utils/festivalPass';
+import { getFestivalPassOffer, getToday, isFestivalAfterSeason, isWaitingDeposit, pickCurrentFestival } from '@utils/festivalPass';
 import { FESTIVAL_PASS_TAB_PARAM, FestivalPassTab, resolveTab } from '@utils/festivalPassTab';
 import { formatDateToYmd } from '@utils/formatDate';
 import FestivalPassContent from './FestivalPassContent';
@@ -46,6 +47,7 @@ function FestivalPassPanel({ workspace }: FestivalPassPanelProps) {
     return <ViewPlaceholder hasError={festivals.hasError || access === 'error'} onRetry={festivals.refetch} />;
   }
 
+  const expiresOn = festivalPass?.expiresOn ?? null;
   const tab = resolveTab(searchParams.get(FESTIVAL_PASS_TAB_PARAM), festival, today);
   const isUnlocked = access === 'unlocked';
   const offer = getFestivalPassOffer(festivalPass);
@@ -65,10 +67,13 @@ function FestivalPassPanel({ workspace }: FestivalPassPanelProps) {
       tab={tab}
       unpaidOffer={{
         offer,
-        expiresOn: festivalPass?.expiresOn ?? null,
+        expiresOn,
         isOwner,
         depositStatus: festivalPass && request && (
           <DepositStatusCard status={festivalPass.status} request={request} onOpenCheckout={openCheckout} onOpenNameForm={() => setIsNameFormOpen(true)} />
+        ),
+        missingPassNotice: festival && expiresOn && isFestivalAfterSeason(festival, expiresOn) && (
+          <MissingPassNotice workspaceId={workspaceId} festival={festival} expiresOn={expiresOn} today={today} onDatesSaved={festivals.refetch} />
         ),
         onStart: openCheckout,
       }}
