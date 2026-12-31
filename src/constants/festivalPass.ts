@@ -2,6 +2,9 @@ export const FREE_TABLE_COUNT = 30;
 
 export const FESTIVAL_PASS_CONTENT_WIDTH = 1112;
 
+// 주점이 이보다 많으면 막대가 실처럼 가늘어져 이 개수로 줄여 그린다
+export const MAX_RANK_BARS = 60;
+
 // 비교할 주점이 이보다 적으면 서버가 등수만 주고 퍼센트는 주지 않는다
 export const MIN_PEER_COUNT = 10;
 
