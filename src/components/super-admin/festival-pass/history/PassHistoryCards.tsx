@@ -34,8 +34,7 @@ const Line = styled.div`
   ${rowFlex({ justify: 'space-between', align: 'center' })}
 `;
 
-const WorkspaceName = styled.strong`
-  margin-right: 6px;
+const OwnerName = styled.strong`
   color: ${Color.TEXT_STRONG};
   font-size: 16px;
   overflow-wrap: anywhere;
@@ -68,12 +67,12 @@ function PassHistoryCards({ rows, onOpenDialog, onHandled }: PassHistoryCardsPro
         return (
           <Item key={`${row.requestId}-${row.passId}`}>
             <Line>
-              <Note>
-                <WorkspaceName>{row.workspace.name}</WorkspaceName>
-                ID {row.workspace.id}
-              </Note>
+              <OwnerName>{row.ownerName}</OwnerName>
               <PassHistoryBadge status={row.status} />
             </Line>
+            <Note>
+              {row.workspace.name} · ID {row.workspace.id}
+            </Note>
             <Money>{getMoneyLabel(row)}</Money>
             {note && <Note>{note}</Note>}
             <Line>

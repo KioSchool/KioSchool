@@ -19,7 +19,7 @@ function RevokeDialog({ passId, workspaceName, onClose, onDone }: RevokeDialogPr
   return (
     <PassAdminDialog
       title={`${workspaceName}의 발급을 취소할까요?`}
-      description="취소하면 이 주점은 축제 패스를 바로 쓸 수 없게 돼요. 입금이 있었다면 먼저 돌려보내 주세요."
+      description="취소하면 이 계정의 모든 주점에서 축제 패스를 바로 쓸 수 없게 돼요. 입금이 있었다면 먼저 돌려보내 주세요."
       submitLabel="발급 취소하기"
       cancelLabel="닫기"
       canSubmit={reason.trim().length > 0}

@@ -51,7 +51,7 @@ const Sub = styled.div`
   line-height: 1.5;
 `;
 
-const HEADERS = ['처리한 시각', '주점', '통장에 찍힌 이름', '금액', '상태', '처리한 사람', ''];
+const HEADERS = ['처리한 시각', '운영진', '통장에 찍힌 이름', '금액', '상태', '처리한 팀원', ''];
 
 interface PassHistoryTableProps {
   rows: PassHistoryRow[];
@@ -79,8 +79,10 @@ function PassHistoryTable({ rows, onOpenDialog, onHandled }: PassHistoryTablePro
               <Row key={`${row.requestId}-${row.passId}`}>
                 <Cell>{formatHandledAt(row.handledAt)}</Cell>
                 <Cell>
-                  <Main isBold>{row.workspace.name}</Main>
-                  <Sub>ID {row.workspace.id}</Sub>
+                  <Main isBold>{row.ownerName}</Main>
+                  <Sub>
+                    {row.workspace.name} · ID {row.workspace.id}
+                  </Sub>
                 </Cell>
                 <Cell>
                   <Main>{name}</Main>

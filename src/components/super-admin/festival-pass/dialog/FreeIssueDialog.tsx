@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { WorkspaceAdminDetail } from '@@types/index';
 import { PASS_REASON_MAX_LENGTH } from '@constants/festivalPass';
 import useSuperAdminFestivalPass from '@hooks/super-admin/useSuperAdminFestivalPass';
 import useSuperAdminWorkspace from '@hooks/super-admin/useSuperAdminWorkspace';
@@ -13,12 +14,12 @@ interface FreeIssueDialogProps {
   onDone: () => void;
 }
 
-/** 주점 ID를 적고 칸을 벗어나면 주점 이름을 찾아 맞는 주점인지 보여 준다 */
+/** 주점 ID를 적고 칸을 벗어나면 주점과 운영진 이름을 찾아 맞는 주점인지 보여 준다 */
 function FreeIssueDialog({ expiresOn, onClose, onDone }: FreeIssueDialogProps) {
   const { issueFree } = useSuperAdminFestivalPass();
   const { fetchWorkspaceDetail } = useSuperAdminWorkspace();
   const [workspaceId, setWorkspaceId] = useState('');
-  const [workspaceName, setWorkspaceName] = useState<string | null>(null);
+  const [workspace, setWorkspace] = useState<WorkspaceAdminDetail | null>(null);
   const [isMissing, setIsMissing] = useState(false);
   const [reason, setReason] = useState('');
   const lookupIdRef = useRef('');
@@ -26,17 +27,17 @@ function FreeIssueDialog({ expiresOn, onClose, onDone }: FreeIssueDialogProps) {
   const handleIdChange = (value: string) => {
     lookupIdRef.current = '';
     setWorkspaceId(value.replace(/\D/g, ''));
-    setWorkspaceName(null);
+    setWorkspace(null);
     setIsMissing(false);
   };
 
   const handleLookup = () => {
     if (!workspaceId || lookupIdRef.current === workspaceId) return;
     lookupIdRef.current = workspaceId;
-    fetchWorkspaceDetail(Number(workspaceId)).then((workspace) => {
+    fetchWorkspaceDetail(Number(workspaceId)).then((foundWorkspace) => {
       if (lookupIdRef.current !== workspaceId) return;
-      setWorkspaceName(workspace?.name ?? null);
-      setIsMissing(!workspace);
+      setWorkspace(foundWorkspace);
+      setIsMissing(!foundWorkspace);
     });
   };
 
@@ -48,8 +49,8 @@ function FreeIssueDialog({ expiresOn, onClose, onDone }: FreeIssueDialogProps) {
     <PassAdminDialog
       title="무료로 발급"
       submitLabel="발급하기"
-      canSubmit={expiresOn !== null && workspaceName !== null && reason.trim().length > 0}
-      successMessage={`${workspaceName}에 축제 패스를 무료로 발급했어요.`}
+      canSubmit={expiresOn !== null && workspace !== null && reason.trim().length > 0}
+      successMessage={`${workspace?.name}에 축제 패스를 무료로 발급했어요.`}
       failureMessage="축제 패스를 발급하지 못했습니다. 잠시 후 다시 시도해 주세요."
       onSubmit={() => issueFree(Number(workspaceId), reason.trim())}
       onClose={onClose}
@@ -59,7 +60,7 @@ function FreeIssueDialog({ expiresOn, onClose, onDone }: FreeIssueDialogProps) {
         label="주점 ID"
         inputMode="numeric"
         value={workspaceId}
-        suffix={workspaceName ?? undefined}
+        suffix={workspace ? `${workspace.name} · ${workspace.owner.name}` : undefined}
         hint={isMissing ? '주점을 찾지 못했어요. ID를 확인해 주세요.' : undefined}
         onChange={(event) => handleIdChange(event.target.value)}
         onBlur={handleLookup}
