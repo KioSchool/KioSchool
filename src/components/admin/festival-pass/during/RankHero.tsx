@@ -1,8 +1,13 @@
+import styled from '@emotion/styled';
 import type { BenchmarkGroup, BenchmarkMetric } from '@@types/festivalPass';
 import { getMedianDifference, getPercentLabel, toPercent } from '@utils/festivalPass';
 import DarkHero from './DarkHero';
 import HeroAccent from './HeroAccent';
 import HeroFacts, { HeroFact } from './HeroFacts';
+
+const PercentLabel = styled.span`
+  white-space: nowrap;
+`;
 
 interface OrderChange {
   subtitle: string;
@@ -38,9 +43,10 @@ interface RankHeroProps {
 
 function RankHero({ group, orderChangeMetric, dayWord, hasSoldOut, facts }: RankHeroProps) {
   const orderChange = getOrderChange(orderChangeMetric);
-  const peerLabel = group.group === 'ALL_TIME' ? `역대 주점 ${group.workspaceCount}곳` : `${group.workspaceCount}곳`;
+  const isAllTime = group.group === 'ALL_TIME';
+  const peerLabel = isAllTime ? `역대 주점 ${group.workspaceCount}곳` : `${group.workspaceCount}곳`;
   const soldOutLine = hasSoldOut ? null : '품절된 메뉴도 없었어요.';
-  const fallbackLine = `${dayWord} 영업한 주점들과 비교한 순위예요.`;
+  const fallbackLine = `${isAllTime ? '지금까지' : dayWord} 영업한 주점들과 비교한 순위예요.`;
 
   return (
     <DarkHero
@@ -48,7 +54,7 @@ function RankHero({ group, orderChangeMetric, dayWord, hasSoldOut, facts }: Rank
         <span>
           {dayWord} 평균 테이블 매출은
           <br />
-          {peerLabel} 중 <HeroAccent>{group.rank}등</HeroAccent>, {getPercentLabel(group)}예요
+          {peerLabel} 중 <HeroAccent>{group.rank}등</HeroAccent>, <PercentLabel>{getPercentLabel(group)}예요</PercentLabel>
         </span>
       }
       subtitle={orderChange?.subtitle}
