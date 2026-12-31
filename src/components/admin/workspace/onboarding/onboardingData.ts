@@ -22,9 +22,9 @@ export const ONBOARDING_STEP_CARDS: StepCardItem[] = [
   {
     step: ONBOARDING_STEP.PAYMENT,
     stepNumber: 2,
-    title: '계산 방식',
-    description: '‘계산 방식’ 페이지에서 선불과 후불 중 하나를 선택해 저장하면 이 단계가 완료됩니다.',
-    hint: '선택한 방식에 따라 손님 주문 화면과 실시간 주문 화면이 달라집니다. 축제 전까지는 설정 > 계산 방식에서 언제든 바꿀 수 있습니다.',
+    title: '결제 방식',
+    description: '‘결제 방식’ 페이지에서 선불과 후불 중 하나를 선택해 저장하면 이 단계가 완료됩니다.',
+    hint: '선택한 방식에 따라 손님 주문 화면과 실시간 주문 화면이 달라집니다. 축제 전까지는 설정 > 결제 방식에서 언제든 바꿀 수 있습니다.',
   },
   {
     step: ONBOARDING_STEP.TABLES,
@@ -164,8 +164,8 @@ export const PRACTICE_QR_GUIDE = '휴대폰 카메라로 이 QR을 찍어 주문
 
 export const ONBOARDING_HINT_COPY = {
   payment: {
-    title: '계산 방식을 선택해 주세요',
-    description: '선불과 후불 중 하나를 선택하고 ‘저장’ 버튼을 누르면 계산 방식 단계가 완료되고 오픈 준비 화면으로 돌아갑니다.',
+    title: '결제 방식을 선택해 주세요',
+    description: '선불과 후불 중 하나를 선택하고 ‘저장’ 버튼을 누르면 결제 방식 단계가 완료되고 오픈 준비 화면으로 돌아갑니다.',
   },
   qr: {
     title: '테이블 QR을 다운로드해 주세요',

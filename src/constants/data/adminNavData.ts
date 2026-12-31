@@ -61,7 +61,7 @@ export const adminNavData: SideNavCategory[] = [
         path: '/edit',
       },
       {
-        name: '계산 방식',
+        name: '결제 방식',
         path: '/payment',
       },
     ],
