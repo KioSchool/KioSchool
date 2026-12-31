@@ -40,6 +40,7 @@ const Title = styled.h2`
   margin: 0;
   font-size: 34px;
   line-height: 46px;
+  white-space: pre-line;
 `;
 
 const Accent = styled.span`
@@ -71,6 +72,12 @@ function getOpening(festival: Festival | null, today: string): string {
   return daysLeft === 1 ? '축제까지 하루' : `축제까지 ${daysLeft}일`;
 }
 
+function getDoneTitle(festival: Festival | null, today: string): string {
+  if (!festival || festival.phase === 'ENDED') return '다음 축제 준비를\n미리 마쳤어요';
+  if (festival.phase === 'ONGOING') return '오늘 영업 준비가\n모두 끝났어요';
+  return `${getOpening(festival, today)},\n준비가 끝났어요`;
+}
+
 interface PrepHeroProps {
   festival: Festival | null;
   today: string;
@@ -85,19 +92,17 @@ function PrepHero({ festival, today, taskCount, similarSales, children }: PrepHe
       <Main>
         <BadgeRow>
           <PassBadge>축제 패스</PassBadge>
-          {taskCount > 0 ? `할 일 ${taskCount}개 남음` : '할 일을 모두 마쳤어요'}
+          {taskCount > 0 && `할 일 ${taskCount}개 남음`}
         </BadgeRow>
-        <Title>
-          {getOpening(festival, today)},
-          <br />
-          {taskCount > 0 ? (
-            <span>
-              <Accent>{COUNT_WORDS[taskCount]} 가지</Accent>만 확인해 주세요
-            </span>
-          ) : (
-            '준비가 끝났어요'
-          )}
-        </Title>
+        {taskCount > 0 ? (
+          <Title>
+            {getOpening(festival, today)},
+            <br />
+            <Accent>{COUNT_WORDS[taskCount]} 가지</Accent>만 확인해 주세요
+          </Title>
+        ) : (
+          <Title>{getDoneTitle(festival, today)}</Title>
+        )}
         {similarSales && (
           <SalesBox>
             테이블 개수가 비슷한 주점의 하루 매출
