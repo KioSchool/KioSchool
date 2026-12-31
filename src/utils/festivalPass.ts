@@ -10,7 +10,7 @@ const PERCENT = 100;
 const SPRING_LAST_MONTH = 8;
 const MONTHS_PER_SEASON = 6;
 
-const DAY_ORDINALS = ['첫날', '둘째 날', '셋째 날', '넷째 날', '다섯째 날', '여섯째 날', '일곱째 날'];
+export const DAY_ORDINALS = ['첫날', '둘째 날', '셋째 날', '넷째 날', '다섯째 날', '여섯째 날', '일곱째 날'];
 const LAST_DAY_LABEL = '마지막 날';
 
 export const getToday = (): string => formatDateToYmd(getBusinessDate());
