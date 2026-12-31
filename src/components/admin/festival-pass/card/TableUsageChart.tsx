@@ -5,8 +5,8 @@ import { colFlex, rowFlex } from '@styles/flexStyles';
 import { formatAxisClock } from '@utils/festivalPassTime';
 
 const PERCENT = 100;
-// 칸이 많으면 '8시 반' 글자가 겹쳐서 정각만 적는다
-const MAX_LABELED_SLOTS = 12;
+// 이보다 많으면 '10시 반' 같은 글자가 겹쳐서 정각만 적는다
+const MAX_LABELED_SLOTS = 17;
 
 const Container = styled.div`
   flex: 1;
