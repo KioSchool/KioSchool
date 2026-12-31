@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import type { BenchmarkMetric } from '@@types/festivalPass';
 import useFestivalPassFetch from '@hooks/admin/useFestivalPassFetch';
-import { findGroup, findMetric, getPercentLabel } from '@utils/festivalPass';
+import { findGroup, findMetric, getPercentLabel, isAloneOnDay } from '@utils/festivalPass';
 
 const Cell = styled.td`
   font-size: 15px;
@@ -10,6 +10,7 @@ const Cell = styled.td`
 function getRankLabel(metrics: BenchmarkMetric[]): string {
   const group = findGroup(findMetric(metrics, 'REVENUE_PER_USED_TABLE'), 'SAME_DAY');
   if (!group) return '비교할 주점이 적어요';
+  if (isAloneOnDay(group)) return '비교할 주점이 없어요';
   return [`${group.workspaceCount}곳 중 ${group.rank}등`, getPercentLabel(group)].filter(Boolean).join(' · ');
 }
 
