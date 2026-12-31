@@ -53,6 +53,9 @@ export function getFestivalPassOffer(pass: FestivalPass | undefined): FestivalPa
 const isInSeasonOnSale = (date: string, expiresOn: string | null | undefined): boolean =>
   !!expiresOn && date <= expiresOn && date > formatDateToYmd(subMonths(parseISO(expiresOn), MONTHS_PER_SEASON));
 
+/** 지금 파는 패스를 사도 열리지 않는, 시즌이 끝난 뒤의 축제인지 */
+export const isFestivalAfterSeason = (festival: Festival, expiresOn: string): boolean => !festival.unlocked && festival.startDate > expiresOn;
+
 /**
  * 지금 볼 축제 하나를 고른다. 열리는 중, 다음 축제, 끝난 축제 순서다.
  * 끝난 축제는 이미 열려 있거나 지금 파는 패스로 열 수 있을 때만 보여 준다.

@@ -1,13 +1,12 @@
+import { ReactNode } from 'react';
 import styled from '@emotion/styled';
 import { match } from 'ts-pattern';
 import { HERO_FIRST_SCENE_MS, HERO_INFO_STEP_MS } from '@constants/festivalPass';
 import useSceneRotation from '@hooks/common/useSceneRotation';
 import { FestivalPassColor } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
-import type { FestivalPassOffer } from '@utils/festivalPass';
 import PassBadge from '@components/admin/festival-pass/common/PassBadge';
 import DailySalesTeaser from './DailySalesTeaser';
-import HeroOffer from './HeroOffer';
 import HeroSceneTabs from './HeroSceneTabs';
 import HeroTitle from './HeroTitle';
 import InfoTiles from './InfoTiles';
@@ -56,13 +55,10 @@ interface UnpaidHeroProps {
   story: HeroStory;
   dayWord: string;
   infoSteps: InfoTileStep[];
-  offer: FestivalPassOffer | null;
-  isOwner: boolean;
-  note?: string;
-  onStart: () => void;
+  children: ReactNode;
 }
 
-function UnpaidHero({ story, dayWord, infoSteps, offer, isOwner, note, onStart }: UnpaidHeroProps) {
+function UnpaidHero({ story, dayWord, infoSteps, children }: UnpaidHeroProps) {
   const infoSceneMs = infoSteps.length * HERO_INFO_STEP_MS;
   const { sceneIndex, isPaused, isMotionReduced, selectScene, pauseProps } = useSceneRotation([HERO_FIRST_SCENE_MS, infoSceneMs]);
   const storyCopy = getHeroCopy(story, dayWord);
@@ -85,7 +81,7 @@ function UnpaidHero({ story, dayWord, infoSteps, offer, isOwner, note, onStart }
         <PassBadge>축제 패스</PassBadge>
         <HeroTitle lines={copy.titleLines} />
         <Description>{copy.descriptionLines.join('\n')}</Description>
-        <HeroOffer offer={offer} isOwner={isOwner} note={note} onStart={onStart} />
+        {children}
       </Main>
       <Visual>{sceneIndex === 0 ? storyVisual : <InfoTiles steps={infoSteps} isPaused={isPaused || isMotionReduced} />}</Visual>
       <HeroSceneTabs

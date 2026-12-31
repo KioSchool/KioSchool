@@ -7,6 +7,7 @@ export const MIN_PEER_COUNT = 10;
 
 export const PASS_REASON_MAX_LENGTH = 200;
 
+export const FESTIVAL_DATE_POPOVER_WIDTH = 372;
 export const MAX_OPERATING_DAYS = 7;
 export const OPERATING_DAYS_RANGE = 120;
 
