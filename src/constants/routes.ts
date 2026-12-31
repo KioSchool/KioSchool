@@ -67,6 +67,8 @@ export const SUPER_ADMIN_ROUTES = {
   MAIL_CAMPAIGN_DETAIL: '/super-admin/mail/campaigns/:campaignId',
   ACQUISITION_SURVEY: '/super-admin/acquisition-survey',
   DONATION_CLICKS: '/super-admin/donation-clicks',
+  // 디스코드 입금 알림이 이 주소로 연결한다
+  FESTIVAL_PASS: '/super-admin/festival-pass',
 } as const;
 
 export const TEST_ROUTES = {
