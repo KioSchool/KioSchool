@@ -17,6 +17,9 @@ const EMOTION_SERVER_ALIASES = [
   },
 ];
 
+// browser 필드가 가리키는 UMD 파일은 Vite 8에서 default import가 컴포넌트가 아닌 모듈 객체가 되어 달력을 열 때 화면이 죽는다
+const DATE_PICKER_ALIAS = { find: /^react-datepicker$/, replacement: path.resolve(__dirname, 'node_modules/react-datepicker/dist/es/index.js') };
+
 const API_PROXY_TARGET = process.env.API_PROXY_TARGET ?? 'http://localhost:8080';
 
 const PREVIEW_PROXY_PREFIXES = ['/api'];
@@ -53,7 +56,7 @@ function restorePreviewProxyUrl(): Plugin {
 
 export default defineConfig({
   resolve: {
-    alias: EMOTION_SERVER_ALIASES,
+    alias: [...EMOTION_SERVER_ALIASES, DATE_PICKER_ALIAS],
   },
   plugins: [
     react(),
