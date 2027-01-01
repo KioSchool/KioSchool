@@ -39,6 +39,7 @@ import {
   AdminTotalOrder,
   AdminWorkspace,
   AdminWorkspaceEdit,
+  AdminWorkspaceGate,
   Contact,
   Demo,
   Home,
@@ -156,15 +157,17 @@ function App() {
               <Route path={ADMIN_ROUTES.HOME} element={<AdminHome />} />
               <Route path={ADMIN_ROUTES.REGISTER_ACCOUNT} element={<AdminAccount />} />
               <Route path={ADMIN_ROUTES.WORKSPACE} element={<AdminWorkspace />} />
-              <Route path={ADMIN_ROUTES.WORKSPACE_EDIT} element={<AdminWorkspaceEdit />} />
-              <Route path={ADMIN_ROUTES.ORDER_REALTIME} element={<AdminOrderRealtime />} />
-              <Route path={ADMIN_ROUTES.ORDER_STATISTICS} element={<AdminOrderStatistics />} />
-              <Route path={ADMIN_ROUTES.TABLE_REALTIME} element={<AdminTableRealtime />} />
-              <Route path={ADMIN_ROUTES.ORDER_TIMELINE} element={<AdminOrderTimeline />} />
-              <Route path={ADMIN_ROUTES.TOTAL_ORDER} element={<AdminTotalOrder />} />
-              <Route path={ADMIN_ROUTES.PRODUCTS} element={<AdminProduct />} />
-              <Route path={ADMIN_ROUTES.PRODUCTS_CATEGORIES} element={<AdminProductCategories />} />
-              <Route path={ADMIN_ROUTES.WORKSPACE_PAYMENT_MODE} element={<AdminPaymentMode />} />
+              <Route element={<AdminWorkspaceGate />}>
+                <Route path={ADMIN_ROUTES.WORKSPACE_EDIT} element={<AdminWorkspaceEdit />} />
+                <Route path={ADMIN_ROUTES.ORDER_REALTIME} element={<AdminOrderRealtime />} />
+                <Route path={ADMIN_ROUTES.ORDER_STATISTICS} element={<AdminOrderStatistics />} />
+                <Route path={ADMIN_ROUTES.TABLE_REALTIME} element={<AdminTableRealtime />} />
+                <Route path={ADMIN_ROUTES.ORDER_TIMELINE} element={<AdminOrderTimeline />} />
+                <Route path={ADMIN_ROUTES.TOTAL_ORDER} element={<AdminTotalOrder />} />
+                <Route path={ADMIN_ROUTES.PRODUCTS} element={<AdminProduct />} />
+                <Route path={ADMIN_ROUTES.PRODUCTS_CATEGORIES} element={<AdminProductCategories />} />
+                <Route path={ADMIN_ROUTES.WORKSPACE_PAYMENT_MODE} element={<AdminPaymentMode />} />
+              </Route>
             </Route>
 
             <Route path={TEST_ROUTES.SENTRY_TEST} element={<SentryTestPage />} />

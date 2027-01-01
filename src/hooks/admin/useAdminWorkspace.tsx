@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router-dom';
-import { useSetAtom } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import useApi from '@hooks/useApi';
 import { FocalPoint, Workspace } from '@@types/index';
-import { adminTablesAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
+import { adminLoadedWorkspaceAtom, adminTablesAtom, adminUserAtom, adminWorkspaceAtom } from '@jotai/admin/atoms';
 import { ADMIN_ROUTES, getAdminWorkspacePath } from '@constants/routes';
 import { API_ERROR_CODES } from '@constants/errorCodes';
 import { isApiErrorCode } from '@utils/apiError';
@@ -12,7 +12,9 @@ const INVALID_WORKSPACE_ALERT_MESSAGE = '접근할 수 없는 워크스페이스
 
 function useAdminWorkspace() {
   const { adminApi } = useApi();
+  const user = useAtomValue(adminUserAtom);
   const setAdminWorkspace = useSetAtom(adminWorkspaceAtom);
+  const setLoadedWorkspace = useSetAtom(adminLoadedWorkspaceAtom);
   const setAdminTables = useSetAtom(adminTablesAtom);
 
   const navigate = useNavigate();
@@ -37,6 +39,7 @@ function useAdminWorkspace() {
       .get<Workspace>('/workspace', { params: { workspaceId } })
       .then((res) => {
         setAdminWorkspace(res.data);
+        setLoadedWorkspace({ userId: user.id, workspaceId: res.data.id });
         return res.data;
       })
       .catch((error) => {
