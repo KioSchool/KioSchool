@@ -59,6 +59,7 @@ import {
   SuperAdminDonationClicks,
   SuperAdminEmailDomainList,
   SuperAdminFestivalCalendar,
+  SuperAdminFestivalPass,
   SuperAdminInquiryDetail,
   SuperAdminInquiryList,
   SuperAdminMailCampaignDetail,
@@ -147,6 +148,7 @@ function App() {
           <Route path={SUPER_ADMIN_ROUTES.MAIL_DETAIL} element={<SuperAdminMailDetail />} />
           <Route path={SUPER_ADMIN_ROUTES.ACQUISITION_SURVEY} element={<SuperAdminAcquisitionSurvey />} />
           <Route path={SUPER_ADMIN_ROUTES.DONATION_CLICKS} element={<SuperAdminDonationClicks />} />
+          <Route path={SUPER_ADMIN_ROUTES.FESTIVAL_PASS} element={<SuperAdminFestivalPass />} />
 
           <Route path={USER_ROUTES.LOGIN} element={<Login />} />
           <Route path={ADMIN_ROUTES.MY_INFO} element={<AdminMyInfo />} />

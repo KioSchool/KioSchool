@@ -40,6 +40,7 @@ export const SuperAdminEmailDomainList = lazyWithPreload(() => import('@pages/su
 export const SuperAdminBank = lazyWithPreload(() => import('@pages/super-admin/SuperAdminBank'));
 export const SuperAdminOrders = lazyWithPreload(() => import('@pages/super-admin/SuperAdminOrders'));
 export const SuperAdminFestivalCalendar = lazyWithPreload(() => import('@pages/super-admin/SuperAdminFestivalCalendar'));
+export const SuperAdminFestivalPass = lazyWithPreload(() => import('@pages/super-admin/SuperAdminFestivalPass'));
 export const SuperAdminCache = lazyWithPreload(() => import('@pages/super-admin/SuperAdminCache'));
 export const SuperAdminInquiryList = lazyWithPreload(() => import('@pages/super-admin/SuperAdminInquiryList'));
 export const SuperAdminInquiryDetail = lazyWithPreload(() => import('@pages/super-admin/SuperAdminInquiryDetail'));
@@ -93,6 +94,7 @@ const SUPER_ADMIN_PAGES: PreloadablePage[] = [
   SuperAdminBank,
   SuperAdminOrders,
   SuperAdminFestivalCalendar,
+  SuperAdminFestivalPass,
   SuperAdminCache,
   SuperAdminInquiryList,
   SuperAdminInquiryDetail,
