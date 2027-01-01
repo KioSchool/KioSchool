@@ -6,6 +6,7 @@ export const Home = lazyWithPreload(() => import('@pages/user/home/Home'));
 export const Info = lazyWithPreload(() => import('@pages/user/info/Info'));
 export const Contact = lazyWithPreload(() => import('@pages/user/contact/Contact'));
 export const Privacy = lazyWithPreload(() => import('@pages/user/privacy/Privacy'));
+export const RefundPolicy = lazyWithPreload(() => import('@pages/user/refund-policy/RefundPolicy'));
 export const Demo = lazyWithPreload(() => import('@pages/user/demo/Demo'));
 export const MailUnsubscribe = lazyWithPreload(() => import('@pages/user/mail/MailUnsubscribe'));
 
@@ -56,6 +57,7 @@ const PRERENDERED_PAGES: Record<PrerenderRoute, PreloadablePage> = {
   [USER_ROUTES.HOME]: Home,
   [USER_ROUTES.INFO]: Info,
   [USER_ROUTES.PRIVACY]: Privacy,
+  [USER_ROUTES.REFUND_POLICY]: RefundPolicy,
   [USER_ROUTES.DEMO]: Demo,
 };
 

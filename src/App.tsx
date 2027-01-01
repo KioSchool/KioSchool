@@ -48,6 +48,7 @@ import {
   Login,
   MailUnsubscribe,
   Privacy,
+  RefundPolicy,
   Register,
   ResetPassword,
   SentryTestPage,
@@ -112,6 +113,7 @@ function App() {
           <Route path={USER_ROUTES.INFO} element={<Info />} />
           <Route path={USER_ROUTES.CONTACT} element={<Contact />} />
           <Route path={USER_ROUTES.PRIVACY} element={<Privacy />} />
+          <Route path={USER_ROUTES.REFUND_POLICY} element={<RefundPolicy />} />
           <Route path={USER_ROUTES.DEMO} element={<Demo />} />
           <Route path={USER_ROUTES.MAIL_UNSUBSCRIBE} element={<MailUnsubscribe />} />
 

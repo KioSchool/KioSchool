@@ -93,7 +93,7 @@ const SERVICE_SCHEMA: MarketingServiceSchema = {
   url: `${URLS.EXTERNAL.KIO_SCHOOL}/info`,
 };
 
-export type MarketingSeoKey = 'home' | 'info' | 'privacy' | 'demo';
+export type MarketingSeoKey = 'home' | 'info' | 'privacy' | 'refundPolicy' | 'demo';
 
 type MarketingSeoConfig = Record<MarketingSeoKey, MarketingSeoConfigEntry>;
 
@@ -119,6 +119,13 @@ export const MARKETING_SEO: MarketingSeoConfig = {
     ogImageUrl: MARKETING_OG_IMAGE_URL,
     structuredData: [ORGANIZATION_SCHEMA],
   },
+  refundPolicy: {
+    title: '축제 패스 환불 규정 | 키오스쿨',
+    description: '축제 패스를 환불받을 수 있는 때와 환불받는 방법을 안내합니다.',
+    canonicalUrl: `${URLS.EXTERNAL.KIO_SCHOOL}/refund-policy`,
+    ogImageUrl: MARKETING_OG_IMAGE_URL,
+    structuredData: [ORGANIZATION_SCHEMA],
+  },
   demo: {
     title: '1분 체험 | 키오스쿨',
     description: '7번 테이블 손님 한 팀을 받으며 키오스쿨의 주문 흐름을 직접 눌러 보세요. 가입 없이 1분이면 끝나고, 실제 주문이나 송금은 발생하지 않습니다.',
@@ -131,6 +138,7 @@ export const MARKETING_SEO: MarketingSeoConfig = {
 const MARKETING_SEO_KEY_BY_PATHNAME: Record<string, MarketingSeoKey> = {
   '/info': 'info',
   '/privacy': 'privacy',
+  '/refund-policy': 'refundPolicy',
   '/demo': 'demo',
 };
 

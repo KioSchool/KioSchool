@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import NewCommonButton from '@components/common/button/NewCommonButton';
 import CustomCheckbox from '@components/common/checkbox/CustomCheckbox';
 import NewAppInput from '@components/common/input/NewAppInput';
@@ -11,6 +11,7 @@ import useTurnstile from '@hooks/user/useTurnstile';
 import type { CreateInquiryResponse } from '@@types/inquiry';
 import { getApiErrorMessage, isApiErrorCode } from '@utils/apiError';
 import { trackEvent } from '@utils/analytics';
+import { clearInquiryDraft, readInquiryDraft } from '@utils/inquiryDraft';
 import { GA_EVENT } from '@constants/analytics';
 import { API_ERROR_CODES } from '@constants/errorCodes';
 import { CaptchaFailureReason, getCaptchaFailureReason } from '@utils/turnstile';
@@ -37,9 +38,10 @@ const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 function ContactInquiryForm() {
   const { createInquiry } = useInquiry();
   const { slotRef: captchaSlotRef, getToken: getCaptchaToken, isInteractionRequired: isCaptchaInteractionRequired } = useTurnstile(TURNSTILE_SITE_KEY);
-  const [title, setTitle] = useState('');
+  const [draft] = useState(readInquiryDraft);
+  const [title, setTitle] = useState(draft?.title ?? '');
   const [content, setContent] = useState('');
-  const [replyEmail, setReplyEmail] = useState('');
+  const [replyEmail, setReplyEmail] = useState(draft?.replyEmail ?? '');
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const [captchaFailureReason, setCaptchaFailureReason] = useState<CaptchaFailureReason | null>(null);
@@ -47,6 +49,8 @@ function ContactInquiryForm() {
   const [imageError, setImageError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<CreateInquiryResponse | null>(null);
+
+  useEffect(clearInquiryDraft, []);
 
   const validateForm = () => {
     if (!title.trim()) return '문의 제목을 입력해 주세요.';
@@ -165,7 +169,7 @@ function ContactInquiryForm() {
           value={content}
           onChange={(event) => setContent(event.target.value)}
           maxLength={INQUIRY_CONTENT_MAX_LENGTH}
-          placeholder="발생한 상황과 확인이 필요한 내용을 자세히 적어 주세요"
+          placeholder={draft?.contentPlaceholder ?? '발생한 상황과 확인이 필요한 내용을 자세히 적어 주세요'}
           required
         />
         <CharacterCountRow>
