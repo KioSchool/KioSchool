@@ -14,6 +14,7 @@ import RefreshSpinIcon from '@components/common/refresh/RefreshSpinIcon';
 import HourlySalesChart from '@components/admin/order/statistic/HourlySalesChart';
 import PopularProductsSection from '@components/admin/order/statistic/PopularProductsSection';
 import PaymentMethodRatioSection from '@components/admin/order/statistic/PaymentMethodRatioSection';
+import FestivalPassBanner from '@components/admin/festival-pass/layout/FestivalPassBanner';
 import InsightCard from '@components/admin/workspace/dashboard/InsightCard';
 import ShareCardModal from '@components/admin/insight/ShareCardModal';
 import { ORDER_STATISTICS_SUMMARY_CARD_HEIGHT } from '@constants/layout';
@@ -119,6 +120,7 @@ function AdminOrderStatistics() {
   return (
     <AppContainer useFlex={colFlex({ justify: 'start', align: 'center' })} customWidth={'1200px'}>
       <Container>
+        {String(workspace.id) === workspaceId && <FestivalPassBanner workspace={workspace} />}
         <FilterContainer>
           <CustomSelect value={dateLabel} triggerLabel={dateLabel} highlightOnSelect={true} width="160px">
             <CustomDatePicker mode="single" selectedDate={selectedDate} onDateChange={setSelectedDate} />

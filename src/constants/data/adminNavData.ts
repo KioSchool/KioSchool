@@ -54,6 +54,16 @@ export const adminNavData: SideNavCategory[] = [
     ],
   },
   {
+    category: '리포트',
+    requiresFestivalPassApi: true,
+    items: [
+      {
+        name: '축제 패스',
+        path: '/festival-pass',
+      },
+    ],
+  },
+  {
     category: '설정',
     items: [
       {

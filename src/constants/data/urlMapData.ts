@@ -30,6 +30,7 @@ export const ROUTES_PATH_KR_MAP = {
   [ADMIN_ROUTES.TOTAL_ORDER]: '전체 주문 조회',
   [ADMIN_ROUTES.PRODUCTS]: '상품 관리',
   [ADMIN_ROUTES.PRODUCTS_CATEGORIES]: '카테고리 관리',
+  [ADMIN_ROUTES.FESTIVAL_PASS]: '축제 패스',
 
   [SUPER_ADMIN_ROUTES.WORKSPACE]: '워크스페이스 관리',
   [SUPER_ADMIN_ROUTES.USER]: '사용자 관리',

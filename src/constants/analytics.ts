@@ -38,6 +38,13 @@ export const GA_EVENT = {
   DEMO_ACTION: 'demo_action',
   DEMO_LEAVE: 'demo_leave',
   DEMO_COMPLETE: 'demo_complete',
+  FESTIVAL_PASS_ENTRY_VIEW: 'festival_pass_entry_view',
+  FESTIVAL_PASS_VIEW: 'festival_pass_view',
+  FESTIVAL_PASS_CHECKOUT_OPEN: 'festival_pass_checkout_open',
+  FESTIVAL_PASS_PAY_METHOD_SELECT: 'festival_pass_pay_method_select',
+  FESTIVAL_PASS_DEPOSIT_REPORT: 'festival_pass_deposit_report',
+  FESTIVAL_PASS_ISSUED_VIEW: 'festival_pass_issued_view',
+  FESTIVAL_PASS_FEATURE_USE: 'festival_pass_feature_use',
 } as const;
 
 export type GaEventName = typeof GA_EVENT[keyof typeof GA_EVENT];
@@ -94,3 +101,26 @@ export const DEMO_ENTRY = {
 } as const;
 
 export type DemoEntry = typeof DEMO_ENTRY[keyof typeof DEMO_ENTRY];
+
+/** 축제 패스 결제 창을 연 곳. 서버가 이 값으로 구매 경로를 센다. 30자까지 저장된다 */
+export const FESTIVAL_PASS_LOCATION = {
+  FESTIVAL_PASS_PAGE: 'festival_pass_page',
+  TABLE_LIMIT: 'table_limit',
+  STATISTICS_BANNER: 'statistics_banner',
+} as const;
+
+export type FestivalPassLocation = typeof FESTIVAL_PASS_LOCATION[keyof typeof FESTIVAL_PASS_LOCATION];
+
+/** 산 뒤에 쓴 기능. 화면 요소의 `data-pass-feature`에 달고 `festival_pass_feature_use`의 `feature`에 싣는다 */
+export const FESTIVAL_PASS_FEATURE = {
+  PREP_HOURS: 'prep_hours',
+  TABLE_COUNT: 'table_count',
+  SET_MENU: 'set_menu',
+  MENU_ADD: 'menu_add',
+  MENU_PRICE: 'menu_price',
+  SETTLEMENT: 'settlement',
+  SETTLEMENT_EXPORT: 'settlement_export',
+  RECAP: 'recap',
+} as const;
+
+export type FestivalPassFeature = typeof FESTIVAL_PASS_FEATURE[keyof typeof FESTIVAL_PASS_FEATURE];

@@ -1,4 +1,5 @@
 import { Location } from 'react-router-dom';
+import type { FestivalPass } from './festivalPass';
 
 export interface Order {
   tableNumber: number;
@@ -312,6 +313,8 @@ export interface User {
   updatedAt: string;
   // 동의 기능 전에 가입해 개인정보 동의 기록이 없는 계정. 이 값을 모르는 예전 API는 보내지 않는다
   privacyConsentRequired?: boolean;
+  // 이 값을 모르는 예전 API는 보내지 않는다. 없으면 축제 패스 화면을 열지 않는다
+  festivalPass?: FestivalPass;
 }
 
 export interface Account {
@@ -451,6 +454,9 @@ export interface DailyStatistics {
   popularProducts: PopularProducts;
   isRealTime: boolean;
   lastUpdated: string;
+  // 예전 API는 보내지 않는다
+  firstOrderAt?: string | null;
+  lastOrderAt?: string | null;
 }
 
 // Super Admin 전용 타입

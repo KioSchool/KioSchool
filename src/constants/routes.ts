@@ -1,4 +1,5 @@
 import { UserAccountFilter } from '@@types/index';
+import type { FestivalPassLocation } from '@constants/analytics';
 
 export const USER_ROUTES = {
   HOME: '/',
@@ -40,6 +41,8 @@ export const ADMIN_ROUTES = {
 
   PRODUCTS: '/admin/workspace/:workspaceId/products',
   PRODUCTS_CATEGORIES: '/admin/workspace/:workspaceId/products/categories',
+
+  FESTIVAL_PASS: '/admin/workspace/:workspaceId/festival-pass',
 } as const;
 
 export const SUPER_ADMIN_ROUTES = {
@@ -89,6 +92,31 @@ export const getAdminProductsPath = (workspaceId: string | number) => `/admin/wo
 export const getAdminTableRealtimePath = (workspaceId: string | number) => `/admin/workspace/${workspaceId}/table/realtime`;
 
 export const getAdminOrderRealtimePath = (workspaceId: string | number) => `/admin/workspace/${workspaceId}/order/realtime`;
+
+export const PRODUCT_EDITOR_PARAM = 'add';
+
+export const PRODUCT_EDITOR_VALUE = {
+  SINGLE: 'single',
+  SET: 'set',
+} as const;
+
+export type ProductEditorValue = typeof PRODUCT_EDITOR_VALUE[keyof typeof PRODUCT_EDITOR_VALUE];
+
+export const getAdminProductAddPath = (workspaceId: string | number, value: ProductEditorValue) =>
+  `${getAdminProductsPath(workspaceId)}?${PRODUCT_EDITOR_PARAM}=${value}`;
+
+export const FESTIVAL_PASS_CHECKOUT_PARAM = 'checkout';
+
+export const FESTIVAL_PASS_FROM_PARAM = 'from';
+
+export const getAdminFestivalPassPath = (workspaceId: string | number) => `/admin/workspace/${workspaceId}/festival-pass`;
+
+/** 이 주소로 들어와 결제하면 결제 창을 연 곳에 location이 남는다 */
+export const getAdminFestivalPassPathFrom = (workspaceId: string | number, location: FestivalPassLocation) =>
+  `${getAdminFestivalPassPath(workspaceId)}?${FESTIVAL_PASS_FROM_PARAM}=${location}`;
+
+export const getAdminFestivalPassCheckoutPath = (workspaceId: string | number, location: FestivalPassLocation) =>
+  `${getAdminFestivalPassPath(workspaceId)}?${FESTIVAL_PASS_CHECKOUT_PARAM}=${location}`;
 
 export function getSuperAdminWorkspacePath(query: { keyword: string }): string {
   return `${SUPER_ADMIN_ROUTES.WORKSPACE}?name=${encodeURIComponent(query.keyword)}`;
