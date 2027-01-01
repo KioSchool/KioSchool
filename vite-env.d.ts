@@ -3,7 +3,6 @@ interface ImportMetaEnv {
   readonly VITE_API_BASE_URL: string;
   readonly VITE_WS_URL: string;
   readonly VITE_GA_ID: string;
-  readonly VITE_INSIGHT_CARD_ENABLED?: string;
   readonly VITE_TURNSTILE_SITE_KEY?: string;
   readonly VITE_DEPLOY_BRANCH?: string;
 }

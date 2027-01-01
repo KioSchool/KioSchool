@@ -104,7 +104,6 @@ http://localhost:3000/order?workspaceId=<주점 ID>&tableNo=<테이블 번호>&t
 | `VITE_API_BASE_URL` | API 주소 |
 | `VITE_WS_URL` | 실시간 주문 WebSocket(SockJS) 주소 |
 | `VITE_GA_ID` | Google Analytics 측정 ID. 비워 두면 GA를 불러오지 않는다 |
-| `VITE_INSIGHT_CARD_ENABLED` | 운영진 대시보드·주문 통계의 인사이트 카드 표시 여부 |
 | `VITE_TURNSTILE_SITE_KEY` | 문의 폼 봇 차단(Cloudflare Turnstile) 사이트 키 |
 
 ### 빌드 결과 확인
