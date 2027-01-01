@@ -167,6 +167,19 @@ export const datePickerStyles = css`
     color: ${Color.DISABLED_GREY} !important;
   }
 
+  /* 고를 수 없는 날짜 */
+  .react-datepicker__day--disabled {
+    color: ${Color.DISABLED_GREY} !important;
+
+    &:hover {
+      color: ${Color.DISABLED_GREY} !important;
+    }
+
+    &:hover::before {
+      display: none;
+    }
+  }
+
   /* 다른 월의 범위 내 날짜 텍스트 색상 */
   .react-datepicker__day--outside-month.react-datepicker__day--in-range,
   .react-datepicker__day--outside-month.react-datepicker__day--in-selecting-range {

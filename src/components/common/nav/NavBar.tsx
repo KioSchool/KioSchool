@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import styled from '@emotion/styled';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { useAtom } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { RiMenuFill } from '@remixicon/react';
 import { rowFlex } from '@styles/flexStyles';
 import { mobileMediaQuery } from '@styles/globalStyles';
 import { navBarLabelStyle } from '@styles/navBarStyles';
 import { expandButtonStyle } from '@styles/buttonStyles';
 import { USER_ROUTES } from '@constants/routes';
+import { adminUserAtom } from '@jotai/admin/atoms';
+import { isFestivalPassOpen } from '@utils/festivalPassStatus';
 import { sideNavIsOpenAtom } from '@jotai/atoms';
 import { adminNavData } from '@constants/data/adminNavData';
 import { superAdminNavData } from '@constants/data/superAdminNavData';
@@ -99,6 +101,7 @@ function NavBar({ useBackground = false }: NavBarProps) {
   const location = useLocation();
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const [isSideNavOpen, setIsSideNavOpen] = useAtom(sideNavIsOpenAtom);
+  const user = useAtomValue(adminUserAtom);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const isSuperAdmin = location.pathname.startsWith('/super-admin');
@@ -107,7 +110,10 @@ function NavBar({ useBackground = false }: NavBarProps) {
 
   const sideNavConfig = isSuperAdmin
     ? { navData: superAdminNavData, pathPrefix: '/super-admin' }
-    : { navData: adminNavData, pathPrefix: `/admin/workspace/${workspaceId}` };
+    : {
+        navData: adminNavData.filter(({ requiresFestivalPassApi }) => !requiresFestivalPassApi || isFestivalPassOpen(user)),
+        pathPrefix: `/admin/workspace/${workspaceId}`,
+      };
 
   const handleHamburgerClick = () => {
     setIsSideNavOpen((prev) => !prev);

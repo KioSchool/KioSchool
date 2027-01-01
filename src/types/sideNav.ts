@@ -6,4 +6,5 @@ export interface SideNavItem {
 export interface SideNavCategory {
   category: string;
   items: SideNavItem[];
+  requiresFestivalPassApi?: true;
 }

@@ -1,0 +1,64 @@
+import styled from '@emotion/styled';
+import PassBadge from '@components/admin/festival-pass/common/PassBadge';
+import HeroOffer from '@components/admin/festival-pass/unpaid/HeroOffer';
+import { RECAP_SCENE_MS } from '@constants/festivalPass';
+import useSceneRotation from '@hooks/common/useSceneRotation';
+import { Color, FestivalPassColor } from '@resources/colors';
+import { colFlex } from '@styles/flexStyles';
+import type { FestivalPassOffer } from '@utils/festivalPass';
+import RecapTitle from './RecapTitle';
+import SceneDots from './SceneDots';
+import { RECAP_SCENES } from './recapScenes';
+
+const TITLE_SIZE = 56;
+
+const Container = styled.section<{ image: string }>`
+  position: relative;
+  width: 100%;
+  height: 600px;
+  box-sizing: border-box;
+  padding: 52px 48px 48px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: url(${({ image }) => image}) center / cover no-repeat;
+  word-break: keep-all;
+  ${colFlex({ justify: 'space-between', align: 'start' })}
+`;
+
+const TextGroup = styled.div`
+  gap: 22px;
+  ${colFlex({ align: 'start' })}
+`;
+
+const Description = styled.p<{ isOnLight: boolean }>`
+  margin: 0;
+  color: ${({ isOnLight }) => (isOnLight ? FestivalPassColor.DARK : Color.WHITE)};
+  font-size: 20px;
+  font-weight: 700;
+`;
+
+interface RecapUnpaidHeroProps {
+  offer: FestivalPassOffer | null;
+  isOwner: boolean;
+  note?: string;
+  onStart: () => void;
+}
+
+function RecapUnpaidHero({ offer, isOwner, note, onStart }: RecapUnpaidHeroProps) {
+  const { sceneIndex, selectScene, pauseProps } = useSceneRotation(RECAP_SCENES.map(() => RECAP_SCENE_MS));
+  const { type, tone, image, unpaidDescription } = RECAP_SCENES[sceneIndex];
+
+  return (
+    <Container image={image} {...pauseProps}>
+      <TextGroup>
+        <PassBadge tone="dark">축제 RECAP</PassBadge>
+        <RecapTitle type={type} size={TITLE_SIZE} />
+        <Description isOnLight={tone === 'yellow'}>{unpaidDescription}</Description>
+      </TextGroup>
+      <HeroOffer offer={offer} isOwner={isOwner} note={note} tone={tone} usesDarkButton={tone !== 'dark'} onStart={onStart} />
+      <SceneDots count={RECAP_SCENES.length} activeIndex={sceneIndex} onSelect={selectScene} />
+    </Container>
+  );
+}
+
+export default RecapUnpaidHero;
