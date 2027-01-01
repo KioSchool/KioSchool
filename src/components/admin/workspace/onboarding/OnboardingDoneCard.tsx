@@ -85,7 +85,7 @@ interface OnboardingDoneCardProps {
 
 function OnboardingDoneCard({ workspace, progress, onMoveDashboard }: OnboardingDoneCardProps) {
   const rows = [
-    ['계산 방식', getPaymentLabel(workspace)],
+    ['결제 방식', getPaymentLabel(workspace)],
     ['테이블', getTableLabel(workspace, progress)],
     ['상품', `${workspace.products.length}개`],
     ['운영 연습', getPracticeLabel(progress)],
