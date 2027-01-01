@@ -5,9 +5,9 @@ import { Color } from '@resources/colors';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { PaymentMethod } from '@@types/index';
 import { PAY_METHOD_STYLE } from '@constants/data/payMethods';
-import kioCheckSearch from '@resources/image/order/kioCheckSearch.png';
 import { getLogoBorder } from '@utils/payMethodStyles';
 import { OrderCard } from '@components/user/order/orderCardStyles';
+import OrderWaitKio from './OrderWaitKio';
 
 const loadingDots = keyframes`
   0%, 20% { content: '.'; }
@@ -20,13 +20,6 @@ const Card = styled(OrderCard)`
   padding: 24px 20px 22px;
   gap: 4px;
   align-items: center;
-`;
-
-const Kio = styled.img`
-  width: 87px;
-  height: 140px;
-  margin-bottom: 8px;
-  object-fit: contain;
 `;
 
 const Title = styled.h1`
@@ -98,7 +91,8 @@ function OrderWaitHeader({ method, amount }: OrderWaitHeaderProps) {
   return (
     <Card>
       <Content>
-        <Kio src={kioCheckSearch} alt="" />
+        {/* 통신이 느린 축제 날에 주문 정보를 먼저 받도록 영상은 그 뒤에 부른다 */}
+        <OrderWaitKio canLoadVideo={amount > 0} />
         <Title>송금을 확인하고 있어요</Title>
         <Sub>확인되면 주문 내역으로 넘어가요</Sub>
       </Content>
