@@ -301,22 +301,45 @@ export interface Settlement extends SettlementInput {
 
 export type RecapStatus = 'NOT_CREATED' | 'CREATING' | 'READY' | 'FAILED';
 
+export type RecapPosterChoice = 'ORIGINAL' | 'REDRAWN';
+
 export interface RecapPoster {
   id: number;
   kind: string;
-  selected: 'ORIGINAL' | 'REDRAWN';
+  selected: RecapPosterChoice;
   originalUrl: string;
   redrawnUrl: string | null;
   redrawing: boolean;
 }
 
-// READY가 아니면 status와 startDate만 온다
-export interface Recap {
-  status: RecapStatus;
+export interface RecapVideo {
+  url: string;
+  durationSeconds: number;
+}
+
+export interface ReadyRecap {
+  status: 'READY';
   startDate: string;
-  endDate: string | null;
-  video: { url: string; durationSeconds: number } | null;
+  endDate: string;
+  displayName: string;
+  video: RecapVideo;
+  nicknameCardUrl: string | null;
   posters: RecapPoster[];
+  redrawsLeft: number;
+  shareToken: string;
+}
+
+// READY가 아니면 status와 startDate만 온다
+export type Recap = ReadyRecap | { status: Exclude<RecapStatus, 'READY'>; startDate: string };
+
+/** 링크를 받은 사람이 로그인 없이 보는 RECAP. 매출은 들어 있지 않다 */
+export interface SharedRecap {
+  startDate: string;
+  endDate: string;
+  displayName: string;
+  video: RecapVideo;
+  nicknameCardUrl: string | null;
+  posters: { kind: string; url: string }[];
 }
 
 export type PrepTaskType = 'tables' | 'prices' | 'menus';

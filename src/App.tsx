@@ -47,6 +47,7 @@ import {
   Info,
   Login,
   MailUnsubscribe,
+  SharedRecap,
   Privacy,
   RefundPolicy,
   Register,
@@ -117,6 +118,7 @@ function App() {
           <Route path={USER_ROUTES.REFUND_POLICY} element={<RefundPolicy />} />
           <Route path={USER_ROUTES.DEMO} element={<Demo />} />
           <Route path={USER_ROUTES.MAIL_UNSUBSCRIBE} element={<MailUnsubscribe />} />
+          <Route path={USER_ROUTES.SHARED_RECAP} element={<SharedRecap />} />
 
           <Route element={<NoZoomLayout />}>
             <Route path={ORDER_ROUTES.ORDER} element={<Order />} />

@@ -30,6 +30,8 @@ export const DEPOSIT_POLLING = {
 } as const;
 
 export const RECAP_POLLING_INTERVAL_MS = 5 * SECOND_MS;
+// RECAP 동영상 첫 장면의 글자와 그림이 다 나온 때
+export const RECAP_PREVIEW_SECONDS = 2;
 
 export const SETTLEMENT_SAVE_DELAY_MS = 800;
 
