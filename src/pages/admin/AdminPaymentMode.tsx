@@ -113,7 +113,7 @@ function AdminPaymentMode() {
 
   const completeOnboardingChoice = () => {
     markPaymentSaved();
-    toast.success('계산 방식을 저장했어요');
+    toast.success('결제 방식을 저장했어요');
     navigate(getAdminWorkspacePath(workspace.id));
   };
 
@@ -126,7 +126,7 @@ function AdminPaymentMode() {
     setIsSaving(true);
     updateWorkspacePostpaidSetting(Number(workspaceId), usePostpaid)
       .then(completeOnboardingChoice)
-      .catch((error) => notifyActionFailure(error, '계산 방식을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'))
+      .catch((error) => notifyActionFailure(error, '결제 방식을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'))
       .finally(() => setIsSaving(false));
   };
 
@@ -145,11 +145,11 @@ function AdminPaymentMode() {
     updateWorkspacePostpaidSetting(Number(workspaceId), usePostpaid)
       .then(() => {
         setPickedPostpaid(null);
-        // 온보딩을 미뤄 둔 채 바꿔도 이어서 할 때 계산 방식 단계가 끝난 것으로 보이게 남긴다
+        // 온보딩을 미뤄 둔 채 바꿔도 이어서 할 때 결제 방식 단계가 끝난 것으로 보이게 남긴다
         if (workspace.isOnboarding) markPaymentSaved();
-        toast.success('계산 방식을 저장했어요');
+        toast.success('결제 방식을 저장했어요');
       })
-      .catch((error) => notifyActionFailure(error, '계산 방식을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'))
+      .catch((error) => notifyActionFailure(error, '결제 방식을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'))
       .finally(() => setIsSaving(false));
   };
 
@@ -159,10 +159,10 @@ function AdminPaymentMode() {
         {isChoosingForOnboarding && <OnboardingStepHint step={ONBOARDING_STEP.PAYMENT} />}
         <Section>
           <SectionHead>
-            <Label>계산 방식</Label>
+            <Label>결제 방식</Label>
             <HintText>손님이 언제 돈을 보내는지 정해요. 바꾸면 그 뒤에 들어오는 주문부터 적용돼요.</HintText>
           </SectionHead>
-          <Options role="radiogroup" aria-label="계산 방식">
+          <Options role="radiogroup" aria-label="결제 방식">
             <PaymentModeOptionCard
               kind={PREPAID_LABEL}
               title="주문할 때 송금"
