@@ -19,6 +19,7 @@ import { FESTIVAL_PASS_TAB_PARAM, FestivalPassTab, resolveTab } from '@utils/fes
 import { formatDateToYmd } from '@utils/formatDate';
 import FestivalPassContent from './FestivalPassContent';
 import FestivalPassHeader from './FestivalPassHeader';
+import FeatureUseBoundary from './FeatureUseBoundary';
 import StartedStrip from './StartedStrip';
 import ViewStack from './ViewStack';
 import WorkspaceReadyStrip from './WorkspaceReadyStrip';
@@ -65,6 +66,7 @@ function FestivalPassPanel({ workspace }: FestivalPassPanelProps) {
       festival={festival}
       today={today}
       tab={tab}
+      isUnlocked={isUnlocked}
       unpaidOffer={{
         offer,
         expiresOn,
@@ -85,7 +87,7 @@ function FestivalPassPanel({ workspace }: FestivalPassPanelProps) {
       <FestivalPassHeader workspaceName={name} festival={festival} today={today} tab={tab} onTabChange={handleTabChange} />
       <WorkspaceReadyStrip workspaceId={workspaceId} tableCount={tableCount} hasFestival={festival !== null} today={today} onDatesSaved={festivals.refetch} />
       {isStartedToday && <StartedStrip hasRecords={festival !== null && festival.days.some(({ orderCount }) => orderCount > 0)} />}
-      {content}
+      {isUnlocked ? <FeatureUseBoundary workspaceId={workspaceId}>{content}</FeatureUseBoundary> : content}
       {isOwner && !isUnlocked && (
         <DepositStep
           workspaceId={workspaceId}
