@@ -5,14 +5,16 @@ import { RECAP_SCENE_MS } from '@constants/festivalPass';
 import useSceneRotation from '@hooks/common/useSceneRotation';
 import { Color, FestivalPassColor } from '@resources/colors';
 import { colFlex } from '@styles/flexStyles';
+import RecapBackground from './RecapBackground';
 import RecapTitle from './RecapTitle';
 import SceneDots from './SceneDots';
 import { RECAP_SCENES } from './recapScenes';
 
 const TITLE_SIZE = 48;
 
-const Container = styled.section<{ image: string }>`
+const Container = styled.section`
   position: relative;
+  isolation: isolate;
   width: 100%;
   height: 380px;
   box-sizing: border-box;
@@ -20,7 +22,7 @@ const Container = styled.section<{ image: string }>`
   gap: 24px;
   overflow: hidden;
   border-radius: 24px;
-  background: url(${({ image }) => image}) center / cover no-repeat;
+  background: ${FestivalPassColor.DARK};
   word-break: keep-all;
   ${colFlex({ justify: 'center', align: 'start' })}
 `;
@@ -38,12 +40,13 @@ interface RecapPaidHeroProps {
 }
 
 function RecapPaidHero({ dayCount, onOpen }: RecapPaidHeroProps) {
-  const { sceneIndex, selectScene, pauseProps } = useSceneRotation(RECAP_SCENES.map(() => RECAP_SCENE_MS));
-  const { type, tone, paidImage, getPaidDescription, paidButtonLabel } = RECAP_SCENES[sceneIndex];
+  const { sceneIndex, isPaused, isMotionReduced, selectScene, pauseProps } = useSceneRotation(RECAP_SCENES.map(() => RECAP_SCENE_MS));
+  const { type, tone, getPaidDescription, paidButtonLabel } = RECAP_SCENES[sceneIndex];
   const periodLabel = dayCount === 1 ? '하루' : `${dayCount}일`;
 
   return (
-    <Container image={paidImage} {...pauseProps}>
+    <Container {...pauseProps}>
+      <RecapBackground variant="paid" sceneIndex={sceneIndex} isPaused={isPaused} isMotionReduced={isMotionReduced} />
       <RecapTitle type={type} size={TITLE_SIZE} />
       <Description isOnLight={tone === 'yellow'}>{getPaidDescription(periodLabel)}</Description>
       <PassButton
