@@ -101,3 +101,46 @@ export const AboutToWarn: Story = {
     }),
   },
 };
+
+export const WithSetProduct: Story = {
+  args: {
+    order: createFixtureOrder({
+      id: 6,
+      status: OrderStatus.PAID,
+      minutesAgo: 5,
+      tableNumber: 3,
+      products: [
+        {
+          productId: 9007,
+          productName: '감튀 하이볼 세트',
+          quantity: 2,
+          components: [
+            { name: '감자튀김', quantity: 1, servedCount: 2 },
+            { name: '하이볼', quantity: 2, servedCount: 1 },
+          ],
+        },
+        { productId: 9001, productName: '닭꼬치', quantity: 1 },
+      ],
+    }),
+  },
+};
+
+export const WithHiddenProducts: Story = {
+  args: {
+    order: createFixtureOrder({
+      id: 7,
+      status: OrderStatus.PAID,
+      minutesAgo: 5,
+      tableNumber: 3,
+      products: [
+        {
+          productId: 9007,
+          productName: '모둠 안주 세트',
+          quantity: 1,
+          components: ['떡볶이', '감자튀김', '김치전', '닭꼬치', '콜라', '하이볼', '생수'].map((name) => ({ name, quantity: 1 })),
+        },
+        { productId: 9001, productName: '닭꼬치', quantity: 1 },
+      ],
+    }),
+  },
+};

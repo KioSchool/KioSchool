@@ -9,6 +9,7 @@ export const CUSTOMER_SCREEN_WIDTH_PX = 390;
 
 export const TABLE_GRID_SIZE = 15;
 export const TABLE_GRID_CELL_PX = 72;
+export const TABLE_EDIT_CELL_PX = 44;
 export const TABLE_GRID_GAP_PX = 8;
 export const TABLE_GRID_PADDING_PX = 16;
 export const TABLE_CROP_MARGIN_CELLS = 1;

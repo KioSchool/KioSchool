@@ -88,6 +88,7 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
   const workspace = useAtomValue(adminWorkspaceAtom);
   const setting = workspace?.workspaceSetting;
   const [isBillOpen, setIsBillOpen] = useState(false);
+  const [isSettling, setIsSettling] = useState(false);
   const billOrders = session ? getBillOrders(orders, session.id) : [];
   const hasBill = billOrders.length > 0;
   const { practiceStep, isPracticeSession, endPracticeSession } = useOnboardingPractice(workspaceId);
@@ -146,14 +147,16 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
     if (confirmed) endSession();
   };
 
-  const handleSettle = () => {
+  const handleSettle = async () => {
     if (isPracticeSessionOpen) {
       setIsBillOpen(false);
       endPracticeSession(refetchTable);
       return;
     }
 
-    endSession(() => setIsBillOpen(false));
+    setIsSettling(true);
+    await endSession(() => setIsBillOpen(false));
+    setIsSettling(false);
   };
 
   const isStepperDisabled = !session || !setting?.useOrderSessionTimeLimit;
@@ -209,6 +212,7 @@ function TableDetailPanel({ workspaceId, workspaceName, table, orders, refetchTa
           orders={orders}
           onClose={() => setIsBillOpen(false)}
           onSettle={handleSettle}
+          isSettling={isSettling}
           highlightSettle={isPracticeSessionOpen}
         />
       )}

@@ -1,7 +1,8 @@
+import { ReactNode } from 'react';
 import styled from '@emotion/styled';
 import { useDraggable } from '@dnd-kit/core';
 import { Table } from '@@types/index';
-import TableLayoutCard from '@components/admin/order/table-manage/layout/TableLayoutCard';
+import { getTableDragId } from '@utils/tableDragId';
 
 const DRAGGING_OPACITY = 0.4;
 
@@ -21,18 +22,19 @@ const Wrapper = styled.div<{ isDragging: boolean }>`
   }
 `;
 
-interface DraggableTableCardProps {
+interface DraggableTableProps {
   table: Table;
+  children: ReactNode;
 }
 
-function DraggableTableCard({ table }: DraggableTableCardProps) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `table-${table.id}` });
+function DraggableTable({ table, children }: DraggableTableProps) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: getTableDragId(table.id) });
 
   return (
     <Wrapper ref={setNodeRef} isDragging={isDragging} aria-label={`${table.tableNumber}번 테이블 이동`} {...attributes} {...listeners}>
-      <TableLayoutCard table={table} showHandle />
+      {children}
     </Wrapper>
   );
 }
 
-export default DraggableTableCard;
+export default DraggableTable;

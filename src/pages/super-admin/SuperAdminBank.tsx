@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAtomValue } from 'jotai';
 import AppContainer from '@components/common/container/AppContainer';
@@ -21,6 +21,8 @@ function SuperAdminBank() {
   const bank = useAtomValue(superAdminBankPaginationResponseAtom);
   const { fetchAllBank, addBank } = useSuperAdminBank();
 
+  const [isAdding, setIsAdding] = useState(false);
+
   const { InputConfirmModal, confirm } = useInputConfirm({
     title: '은행 추가',
     description: '새로운 은행 정보를 입력해주세요.',
@@ -41,7 +43,8 @@ function SuperAdminBank() {
     try {
       const result = await confirm();
       if (result['은행명'] && result['은행코드']) {
-        addBank(result['은행명'], result['은행코드']);
+        setIsAdding(true);
+        addBank(result['은행명'], result['은행코드']).finally(() => setIsAdding(false));
       }
     } catch {
       // user cancelled
@@ -61,7 +64,7 @@ function SuperAdminBank() {
           title="은행 정보 관리"
           description="결제 계좌에 사용될 은행 목록을 관리합니다."
           actions={
-            <NewCommonButton size="xs" onClick={handleAddClick}>
+            <NewCommonButton size="xs" isLoading={isAdding} onClick={handleAddClick}>
               은행 추가
             </NewCommonButton>
           }

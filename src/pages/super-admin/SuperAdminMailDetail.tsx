@@ -131,13 +131,16 @@ const ErrorBanner = styled.div`
   font-size: 13px;
 `;
 
+type ThreadAction = 'resolve' | 'spam' | 'delete';
+
 function SuperAdminMailDetail() {
   const { threadId } = useParams();
   const navigate = useNavigate();
   const { fetchThread, resolveThread, markSpam, unmarkSpam, deleteThread } = useSuperAdminMail();
   const [thread, setThread] = useState<MailThreadDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isChanging, setIsChanging] = useState(false);
+  const [pendingAction, setPendingAction] = useState<ThreadAction | null>(null);
+  const isChanging = pendingAction !== null;
   const [errorMessage, setErrorMessage] = useState('');
   const { ConfirmModal: SpamConfirmModal, confirm: confirmSpam } = useConfirm({
     title: '스팸으로 표시할까요?',
@@ -182,8 +185,8 @@ function SuperAdminMailDetail() {
     [fetchThread, numericThreadId],
   );
 
-  const changeThread = async (change: () => Promise<MailThreadDetail>, fallbackMessage: string) => {
-    setIsChanging(true);
+  const changeThread = async (action: ThreadAction, change: () => Promise<MailThreadDetail>, fallbackMessage: string) => {
+    setPendingAction(action);
     setErrorMessage('');
 
     try {
@@ -191,22 +194,22 @@ function SuperAdminMailDetail() {
     } catch (error) {
       setErrorMessage(getApiErrorMessage(error, fallbackMessage));
     } finally {
-      setIsChanging(false);
+      setPendingAction(null);
     }
   };
 
-  const handleResolve = () => changeThread(() => resolveThread(numericThreadId), '완료로 표시하지 못했습니다.');
+  const handleResolve = () => changeThread('resolve', () => resolveThread(numericThreadId), '완료로 표시하지 못했습니다.');
 
   const handleMarkSpam = async () => {
-    if (await confirmSpam()) await changeThread(() => markSpam(numericThreadId), '스팸으로 표시하지 못했습니다.');
+    if (await confirmSpam()) await changeThread('spam', () => markSpam(numericThreadId), '스팸으로 표시하지 못했습니다.');
   };
 
-  const handleUnmarkSpam = () => changeThread(() => unmarkSpam(numericThreadId), '스팸 표시를 취소하지 못했습니다.');
+  const handleUnmarkSpam = () => changeThread('spam', () => unmarkSpam(numericThreadId), '스팸 표시를 취소하지 못했습니다.');
 
   const handleDelete = async () => {
     if (!(await confirmDelete())) return;
 
-    setIsChanging(true);
+    setPendingAction('delete');
     setErrorMessage('');
 
     try {
@@ -214,7 +217,7 @@ function SuperAdminMailDetail() {
       navigate(SUPER_ADMIN_ROUTES.MAIL);
     } catch (error) {
       setErrorMessage(getApiErrorMessage(error, '대화를 삭제하지 못했습니다.'));
-      setIsChanging(false);
+      setPendingAction(null);
     }
   };
 
@@ -297,19 +300,33 @@ function SuperAdminMailDetail() {
                 <MailMessageItem key={message.id} message={message} />
               ))}
             </Section>
-            <MailReplyForm thread={thread} onReplied={setThread} onStale={reloadAfterStale} onResolve={handleResolve} isChanging={isChanging} />
+            <MailReplyForm
+              thread={thread}
+              onReplied={setThread}
+              onStale={reloadAfterStale}
+              onResolve={handleResolve}
+              isResolving={pendingAction === 'resolve'}
+              isChanging={isChanging}
+            />
             <ActionRow>
               {thread.status === 'SPAM' && (
-                <NewCommonButton type="button" size="xs" color="blue_gray" disabled={isChanging} onClick={handleUnmarkSpam}>
+                <NewCommonButton
+                  type="button"
+                  size="xs"
+                  color="blue_gray"
+                  isLoading={pendingAction === 'spam'}
+                  disabled={isChanging}
+                  onClick={handleUnmarkSpam}
+                >
                   스팸 표시 취소
                 </NewCommonButton>
               )}
               {thread.status !== 'SPAM' && (
-                <NewCommonButton type="button" size="xs" color="blue_gray" disabled={isChanging} onClick={handleMarkSpam}>
+                <NewCommonButton type="button" size="xs" color="blue_gray" isLoading={pendingAction === 'spam'} disabled={isChanging} onClick={handleMarkSpam}>
                   스팸 표시
                 </NewCommonButton>
               )}
-              <NewCommonButton type="button" size="xs" color="blue_gray" disabled={isChanging} onClick={handleDelete}>
+              <NewCommonButton type="button" size="xs" color="blue_gray" isLoading={pendingAction === 'delete'} disabled={isChanging} onClick={handleDelete}>
                 삭제
               </NewCommonButton>
             </ActionRow>

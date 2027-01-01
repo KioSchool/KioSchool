@@ -28,3 +28,7 @@ export const countExecutedOneTimeScripts = () => Number(runSql('SELECT count(*) 
 export function seedAdminAccount() {
   runSql(readFileSync(path.join(E2E_DIR, 'seed.sql'), 'utf8'), [`login_id=${ADMIN_ACCOUNT.loginId}`, `password=${ADMIN_ACCOUNT.password}`]);
 }
+
+// 계정이 하나뿐이라, 만든 주점의 멤버에서 빼서 접근할 수 없는 주점을 만든다
+export const removeWorkspaceMembers = (workspaceId: number) =>
+  runSql('DELETE FROM workspace_member WHERE workspace_id = :workspace_id', [`workspace_id=${workspaceId}`]);

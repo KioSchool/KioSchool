@@ -2,10 +2,10 @@ import styled from '@emotion/styled';
 import { useParams } from 'react-router-dom';
 import { useAtomValue } from 'jotai';
 import keyBy from 'lodash/keyBy';
-import { Order, OrderProduct, OrderStatus, Product } from '@@types/index';
+import { Order, OrderProduct, OrderProductComponent, OrderStatus, Product } from '@@types/index';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import { Color } from '@resources/colors';
-import useAdminOrder from '@hooks/admin/useAdminOrder';
+import useServeOrderProduct from '@hooks/admin/useServeOrderProduct';
 import { adminProductsAtom } from '@jotai/admin/atoms';
 import { orderModalReadOnlyAtom } from '@jotai/atoms';
 import OrderModalProductList from './OrderModalProductsList';
@@ -53,7 +53,7 @@ interface OrderModalMainContentsProps {
 
 function OrderModalMainContents({ order }: OrderModalMainContentsProps) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
-  const { updateOrderProductCount } = useAdminOrder(workspaceId);
+  const { serve } = useServeOrderProduct(workspaceId, order);
 
   const readOnly = useAtomValue(orderModalReadOnlyAtom);
 
@@ -64,13 +64,19 @@ function OrderModalMainContents({ order }: OrderModalMainContentsProps) {
   const isAllServed = order.orderProducts.every((orderProduct) => orderProduct.isServed);
 
   const handleIncrease = (orderProduct: OrderProduct) => {
-    if (readOnly) return;
-    if (!orderProduct.isServed) updateOrderProductCount(orderProduct.id, orderProduct.servedCount + 1);
+    if (!readOnly) serve({ orderProductId: orderProduct.id, delta: 1 });
   };
 
   const handleDecrease = (orderProduct: OrderProduct) => {
-    if (readOnly) return;
-    if (orderProduct.servedCount > 0) updateOrderProductCount(orderProduct.id, orderProduct.servedCount - 1);
+    if (!readOnly) serve({ orderProductId: orderProduct.id, delta: -1 });
+  };
+
+  const handleComponentIncrease = (orderProduct: OrderProduct, component: OrderProductComponent) => {
+    if (!readOnly) serve({ orderProductId: orderProduct.id, componentId: component.id, delta: 1 });
+  };
+
+  const handleComponentDecrease = (orderProduct: OrderProduct, component: OrderProductComponent) => {
+    if (!readOnly) serve({ orderProductId: orderProduct.id, componentId: component.id, delta: -1 });
   };
 
   return (
@@ -86,6 +92,8 @@ function OrderModalMainContents({ order }: OrderModalMainContentsProps) {
         isPaidStatus={isPaidStatus}
         onIncrease={handleIncrease}
         onDecrease={handleDecrease}
+        onComponentIncrease={handleComponentIncrease}
+        onComponentDecrease={handleComponentDecrease}
       />
 
       <TotalLabelContainer>

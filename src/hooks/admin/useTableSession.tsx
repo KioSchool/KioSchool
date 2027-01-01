@@ -113,7 +113,7 @@ export function useTableSession({
     });
   };
 
-  const handleApiAndRefetch = <T,>(apiCall: Promise<T | void>, onSuccess?: (res: T) => void) => {
+  const handleApiAndRefetch = <T,>(apiCall: Promise<T | void>, onSuccess?: (res: T) => void) =>
     apiCall
       .then((res) => {
         if (!res) return;
@@ -124,7 +124,6 @@ export function useTableSession({
       .catch((error) => {
         notifyActionFailure(error, '테이블 사용을 종료하지 못했습니다. 잠시 후 다시 시도해 주세요.');
       });
-  };
 
   const handleDecreaseTime = () => {
     if (!orderSessionId) {
@@ -189,10 +188,10 @@ export function useTableSession({
   };
 
   // 확인창을 따로 띄운 쪽(후불 계산 완료 등)은 이것으로 바로 끝낸다
-  const endSession = (onSuccess?: () => void) => {
+  const endSession = async (onSuccess?: () => void) => {
     if (!orderSessionId || !tableNumber) return;
 
-    handleApiAndRefetch(endSessionWithEmptyCheck(orderSessionId, tableNumber), () => {
+    await handleApiAndRefetch(endSessionWithEmptyCheck(orderSessionId, tableNumber), () => {
       trackSessionAction(TABLE_SESSION_ACTION.END);
       onSuccess?.();
     });

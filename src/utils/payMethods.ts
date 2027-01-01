@@ -12,6 +12,8 @@ export const getRemittanceMethod = (paymentMethod: OrderPaymentMethod | null): P
   return paymentMethod;
 };
 
+export const getShortBankName = (name: string) => name.replace(/은행$/, '');
+
 export const hasRegisteredAccount = (account: Account | null | undefined) => Boolean(account?.accountNumber);
 
 // 손님 송금 화면(/workspace/account)처럼 주점 주인 계좌를 쓴다. 저장소에 다른 주점 정보가 남아 있으면 아직 모르는 것으로 본다

@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { match } from 'ts-pattern';
 import { Account, PaymentMethod } from '@@types/index';
 import { PAY_METHOD_STYLE } from '@constants/data/payMethods';
-import { getPayAppState, getPayAppUrl, hasRegisteredAccount, PAY_APP_STATE_LABEL } from '@utils/payMethods';
+import { getPayAppState, getPayAppUrl, getShortBankName, hasRegisteredAccount, PAY_APP_STATE_LABEL } from '@utils/payMethods';
 import { getLogoBorder } from '@utils/payMethodStyles';
 import useAdminUser from '@hooks/admin/useAdminUser';
 import ToggleButton from '@components/common/toggle/ToggleButton';
@@ -36,8 +36,6 @@ const ToggleBox = styled.div<{ disabled: boolean }>`
     white-space: nowrap;
   }
 `;
-
-const shortBankName = (name: string) => name.replace(/은행$/, '');
 
 const getToggleLabel = (label: string, enabled: boolean) =>
   match(enabled)
@@ -74,7 +72,7 @@ function PayAppCard({ method, account }: PayAppCardProps) {
       </Header>
       <Info>
         <InfoLabel>받는 계좌</InfoLabel>
-        {registered && <InfoValue>{`${shortBankName(registered.bank.name)} ${registered.accountNumber}`}</InfoValue>}
+        {registered && <InfoValue>{`${getShortBankName(registered.bank.name)} ${registered.accountNumber}`}</InfoValue>}
         {!registered && <InfoValue>계좌를 등록하면 자동으로 켜져요</InfoValue>}
       </Info>
     </Card>

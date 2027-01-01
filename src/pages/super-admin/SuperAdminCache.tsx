@@ -20,6 +20,7 @@ function SuperAdminCache() {
   const { fetchCacheNames, clearAllCaches } = useSuperAdminCache();
   const [cacheNames, setCacheNames] = useState<string[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [isClearing, setIsClearing] = useState(false);
 
   useEffect(() => {
     fetchCacheNames().then((res) => {
@@ -28,10 +29,13 @@ function SuperAdminCache() {
   }, []);
 
   const handleClearAll = () => {
-    clearAllCaches().then(() => {
-      toast.success('전체 캐시가 삭제되었습니다.');
-      setRefreshKey((prev) => prev + 1);
-    });
+    setIsClearing(true);
+    clearAllCaches()
+      .then(() => {
+        toast.success('전체 캐시가 삭제되었습니다.');
+        setRefreshKey((prev) => prev + 1);
+      })
+      .finally(() => setIsClearing(false));
   };
 
   return (
@@ -48,6 +52,7 @@ function SuperAdminCache() {
                 color: Color.WHITE,
                 hoverBackground: '#ff3d3d',
               }}
+              isLoading={isClearing}
               onClick={handleClearAll}
             >
               전체 삭제

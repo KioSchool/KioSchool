@@ -1,18 +1,17 @@
 import styled from '@emotion/styled';
 import { css, keyframes } from '@emotion/react';
-import { RiDraggable } from '@remixicon/react';
 import { Table } from '@@types/index';
 import { Color } from '@resources/colors';
 import { getTableStatus, TABLE_STATUS, TableStatus } from '@utils/tableStatus';
 import { formatSessionTimeShortLabel, getElapsedPercent } from '@utils/tableTime';
 import { colFlex, rowFlex } from '@styles/flexStyles';
 import ProgressRing from '@components/admin/order/table-manage/common/ProgressRing';
+import { quickStartReveal } from '@components/admin/order/table-manage/common/quickStartStyles';
 
 const SELECTED_OUTLINE_PX = 3;
 const SELECTED_OFFSET_PX = 2;
 // 선택 아웃라인이 카드 밖으로 뻗는 폭 — overflow가 있는 부모는 이만큼 여유를 둬야 잘리지 않는다
 export const SELECTED_RING_PX = SELECTED_OUTLINE_PX + SELECTED_OFFSET_PX;
-const HANDLE_ICON_PX = 14;
 const DIMMED_OPACITY = 0.28;
 const CARD_PADDING_Y_PX = 8;
 const CARD_PADDING_X_PX = 6;
@@ -56,29 +55,6 @@ const exceededPulse = keyframes`
   0% { opacity: 1; }
   50% { opacity: 0.72; }
   100% { opacity: 1; }
-`;
-
-// 터치 기기는 탭이 곧 클릭이라 72px 카드에서 선택하려다 세션을 열기 쉽다. hover가 되는 기기에서만 버튼을 드러낸다
-const quickStartReveal = css`
-  &:focus-within [data-role='quick-start'] {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  &:focus-within [data-role='status'] {
-    opacity: 0;
-  }
-
-  @media (hover: hover) {
-    &:hover [data-role='quick-start'] {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    &:hover [data-role='status'] {
-      opacity: 0;
-    }
-  }
 `;
 
 const Container = styled.div<{ status: TableStatus; isSelected: boolean; isDimmed: boolean; clickable: boolean; hasQuickStart: boolean }>`
@@ -134,13 +110,6 @@ const OrderCountBadge = styled.span<{ status: TableStatus }>`
   background-color: ${({ status }) => (status === TABLE_STATUS.EXCEEDED ? Color.WHITE : Color.KIO_ORANGE)};
   color: ${({ status }) => (status === TABLE_STATUS.EXCEEDED ? Color.RED : Color.WHITE)};
   ${rowFlex({ justify: 'center', align: 'center' })};
-`;
-
-const HandleIcon = styled(RiDraggable)`
-  width: ${HANDLE_ICON_PX}px;
-  height: ${HANDLE_ICON_PX}px;
-  flex-shrink: 0;
-  color: ${Color.MUTED_GREY};
 `;
 
 const Bottom = styled.div<{ isHidden: boolean }>`
@@ -201,25 +170,15 @@ interface TableLayoutCardProps {
   orderCount?: number;
   isSelected?: boolean;
   isDimmed?: boolean;
-  showHandle?: boolean;
   isStarting?: boolean;
   onSelect?: (table: Table) => void;
   onQuickStart?: (tableNumber: number) => void;
 }
 
-function TableLayoutCard({
-  table,
-  orderCount = 0,
-  isSelected = false,
-  isDimmed = false,
-  showHandle = false,
-  isStarting = false,
-  onSelect,
-  onQuickStart,
-}: TableLayoutCardProps) {
+function TableLayoutCard({ table, orderCount = 0, isSelected = false, isDimmed = false, isStarting = false, onSelect, onQuickStart }: TableLayoutCardProps) {
   const status = getTableStatus(table);
   const ringColors = getRingColors(status);
-  const hasQuickStart = status === TABLE_STATUS.EMPTY && Boolean(onQuickStart) && !showHandle && !isDimmed;
+  const hasQuickStart = status === TABLE_STATUS.EMPTY && Boolean(onQuickStart) && !isDimmed;
   const quickStartLabel = isStarting ? '시작 중' : '사용 시작';
 
   const handleClick = () => onSelect?.(table);
@@ -241,8 +200,7 @@ function TableLayoutCard({
     >
       <TopRow>
         <TableNumber status={status}>{table.tableNumber}</TableNumber>
-        {showHandle && <HandleIcon />}
-        {!showHandle && orderCount > 0 && <OrderCountBadge status={status}>{orderCount}</OrderCountBadge>}
+        {orderCount > 0 && <OrderCountBadge status={status}>{orderCount}</OrderCountBadge>}
       </TopRow>
       <Bottom data-role="status" isHidden={hasQuickStart && isStarting}>
         <ProgressRing

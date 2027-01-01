@@ -146,7 +146,7 @@ function CustomerDonationModal({ orderId, workspaceId, eligible, initialTodayCou
           {getTriggerLabel(hasDonated)}
         </Trigger>
       </TriggerRow>
-      <Overlay open={isOpen} onClose={dismiss} hideBackdrop>
+      <Overlay open={isOpen} onClose={sheetDrag.close} slotProps={{ backdrop: { invisible: true } }}>
         <SheetPanel
           ref={sheetDrag.panelRef}
           className={'customer-donation-modal'}
@@ -182,11 +182,17 @@ function CustomerDonationModal({ orderId, workspaceId, eligible, initialTodayCou
                 onSelectAmount={selectAmount}
                 onSelectMethod={selectMethod}
                 onDonate={handleDonate}
-                onDismiss={dismiss}
+                onDismiss={sheetDrag.close}
               />
             )}
             {view === 'thanks' && (
-              <DonationThanksView titleId={dialogTitleId} justDonated={justDonated} thanksCount={thanksCount} onClose={dismiss} onDonateAgain={donateAgain} />
+              <DonationThanksView
+                titleId={dialogTitleId}
+                justDonated={justDonated}
+                thanksCount={thanksCount}
+                onClose={sheetDrag.close}
+                onDonateAgain={donateAgain}
+              />
             )}
           </SheetContent>
         </SheetPanel>

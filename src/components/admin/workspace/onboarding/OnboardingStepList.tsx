@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styled from '@emotion/styled';
 import { match } from 'ts-pattern';
@@ -37,14 +38,21 @@ interface OnboardingStepListProps {
 function OnboardingStepList({ workspace, tables, progress, currentStep }: OnboardingStepListProps) {
   const navigate = useNavigate();
   const { practiceStep, practiceSteps, handleStartPractice, handleSkipPractice } = useOnboardingPractice(String(workspace.id));
+  const [isSkippingPractice, setIsSkippingPractice] = useState(false);
   const practiceDoneCount = Math.max(practiceStep - 1, 0);
 
   const stepActionsMap = getOnboardingStepActions(workspace.id);
 
+  const skipPractice = async () => {
+    setIsSkippingPractice(true);
+    await handleSkipPractice();
+    setIsSkippingPractice(false);
+  };
+
   const handleActionClick = (action: StepActionItem) => {
     match(action.type)
       .with(ONBOARDING_ACTION.PRACTICE_START, () => handleStartPractice(action.path))
-      .with(ONBOARDING_ACTION.PRACTICE_SKIP, () => handleSkipPractice())
+      .with(ONBOARDING_ACTION.PRACTICE_SKIP, () => skipPractice())
       .otherwise(() => navigate(action.path));
   };
 
@@ -61,6 +69,7 @@ function OnboardingStepList({ workspace, tables, progress, currentStep }: Onboar
             actions={getCardActions(stepActionsMap[item.step], practiceStep > 0)}
             active={active}
             completed={completed}
+            isSkippingPractice={isSkippingPractice}
             onActionClick={handleActionClick}
           >
             {item.step === ONBOARDING_STEP.PRACTICE && <OnboardingPracticeChecklist steps={practiceSteps} doneCount={practiceDoneCount} />}
